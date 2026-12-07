@@ -1,0 +1,126 @@
+/*
+  Home page palette: warm near-black ink, off-white text and a coral accent
+  (the default of five accent presets). Light mode is derived from it.
+  Values are HSL components so Tailwind's `hsl(var(--x) / a)` tokens work.
+
+  Contrast, dark (on #171717): foreground 16:1, dim 8.9:1, signal 6.9:1,
+  ink on signal (buttons) 6.9:1.
+  Contrast, light (on #f6f5f1): foreground 16:1, dim 6.6:1, signal 4.9:1,
+  ink on signal (buttons) 4.9:1.
+*/
+.home {
+  --ink: 0 0% 9%;
+  --foreground: 48 18% 94%;
+  --dim: 50 4% 71%;
+  --line: 48 6% 74%;
+  --signal-dark: 16 100% 64%;
+  --signal-light: 16 88% 38%;
+  --signal: var(--signal-dark);
+  --background: var(--ink);
+  color-scheme: dark;
+}
+
+.home[data-theme='light'] {
+  --ink: 48 22% 95.5%;
+  --foreground: 0 0% 9%;
+  --dim: 48 3% 33%;
+  --line: 40 4% 22%;
+  --signal: var(--signal-light);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  .home:not([data-theme='dark']) {
+    --ink: 48 22% 95.5%;
+    --foreground: 0 0% 9%;
+    --dim: 48 3% 33%;
+    --line: 40 4% 22%;
+    --signal: var(--signal-light);
+    color-scheme: light;
+  }
+}
+
+/* Overscroll areas and the scrollbar match the theme. */
+body:has(.home) {
+  background: #171717;
+}
+html:has(.home[data-theme='light']) {
+  color-scheme: light;
+}
+body:has(.home[data-theme='light']) {
+  background: #f6f5f1;
+}
+@media (prefers-color-scheme: light) {
+  html:has(.home:not([data-theme='dark'])) {
+    color-scheme: light;
+  }
+  body:has(.home:not([data-theme='dark'])) {
+    background: #f6f5f1;
+  }
+}
+
+/* Logos: monochrome in both modes. */
+.home .client-logo {
+  filter: grayscale(1) invert(1) contrast(1.1);
+}
+.home[data-theme='light'] .client-logo {
+  filter: grayscale(1) contrast(1.1);
+}
+@media (prefers-color-scheme: light) {
+  .home:not([data-theme='dark']) .client-logo {
+    filter: grayscale(1) contrast(1.1);
+  }
+}
+
+/*
+  Accent presets (palette picker). Each has a dark-mode and a light-mode
+  value; both clear AA for accent text on the page and for page-colour text
+  on accent buttons (worst case listed).
+  coral   dark 6.9:1  light 5.3:1 (default, above)
+  cobalt  dark 6.9:1  light 6.1:1
+  emerald dark 8.9:1  light 4.95:1
+  violet  dark 6.5:1  light 6.9:1
+  amber   dark 10:1   light 5.3:1
+*/
+.home[data-accent='cobalt'] {
+  --signal-dark: 217 100% 70%;
+  --signal-light: 217 80% 42%;
+}
+.home[data-accent='emerald'] {
+  --signal-dark: 152 60% 52%;
+  --signal-light: 152 70% 28%;
+}
+.home[data-accent='violet'] {
+  --signal-dark: 262 100% 76%;
+  --signal-light: 262 60% 48%;
+}
+.home[data-accent='amber'] {
+  --signal-dark: 40 95% 58%;
+  --signal-light: 35 90% 30%;
+}
+
+/* Swatches show the value for the current mode. */
+.home .swatch {
+  background: hsl(var(--sw-dark));
+}
+.home[data-theme='light'] .swatch {
+  background: hsl(var(--sw-light));
+}
+@media (prefers-color-scheme: light) {
+  .home:not([data-theme='dark']) .swatch {
+    background: hsl(var(--sw-light));
+  }
+}
+
+/* Stage plates (photo layers): a soft contact shadow on the light page,
+   where the photo's black surround is gone. */
+.home[data-theme='light'] .stage-plate {
+  filter: drop-shadow(0 10px 10px rgb(40 32 20 / 0.18))
+    drop-shadow(0 2px 2px rgb(40 32 20 / 0.12));
+}
+@media (prefers-color-scheme: light) {
+  .home:not([data-theme='dark']) .stage-plate {
+    filter: drop-shadow(0 10px 10px rgb(40 32 20 / 0.18))
+      drop-shadow(0 2px 2px rgb(40 32 20 / 0.12));
+  }
+}
