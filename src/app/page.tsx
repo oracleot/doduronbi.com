@@ -173,6 +173,21 @@ function PortraitStudy() {
   </div>;
 }
 
+const clientLogos=[
+  {name:"AND Digital",src:"/images/clients/And Digital 450.png"},
+  {name:"TotalEnergies",src:"/images/clients/Energy 450.png"},
+  {name:"Lloyds Banking Group",src:"/images/clients/Lloyds Bank.png"},
+  {name:"Heineken",src:"/images/clients/Heineken 450.png"},
+  {name:"Brightpage",src:"/images/clients/Brightpage Image.png"},
+  {name:"Tua",src:"/images/clients/Tua 450.png"},
+];
+function ClientBand(){
+  return <div className={s.clientBand} role="region" aria-labelledby="client-title">
+    <h2 id="client-title">TEAMS I&apos;VE BUILT WITH</h2>
+    <ul>{clientLogos.map(logo=><li key={logo.name}><Image src={encodeURI(logo.src)} alt={logo.name} fill sizes="(max-width: 700px) 27vw, 14vw" className={s.clientLogo}/></li>)}</ul>
+  </div>;
+}
+
 function Chapter({number,title}:{number:string;title:string}){
   return <div className={s.chapter}><span>({number})</span><span>{title}</span><span className={s.chapterLine}/></div>;
 }
@@ -202,6 +217,7 @@ export default function Home(){
       <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#practice">Explore ↓</a></div>
     </section>
     <section id="practice" className={s.practice} aria-labelledby="practice-title">
+        <ClientBand />
         <Chapter number="02" title="THE PRACTICE"/>
         <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span>ENGINEERING × AI × DESIGN</span></div>
         <div className={s.disciplines}>
