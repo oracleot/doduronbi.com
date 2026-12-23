@@ -242,9 +242,9 @@ export default function Home(){
     </div>
     <section className={s.hero} id="top">
       <div className={s.heroBody}>
-        <div className={s.intro}><div className={s.kicker}>HUMAN JUDGEMENT. MACHINE SPEED.</div>
-          <h1>Making<br/>complexity<br/><em>behave.</em></h1>
-          <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#practice" className={s.down} aria-label="Explore the practice">↓</a></div>
+        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.</div>
+          <h1>I build<br/>products.<br/><em className={s.heroTail}>And better ways<br/>to build them.</em></h1>
+          <div className={s.introFooter}><p>Software engineering, product thinking and AI-native workflows. From ambiguous problems to working software.</p><a href="#practice" className={s.down} aria-label="Explore the practice">↓</a></div>
         </div>
         <PortraitStudy />
       </div>
