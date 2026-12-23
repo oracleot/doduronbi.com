@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Code2, GitBranch, ShieldCheck } from "lucide-react";
 import s from "./intent.module.css";
 
 function PortraitStudy() {
@@ -190,17 +191,27 @@ export default function Home(){
   };
   return <main className={s.root} data-theme={theme}>
     <section className={s.hero} id="top">
-      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#method">The thinking <sup>02</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
+      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#practice">The practice <sup>02</sup></a><a href="#method">The thinking <sup>03</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
       <div className={s.heroBody}>
         <div className={s.intro}><div className={s.kicker}>HUMAN JUDGEMENT. MACHINE SPEED.</div>
           <h1>Making<br/>complexity<br/><em>behave.</em></h1>
-          <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#method" className={s.down} aria-label="Explore the thinking">↓</a></div>
+          <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#practice" className={s.down} aria-label="Explore the practice">↓</a></div>
         </div>
         <PortraitStudy />
       </div>
-      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#method">Explore ↓</a></div>
+      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#practice">Explore ↓</a></div>
     </section>
-    <section className={s.method} id="method"><Chapter number="02" title="THE THINKING BEHIND THE BUILD"/><div className={s.methodHead}><span>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+    <section id="practice" className={s.practice} aria-labelledby="practice-title">
+        <Chapter number="02" title="THE PRACTICE"/>
+        <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span>ENGINEERING × AI × DESIGN</span></div>
+        <div className={s.disciplines}>
+          <article><div className={s.cardTop}><span>01</span><Code2 size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Product engineering</h3><p>Turn complex requirements into software that feels straightforward to use. Make trade-offs explicit. Build for the people who depend on it.</p><span className={s.tag}>Architecture / delivery / quality</span></article>
+          <article><div className={s.cardTop}><span>02</span><GitBranch size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Agent engineering</h3><p>Design the harness, not just the prompt. Establish useful context, constrain tools, test the output, and iterate on failure modes.</p><span className={s.tag}>Skills / evals / orchestration</span></article>
+          <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>Bring interaction, visual identity and systems thinking together. Design a clear experience, then make the implementation earn it.</p><span className={s.tag}>Design / interaction / craft</span></article>
+        </div>
+        <div className={s.confidential}><span>INDEPENDENT WORK / NDA-CONSCIOUS</span><p>Much of my client work is confidential. I share independent experiments and my approach without exposing someone else&apos;s work.</p></div>
+      </section>
+    <section className={s.method} id="method"><Chapter number="03" title="THE THINKING BEHIND THE BUILD"/><div className={s.methodHead}><span>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
       <a href="https://github.com/oracleot/skills" target="_blank" rel="noreferrer" className={s.methodLink}>Explore my public agent skills repository <span>↗</span></a>
     </section>
