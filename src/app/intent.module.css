@@ -137,10 +137,10 @@
 .disorderControl input{width:100%;accent-color:var(--orange);height:15px;cursor:ew-resize}
 @media(max-width:700px){.portraitFrame .artCaption{font-size:8px}.disorderControl{margin-top:9px}}
 
-/* Monochrome editorial palettes. System preference before hydration; explicit choice wins. */
+/* Monochrome editorial palettes. Dark by default; explicit choice persists. */
 .root{--base:#141414;--surface:#1d1d1d;--surface-alt:#272727;--text:#f1f1f1;--muted:#c8c8c8;--muted2:#ababab;--accent:#bfbfbf;--line:#eeeeee36;--grid:#ffffff10;--halo:#ffffff13;--halo-border:#ffffff36;--art:#1e1e1e;--art-glow:#333333;--art-panel:#181818df;--project-field:#404040;--project-type:#d4d4d4;--stage:#252525;--stage-text:#eeeeee;--caption:#ededed;--caption-text:#141414;color-scheme:dark;--ink:var(--base);--paper:var(--text);--orange:var(--accent);background:var(--base);color:var(--text)}
 .root[data-theme="light"]{--base:#f4f4f4;--surface:#ffffff;--surface-alt:#e5e5e5;--text:#151515;--muted:#515151;--muted2:#626262;--accent:#505050;--line:#19191933;--grid:#1111110c;--halo:#77777714;--halo-border:#55555538;--art:#eeeeee;--art-glow:#ffffff;--art-panel:#e5e5e5d9;--project-field:#d6d6d6;--project-type:#323232;--stage:#2b2b2b;--stage-text:#f0f0f0;--caption:#171717;--caption-text:#f5f5f5;color-scheme:light;}
-@media(prefers-color-scheme:light){.root:not([data-theme]){--base:#f4f4f4;--surface:#ffffff;--surface-alt:#e5e5e5;--text:#151515;--muted:#515151;--muted2:#626262;--accent:#505050;--line:#19191933;--grid:#1111110c;--halo:#77777714;--halo-border:#55555538;--art:#eeeeee;--art-glow:#ffffff;--art-panel:#e5e5e5d9;--project-field:#d6d6d6;--project-type:#323232;--stage:#2b2b2b;--stage-text:#f0f0f0;--caption:#171717;--caption-text:#f5f5f5;color-scheme:light;}}
+
 .hero{background:radial-gradient(ellipse at 72% 32%,var(--art-glow),transparent 53%),var(--base)}
 .hero:before,.work:before,.method:before{opacity:.045;mix-blend-mode:normal}
 .header{border-color:var(--line)}
@@ -151,7 +151,7 @@
 .themeButton .moonIcon,.themeButton .darkLabel{display:none}
 .root[data-theme="light"] .themeButton .sunIcon,.root[data-theme="light"] .themeButton .lightLabel{display:none}
 .root[data-theme="light"] .themeButton .moonIcon,.root[data-theme="light"] .themeButton .darkLabel{display:inline}
-@media(prefers-color-scheme:light){.root:not([data-theme]) .themeButton .sunIcon,.root:not([data-theme]) .themeButton .lightLabel{display:none}.root:not([data-theme]) .themeButton .moonIcon,.root:not([data-theme]) .themeButton .darkLabel{display:inline}}
+
 .root a:focus-visible,.root button:focus-visible,.root input:focus-visible{outline:2px solid var(--text);outline-offset:4px}
 .logo span,.header nav sup,.header nav a:last-child span,.kicker span,.heroFoot a,.spark,.email span{color:var(--accent)}
 .kicker,.introFooter p,.objectTop,.artCaption,.formNote,.disorderControl{color:var(--muted)}
@@ -200,3 +200,10 @@
 @media(max-width:950px){.headerEnd{gap:0}.themeButton{min-height:36px}}
 @media(max-width:700px){.header{gap:7px}.header nav{gap:12px}.themeButton{min-height:34px;width:34px;padding:0}.themeButton span{display:none!important}.themeButton svg{width:16px;height:16px}.liveControls .tint input[type=range]{width:100%}}
 @media(max-width:365px){.header nav{gap:7px}.themeButton{width:30px;min-height:32px}}
+
+/* Model-neutral typographic markers and explicit portrait playback. */
+.kicker{gap:10px}
+.kicker::before{content:"";width:22px;height:1px;background:currentColor;flex:none}
+.pause{width:auto;min-width:88px;padding:0 12px;gap:7px;font-size:11px}
+.pause svg{flex:none}
+@media(max-width:365px){.pause{min-width:74px;padding:0 8px}}

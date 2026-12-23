@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import s from "./intent.module.css";
 
@@ -9,11 +9,50 @@ function PortraitStudy() {
   const target = useRef(0);
   const [amount,setAmount] = useState(0);
   const [ready,setReady] = useState(false);
-  const setDisorder=(value:number)=>{
+  const [playing,setPlaying] = useState(true);
+  const currentValue=useRef(0);
+  const setDisorder=useCallback((value:number)=>{
     const next=Math.max(0,Math.min(100,Math.round(value)));
     target.current=next/100;
     setAmount(next);
+  },[]);
+  const manualDisorder=(value:number)=>{
+    setPlaying(false);
+    setDisorder(value);
   };
+  const togglePlayback=()=>{
+    if(playing){
+      setDisorder(currentValue.current*100);
+      setPlaying(false);
+    }else{
+      setPlaying(true);
+    }
+  };
+  useEffect(()=>{
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const respectMotion=()=>{if(reduce.matches)setPlaying(false);};
+    respectMotion();
+    reduce.addEventListener("change",respectMotion);
+    return ()=>reduce.removeEventListener("change",respectMotion);
+  },[]);
+  useEffect(()=>{
+    if(!ready||!playing)return;
+    let direction=target.current>=.99?-1:1;
+    let holdUntil=performance.now()+1200;
+    let inView=true;
+    const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;});
+    if(canvas.current)observer.observe(canvas.current);
+    const timer=window.setInterval(()=>{
+      if(!inView||document.hidden||performance.now()<holdUntil)return;
+      const next=Math.max(0,Math.min(100,Math.round(target.current*100)+direction*4));
+      setDisorder(next);
+      if(next===0||next===100){
+        direction*=-1;
+        holdUntil=performance.now()+(next===0?2500:1300);
+      }
+    },110);
+    return ()=>{window.clearInterval(timer);observer.disconnect();};
+  },[ready,playing,setDisorder]);
   useEffect(()=>{
     const el=canvas.current;
     if(!el)return;
@@ -86,6 +125,7 @@ function PortraitStudy() {
       const elapsed=Math.min((now-previous)/1000,.04);previous=now;
       value=reduce.matches?target.current:value+(target.current-value)*Math.min(elapsed*5.8,1);
       if(Math.abs(value-target.current)<.001)value=target.current;
+      currentValue.current=value;
       if(width&&height&&loaded&&Math.abs(last-value)>.0005&&(now-lastPaint>29||value===target.current)){
         last=value;lastPaint=now;
         const size=Math.min(width,height)*.98,left=(width-size)/2,top=(height-size)/2;
@@ -118,86 +158,51 @@ function PortraitStudy() {
       {!ready&&<div className={s.portraitFallback}><Image src="/images/intent-portrait.png" alt="Illustrated portrait of Damilola Oduronbi" fill sizes="(max-width: 700px) 90vw, 45vw" priority style={{objectFit:"contain"}}/></div>}
       <canvas ref={canvas} aria-label="A portrait transformation of Damilola Oduronbi, shifting from an overprocessed edit to a carefully balanced illustration." className={s.portraitCanvas}/>
       <span className={s.artNumber} aria-hidden="true">{String(100-amount).padStart(3,"0")}.</span>
-      <div className={s.artCaption}><span className={s.spark}>✳</span>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"OVERPROCESSED OUTPUT":"REFINING THE EDIT"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
+      <div className={s.artCaption}>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"OVERPROCESSED OUTPUT":"REFINING THE EDIT"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
     </div>
     <div className={s.controls}>
-      <button type="button" onClick={()=>setDisorder(amount<50?100:0)} aria-pressed={amount===0} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
+      <button type="button" onClick={()=>manualDisorder(amount<50?100:0)} aria-pressed={amount===0} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
+      <button type="button" className={s.pause} onClick={togglePlayback} aria-label={playing?"Pause portrait autoplay":"Play portrait autoplay"}>
+        {playing?<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>:<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2.5 13 8 5 13.5Z"/></svg>}
+        <span>{playing?"Pause":"Play"}</span>
+      </button>
     </div>
-    <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>setDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
+    <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>manualDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
     <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Clipped highlights. Crushed shadows. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
   </div>;
 }
 
-const CONTACT="mailto:doduronbi@gmail.com";
-const RESUME="https://docs.google.com/document/d/11x_aKqKuolZj3bCXA-_XicOJwGEV8d3d2NvB3nzw8XQ";
 function Chapter({number,title}:{number:string;title:string}){
   return <div className={s.chapter}><span>({number})</span><span>{title}</span><span className={s.chapterLine}/></div>;
 }
 export default function Home(){
-  const [speaker,setSpeaker]=useState("DAMILOLA ODURONBI");
-  const [role,setRole]=useState("PRODUCT DEVELOPER");
-  const [visible,setVisible]=useState(true);
-  const [shade,setShade]=useState(185);
-  const channel=shade.toString(16).padStart(2,"0");
-  const accent="#"+channel+channel+channel;
-  const v=shade/255;
-  const luminance=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);
-  const accentText=luminance>.179?"#151515":"#ffffff";
-  const [theme,setTheme]=useState<"light"|"dark"|null>(null);
-  const choice=useRef<"light"|"dark"|null>(null);
+  const [theme,setTheme]=useState<"light"|"dark">("dark");
   useEffect(()=>{
-    const system=window.matchMedia("(prefers-color-scheme: dark)");
     try{
       const stored=window.localStorage.getItem("doduronbi-theme");
-      if(stored==="light"||stored==="dark")choice.current=stored;
+      if(stored==="light"||stored==="dark")setTheme(stored);
     }catch{}
-    const sync=()=>setTheme(choice.current??(system.matches?"dark":"light"));
-    sync();system.addEventListener("change",sync);
-    return ()=>system.removeEventListener("change",sync);
   },[]);
   const toggleTheme=()=>{
-    const current=theme??(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-    const next=current==="dark"?"light":"dark";
-    choice.current=next;setTheme(next);
+    const next=theme==="dark"?"light":"dark";
+    setTheme(next);
     try{window.localStorage.setItem("doduronbi-theme",next);}catch{}
   };
-  return <main className={s.root} data-theme={theme??undefined}>
+  return <main className={s.root} data-theme={theme}>
     <section className={s.hero} id="top">
-      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#work">The work <sup>02</sup></a><a href="#method">The thinking <sup>03</sup></a><a href="#contact">Say hello <span>↗</span></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
+      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#method">The thinking <sup>02</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
       <div className={s.heroBody}>
-        <div className={s.intro}><div className={s.kicker}><span>✳</span> HUMAN JUDGEMENT. MACHINE SPEED.</div>
+        <div className={s.intro}><div className={s.kicker}>HUMAN JUDGEMENT. MACHINE SPEED.</div>
           <h1>Making<br/>complexity<br/><em>behave.</em></h1>
-          <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#work" className={s.down} aria-label="Explore the work">↓</a></div>
+          <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#method" className={s.down} aria-label="Explore the thinking">↓</a></div>
         </div>
         <PortraitStudy />
       </div>
-      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#work">Explore ↓</a></div>
+      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#method">Explore ↓</a></div>
     </section>
-    <section className={s.work} id="work">
-      <Chapter number="02" title="GOOD WORK, NOT JUST GOOD WORDS"/>
-      <div className={s.workTitle}><h2>Show the<br/><em>thinking.</em></h2><div><p>Some of my most involved client work is private. So here are things you can actually inspect, explore and try.</p><span>PUBLIC WORK · SELECTED</span></div></div>
-      <article className={s.agent}>
-        <div className={s.agentArt}>
-          <div className={s.agentMeta}><span>01 / SOFTWARE SYSTEMS</span><span>AGENTVERSE ↗</span></div>
-          <div className={s.agentTypography} aria-hidden="true">AGENT<span>VERSE.</span></div>
-          <div className={s.screenshot}><Image src="/images/agentverse-preview-dark.jpg" alt="Public AgentVerse interface showing a developer lesson with agents and task context." width={1500} height={950} sizes="(max-width: 700px) 93vw, 75vw" /></div>
-          <span className={s.agentStamp}>Open<br/>source<br/>✳</span>
-        </div>
-        <div className={s.projectInfo}><div><h3>AgentVerse</h3><span>AI AGENTS / LEARNING / SOFTWARE</span></div><p>An open-source environment for exploring multi-agent software workflows. Its public example uses scripted agents, project context and verification to make the work visible instead of hiding it behind chat.</p><a className={s.outLink} href="https://github.com/oracleot/agentverse" target="_blank" rel="noreferrer">Inspect the source <span>↗</span></a></div>
-      </article>
-      <article className={s.broadcast}>
-        <div className={s.broadcastVisual}>
-          <div className={s.broadcastTop}><span>02 / LIVE INTERFACE</span><span><b/> ON AIR · DEMO</span></div>
-          <div className={s.broadcastStage}><div className={s.stageGrid}/><div className={s.stageTitle}>LIVE<span>DESIGN</span></div><div className={s.liveCorner}>▮ LIVE</div><div className={s.caption} style={{opacity:visible?1:0,borderColor:accent}}><strong>{speaker||"SPEAKER NAME"}</strong><span style={{background:accent,color:accentText}}>{role||"ROLE"}</span></div></div>
-          <div className={s.liveControls}><label>On-screen name<input value={speaker} maxLength={35} onChange={e=>setSpeaker(e.target.value)}/></label><label>Role<input value={role} maxLength={35} onChange={e=>setRole(e.target.value)}/></label><label className={s.tint}>Shade<input aria-label="Lower-third shade" type="range" min="0" max="255" value={shade} onChange={e=>setShade(Number(e.target.value))}/></label><button type="button" onClick={()=>setVisible(!visible)}>{visible?"Hide title":"Show title"}</button></div>
-        </div>
-        <div className={s.projectInfo}><div><h3>Live broadcast tools</h3><span>PRODUCT DESIGN / REAL-TIME UI</span></div><p>Software for the person behind the production, not just the audience. This playable illustration is inspired by my open-source OBS ministering widget; the original handles local browser-based lower thirds.</p><a className={s.outLink} href="https://github.com/oracleot/obs-ministering-widget" target="_blank" rel="noreferrer">Inspect the source <span>↗</span></a></div>
-      </article>
-    </section>
-    <section className={s.method} id="method"><Chapter number="03" title="THE THINKING BEHIND THE BUILD"/><div className={s.methodHead}><span>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+    <section className={s.method} id="method"><Chapter number="02" title="THE THINKING BEHIND THE BUILD"/><div className={s.methodHead}><span>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
       <a href="https://github.com/oracleot/skills" target="_blank" rel="noreferrer" className={s.methodLink}>Explore my public agent skills repository <span>↗</span></a>
     </section>
-    <footer id="contact" className={s.contact}><Chapter number="04" title="MAKE SOMETHING THAT MATTERS"/><div className={s.contactBody}><div><p>HAVE AN INTERESTING PROBLEM?</p><h2>Let&apos;s make<br/><em>it work.</em></h2><a className={s.email} href={CONTACT}>doduronbi@gmail.com <span>↗</span></a></div><div className={s.portrait}><Image src="/images/moi.jpeg" alt="Damilola Oduronbi" fill sizes="(max-width: 700px) 32vw, 20vw" style={{objectFit:"cover"}}/><span>DAMILOLA ODURONBI<br/>PRODUCT DEVELOPER</span></div></div><div className={s.footerLinks}><a href="https://github.com/oracleot" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://linkedin.com/in/doduronbi" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={RESUME} target="_blank" rel="noreferrer">Résumé ↗</a><a href="#top">Back to top ↑</a></div></footer>
   </main>;
 }
