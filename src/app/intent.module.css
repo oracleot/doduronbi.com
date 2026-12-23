@@ -228,3 +228,12 @@
 .confidential p{font-size:16px;color:var(--muted);line-height:1.55;max-width:620px}
 @media(max-width:850px){.practiceHeading{align-items:flex-start;flex-direction:column;gap:20px}.disciplines article{padding:22px 18px;gap:15px}}
 @media(max-width:700px){.practice{padding:9vw 5vw 12vw}.practiceHeading{margin:9vw 0 8vw}.practiceHeading h2{font-size:clamp(43px,9.9vw,76px)}.disciplines{grid-template-columns:1fr}.disciplines article{padding:24px;gap:17px}.disciplines article+article{border-left:0;border-top:1px solid var(--line)}.cardTop{padding-bottom:5px}.disciplines h3{max-width:none;font-size:30px}.tag{margin-top:8px}.confidential{grid-template-columns:1fr;gap:9px;padding-top:26px}}
+
+/* Evidence should be just as legible as the discipline it supports. */
+.practiceProof{display:flex;flex-direction:column;gap:11px;border-top:1px solid var(--line);padding-top:18px;margin-top:4px;flex:1}
+.practiceProof>span{font:500 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.07em;color:var(--muted2)}
+.practiceProof>p{font-size:clamp(14px,1.12vw,16px);line-height:1.55;color:var(--muted)}
+.practiceProof>a{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;margin-top:auto;padding:6px 0 2px;border-bottom:1px solid var(--line);font-size:13px;font-weight:550;color:var(--text);transition:border-color .2s}
+.practiceProof>a:hover{border-color:currentColor}
+.practiceProof>a span{font-size:17px}
+@media(max-width:700px){.practiceProof{padding-top:16px;gap:9px}.practiceProof>a{margin-top:4px}}
