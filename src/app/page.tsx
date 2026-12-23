@@ -57,8 +57,8 @@ function PortraitStudy() {
       mask[i]=bell(u,v,.49,.24,.32,.44);
     }
     const grade=(z:number)=>{
-      const data=output.data, warp=z*z;
-      const contrast=1+z*.79, saturation=1+z*.8;
+      const data=output.data, warp=z*z*.7;
+      const contrast=1+z*.44, saturation=1+z*.36;
       for(let y=0;y<n;y++)for(let x=0;x<n;x++){
         const i=y*n+x,d=i*4;
         const sx=clamp(x+dx[i]*warp,0,n-1.001),sy=clamp(y+dy[i]*warp,0,n-1.001);
@@ -67,15 +67,15 @@ function PortraitStudy() {
         const w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
         const sample=(channel:number)=>sharp[a+channel]*w0+sharp[b+channel]*w1+sharp[c+channel]*w2+sharp[e+channel]*w3;
         const blur=(channel:number)=>soft[a+channel]*w0+soft[b+channel]*w1+soft[c+channel]*w2+soft[e+channel]*w3;
-        const smoothing=face[i]*z*.75;
+        const smoothing=face[i]*z*.58;
         let r=sample(0),g=sample(1),b0=sample(2);
         r+=(blur(0)-r)*smoothing;g+=(blur(1)-g)*smoothing;b0+=(blur(2)-b0)*smoothing;
         const l=r*.2126+g*.7152+b0*.0722;
         r=l+(r-l)*saturation;g=l+(g-l)*saturation;b0=l+(b0-l)*saturation;
         const lift=(l/255)**2*z, shadow=(1-l/255)*z;
-        r=(r-112)*contrast+112+lift*82+face[i]*z*24;
-        g=(g-112)*contrast+112+lift*22-shadow*12;
-        b0=(b0-112)*contrast+112+shadow*43+mask[i]*z*12;
+        r=(r-112)*contrast+112+lift*24+face[i]*z*8;
+        g=(g-112)*contrast+112+lift*10+shadow*4;
+        b0=(b0-112)*contrast+112+shadow*29+mask[i]*z*8;
         // Hard clipping is characteristic of over-contrast and an excessive colour cast.
         // Keep natural image edges while the grading loses tonal separation.
         data[d]=clamp(r);data[d+1]=clamp(g);data[d+2]=clamp(b0);data[d+3]=sample(3);
