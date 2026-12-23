@@ -58,7 +58,7 @@ function PortraitStudy() {
     }
     const grade=(z:number)=>{
       const data=output.data, warp=z*z*.7;
-      const contrast=1+z*.44, saturation=1+z*.36;
+      const contrast=1+z*.53;
       for(let y=0;y<n;y++)for(let x=0;x<n;x++){
         const i=y*n+x,d=i*4;
         const sx=clamp(x+dx[i]*warp,0,n-1.001),sy=clamp(y+dy[i]*warp,0,n-1.001);
@@ -71,11 +71,9 @@ function PortraitStudy() {
         let r=sample(0),g=sample(1),b0=sample(2);
         r+=(blur(0)-r)*smoothing;g+=(blur(1)-g)*smoothing;b0+=(blur(2)-b0)*smoothing;
         const l=r*.2126+g*.7152+b0*.0722;
-        r=l+(r-l)*saturation;g=l+(g-l)*saturation;b0=l+(b0-l)*saturation;
-        const lift=(l/255)**2*z, shadow=(1-l/255)*z;
-        r=(r-112)*contrast+112+lift*24+face[i]*z*8;
-        g=(g-112)*contrast+112+lift*10+shadow*4;
-        b0=(b0-112)*contrast+112+shadow*29+mask[i]*z*8;
+        const lift=(l/255)**2*z;
+        const tone=(l-112)*contrast+112+lift*32+face[i]*z*10-mask[i]*z*7;
+        r=tone;g=tone;b0=tone;
         // Hard clipping is characteristic of over-contrast and an excessive colour cast.
         // Keep natural image edges while the grading loses tonal separation.
         data[d]=clamp(r);data[d+1]=clamp(g);data[d+2]=clamp(b0);data[d+3]=sample(3);
@@ -126,7 +124,7 @@ function PortraitStudy() {
       <button type="button" onClick={()=>setDisorder(amount<50?100:0)} aria-pressed={amount===0} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
     </div>
     <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>setDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
-    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Excess saturation. Clipped tones. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
+    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Clipped highlights. Crushed shadows. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
   </div>;
 }
 
@@ -139,12 +137,33 @@ export default function Home(){
   const [speaker,setSpeaker]=useState("DAMILOLA ODURONBI");
   const [role,setRole]=useState("PRODUCT DEVELOPER");
   const [visible,setVisible]=useState(true);
-  const [accent,setAccent]=useState("#ef692e");
-  const rgb=[1,3,5].map(i=>parseInt(accent.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
-  const accentText=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?"#130c16":"#ffffff";
-  return <main className={s.root}>
+  const [shade,setShade]=useState(185);
+  const channel=shade.toString(16).padStart(2,"0");
+  const accent="#"+channel+channel+channel;
+  const v=shade/255;
+  const luminance=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);
+  const accentText=luminance>.179?"#151515":"#ffffff";
+  const [theme,setTheme]=useState<"light"|"dark"|null>(null);
+  const choice=useRef<"light"|"dark"|null>(null);
+  useEffect(()=>{
+    const system=window.matchMedia("(prefers-color-scheme: dark)");
+    try{
+      const stored=window.localStorage.getItem("doduronbi-theme");
+      if(stored==="light"||stored==="dark")choice.current=stored;
+    }catch{}
+    const sync=()=>setTheme(choice.current??(system.matches?"dark":"light"));
+    sync();system.addEventListener("change",sync);
+    return ()=>system.removeEventListener("change",sync);
+  },[]);
+  const toggleTheme=()=>{
+    const current=theme??(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    const next=current==="dark"?"light":"dark";
+    choice.current=next;setTheme(next);
+    try{window.localStorage.setItem("doduronbi-theme",next);}catch{}
+  };
+  return <main className={s.root} data-theme={theme??undefined}>
     <section className={s.hero} id="top">
-      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#work">The work <sup>02</sup></a><a href="#method">The thinking <sup>03</sup></a><a href="#contact">Say hello <span>↗</span></a></nav><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></header>
+      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#work">The work <sup>02</sup></a><a href="#method">The thinking <sup>03</sup></a><a href="#contact">Say hello <span>↗</span></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
       <div className={s.heroBody}>
         <div className={s.intro}><div className={s.kicker}><span>✳</span> HUMAN JUDGEMENT. MACHINE SPEED.</div>
           <h1>Making<br/>complexity<br/><em>behave.</em></h1>
@@ -170,7 +189,7 @@ export default function Home(){
         <div className={s.broadcastVisual}>
           <div className={s.broadcastTop}><span>02 / LIVE INTERFACE</span><span><b/> ON AIR · DEMO</span></div>
           <div className={s.broadcastStage}><div className={s.stageGrid}/><div className={s.stageTitle}>LIVE<span>DESIGN</span></div><div className={s.liveCorner}>▮ LIVE</div><div className={s.caption} style={{opacity:visible?1:0,borderColor:accent}}><strong>{speaker||"SPEAKER NAME"}</strong><span style={{background:accent,color:accentText}}>{role||"ROLE"}</span></div></div>
-          <div className={s.liveControls}><label>On-screen name<input value={speaker} maxLength={35} onChange={e=>setSpeaker(e.target.value)}/></label><label>Role<input value={role} maxLength={35} onChange={e=>setRole(e.target.value)}/></label><label className={s.tint}>Tint<input type="color" value={accent} onChange={e=>setAccent(e.target.value)}/></label><button type="button" onClick={()=>setVisible(!visible)}>{visible?"Hide title":"Show title"}</button></div>
+          <div className={s.liveControls}><label>On-screen name<input value={speaker} maxLength={35} onChange={e=>setSpeaker(e.target.value)}/></label><label>Role<input value={role} maxLength={35} onChange={e=>setRole(e.target.value)}/></label><label className={s.tint}>Shade<input aria-label="Lower-third shade" type="range" min="0" max="255" value={shade} onChange={e=>setShade(Number(e.target.value))}/></label><button type="button" onClick={()=>setVisible(!visible)}>{visible?"Hide title":"Show title"}</button></div>
         </div>
         <div className={s.projectInfo}><div><h3>Live broadcast tools</h3><span>PRODUCT DESIGN / REAL-TIME UI</span></div><p>Software for the person behind the production, not just the audience. This playable illustration is inspired by my open-source OBS ministering widget; the original handles local browser-based lower thirds.</p><a className={s.outLink} href="https://github.com/oracleot/obs-ministering-widget" target="_blank" rel="noreferrer">Inspect the source <span>↗</span></a></div>
       </article>
