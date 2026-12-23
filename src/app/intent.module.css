@@ -241,7 +241,7 @@
 
 /* Four quiet logo positions, with room to breathe as names rotate. */
 .practice{padding-top:0}
-.clientBand{position:relative;padding:clamp(24px,3vw,42px) 0 clamp(24px,3vw,42px);margin-bottom:clamp(40px,5vw,84px);border-bottom:1px solid var(--line)}
+.clientBand{position:relative;padding:clamp(24px,3vw,42px) 0 clamp(24px,3vw,42px);margin-bottom:clamp(40px,5vw,84px)}
 .clientLabel{position:relative;display:flex;justify-content:center;align-items:center;margin-bottom:22px;min-height:20px}
 .clientBand h2{font:500 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.11em;text-align:center;color:var(--muted2);margin:0}
 .clientPause{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted2);font:500 10px var(--font-geist-mono),monospace;padding:8px 4px;letter-spacing:.04em}
