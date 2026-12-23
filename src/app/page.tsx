@@ -4,126 +4,99 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import s from "./intent.module.css";
 
-type Point = [number, number, number];
-const mix = (a: number, b: number, t: number) => a + (b-a)*t;
-const TAU = Math.PI*2;
-const N = 116;
-const M = 12;
-const normalize = (p: Point): Point => {
-  const length = Math.hypot(...p) || 1;
-  return [p[0]/length,p[1]/length,p[2]/length];
-};
-const cross = (a: Point,b: Point): Point => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function spine(t:number, order:number): Point {
-  const a = 1.24 + .45*Math.cos(3*t);
-  const x = a*Math.cos(2*t), y = a*Math.sin(2*t), z = .47*Math.sin(3*t);
-  return [mix(x*.84+.28*Math.sin(7*t), x, order),mix(y*.82+.28*Math.cos(5*t),y,order),mix(z+.45*Math.sin(11*t),z,order)];
-}
-
-function Sculpture() {
+function PortraitStudy() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const pose = useRef({x:.5,y:-.7,t:.88, target:1, drag:false, px:0, py:0, animate:true});
-  const [ordered,setOrdered] = useState(true);
-  const [paused,setPaused] = useState(false);
-  useEffect(() => {
+  const target = useRef(0);
+  const [amount,setAmount] = useState(0);
+  const [ready,setReady] = useState(false);
+  const setDisorder=(value:number)=>{
+    const next=Math.max(0,Math.min(100,Math.round(value)));
+    target.current=next/100;
+    setAmount(next);
+  };
+  useEffect(()=>{
     const el=canvas.current;
-    if (!el) return;
+    if(!el)return;
     const ctx=el.getContext("2d");
-    if (!ctx) return;
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-    let width=0,height=0,frame=0,previous=0,onscreen=true;
-    if (reduced.matches) { pose.current.animate=false;setPaused(true); }
-    const seen=new IntersectionObserver(entries=>{onscreen=entries[0]?.isIntersecting??true;});
-    seen.observe(el);
+    if(!ctx)return;
+    const illustration=new window.Image();
+    const photograph=new window.Image();
+    illustration.src="/images/intent-portrait.png";
+    photograph.src="/images/moi.jpeg";
+    let raf=0,width=0,height=0,value=0,previous=0,last=-1,disposed=false,loaded=false;
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
     const resize=()=>{
       const rect=el.getBoundingClientRect();
-      const ratio=Math.min(window.devicePixelRatio || 1,2);
-      width=rect.width; height=rect.height;
+      const ratio=Math.min(window.devicePixelRatio||1,2);
+      width=rect.width;height=rect.height;
       el.width=Math.round(width*ratio);el.height=Math.round(height*ratio);
-      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.setTransform(ratio,0,0,ratio,0,0);last=-1;
     };
     const observer=new ResizeObserver(resize);observer.observe(el);resize();
+    const random=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
     const draw=(now:number)=>{
-      const p=pose.current;
-      const dt=Math.min((now-previous)/1000,.035);previous=now;
-      if (!onscreen) {frame=requestAnimationFrame(draw);return;}
-      if(p.animate&&!p.drag) p.y+=dt*.145;
-      p.t=reduced.matches?p.target:mix(p.t,p.target,Math.min(dt*5,1));
-      ctx.clearRect(0,0,width,height);
-      const scale=Math.min(width,height)*.22,cx=width*.5,cy=height*.5;
-      const cyaw=Math.cos(p.y),syaw=Math.sin(p.y),cp=Math.cos(p.x),sp=Math.sin(p.x);
-      const rotate=(v:Point):Point=>{
-        const a=v[0]*cyaw+v[2]*syaw,b=-v[0]*syaw+v[2]*cyaw;
-        return [a,v[1]*cp-b*sp,v[1]*sp+b*cp];
-      };
-      const projected=(v:Point):Point=>{
-        const r=rotate(v),perspective=5.7/(5.7-r[2]);
-        return [cx+r[0]*scale*perspective,cy-r[1]*scale*perspective,r[2]];
-      };
-      const vertices:Point[][]=[];
-      const normals:Point[][]=[];
-      for(let i=0;i<N;i++){
-        const t=i/N*TAU, center=spine(t,p.t), before=spine(t-.001,p.t),after=spine(t+.001,p.t);
-        const tangent=normalize([after[0]-before[0],after[1]-before[1],after[2]-before[2]]);
-        const radial=normalize(cross(tangent,[0,0,1]));
-        const normal=normalize(cross(tangent,radial));
-        const twist=t*1.5+.28*Math.sin(3*t);
-        const row:Point[]=[], normRow:Point[]=[];
-        for(let j=0;j<M;j++){
-          const v=j/M*TAU, a=v+twist;
-          const r=.34*(1+.1*Math.sin(3*t));
-          const dir:Point=[radial[0]*Math.cos(a)+normal[0]*Math.sin(a),radial[1]*Math.cos(a)+normal[1]*Math.sin(a),radial[2]*Math.cos(a)+normal[2]*Math.sin(a)];
-          normRow.push(rotate(dir));
-          row.push(projected([center[0]+dir[0]*r,center[1]+dir[1]*r,center[2]+dir[2]*r]));
+      if(disposed)return;
+      const elapsed=Math.min((now-previous)/1000,.04);previous=now;
+      value=reduce.matches?target.current:value+(target.current-value)*Math.min(elapsed*7,1);
+      if(Math.abs(value-target.current)<.0008)value=target.current;
+      if(width && height && loaded && Math.abs(last-value)>.0005){
+        last=value;
+        const size=Math.min(width,height)*.98, left=(width-size)/2, top=(height-size)/2;
+        ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;
+        if(value<.001){
+          ctx.drawImage(illustration,left,top,size,size);
+        } else {
+          const cols=12,rows=12,tile=size/cols;
+          for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+            const index=row*cols+col, rx=random(index+1),ry=random(index+141),rr=random(index+401);
+            const stagger=Math.max(0,Math.min(1,(value-(rx*.30))/.70));
+            const spread=stagger*stagger;
+            const x=left+col*tile+(rx-.5)*size*.35*spread+(rr>.83?size*.14*spread:0);
+            const y=top+row*tile+(ry-.5)*size*.27*spread;
+            const turn=(rr-.5)*.88*spread;
+            const factor=1+(rr-.5)*.6*spread;
+            const w=tile*factor,h=tile*factor;
+            ctx.save();ctx.translate(x+tile/2,y+tile/2);ctx.rotate(turn);
+            ctx.globalAlpha=1-stagger*.88;
+            ctx.drawImage(illustration,col/cols*illustration.naturalWidth,row/rows*illustration.naturalHeight,illustration.naturalWidth/cols,illustration.naturalHeight/rows,-w/2,-h/2,w+.4,h+.4);
+            if(stagger>.001){
+              ctx.globalAlpha=stagger*.95;
+              ctx.drawImage(photograph,col/cols*photograph.naturalWidth,row/rows*photograph.naturalHeight,photograph.naturalWidth/cols,photograph.naturalHeight/rows,-w/2,-h/2,w,h);
+              if(rr>.82){ctx.globalAlpha=spread*.68;ctx.fillStyle=ry>.5?"#f16a35":"#f4ead8";ctx.fillRect(-w/2,-h/2,w,h*.15);}
+              if(ry>.96){ctx.globalAlpha=spread*.60;ctx.strokeStyle="#f4ead8";ctx.lineWidth=.6;ctx.strokeRect(-w/2,-h/2,w,h);}
+            }
+            ctx.restore();
+          }
+          if(value>.08){
+            ctx.save();ctx.globalAlpha=value*.45;ctx.strokeStyle="#f16a35";ctx.lineWidth=1;
+            for(let i=0;i<7;i++){const y=top+size*random(i+94);const x=left+size*random(i+70);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size*.15*random(i+123),y);ctx.stroke();}
+            ctx.restore();
+          }
         }
-        vertices.push(row);normals.push(normRow);
       }
-      const faces:{v:Point[],depth:number,light:number,idx:number,rib:boolean}[]=[];
-      for(let i=0;i<N;i++)for(let j=0;j<M;j++){
-        const next=(i+1)%N,k=(j+1)%M;
-        const v=[vertices[i][j],vertices[next][j],vertices[next][k],vertices[i][k]];
-        const n=normals[i][j], light=Math.max(0,n[0]*-.4+n[1]*.65+n[2]*.7);
-        faces.push({v,depth:v.reduce((a,b)=>a+b[2],0)/4,light,idx:i,rib:j===0||j===M/2});
-      }
-      faces.sort((a,b)=>a.depth-b.depth);
-      for(const face of faces){
-        const {v,light,idx,rib}=face;
-        ctx.beginPath();ctx.moveTo(v[0][0],v[0][1]);for(let k=1;k<4;k++)ctx.lineTo(v[k][0],v[k][1]);ctx.closePath();
-        const stripe=idx%5===0? .86:1;
-        const luminance=(.32+.68*light)*stripe;
-        const r=Math.round(241*luminance),g=Math.round(101*luminance+12),b=Math.round(49*luminance+12);
-        ctx.fillStyle="rgb("+r+","+g+","+b+")";ctx.fill();
-        ctx.strokeStyle=rib?"rgba(255,226,179,.65)":"rgba(22,13,22,.62)";
-        ctx.lineWidth=rib?.78:.53;ctx.stroke();
-      }
-      frame=requestAnimationFrame(draw);
+      raf=requestAnimationFrame(draw);
     };
-    frame=requestAnimationFrame(draw);
-    return ()=>{cancelAnimationFrame(frame);observer.disconnect();seen.disconnect();};
+    Promise.all([illustration.decode(),photograph.decode()]).then(()=>{
+      if(disposed)return;
+      loaded=true;setReady(true);last=-1;raf=requestAnimationFrame(draw);
+    }).catch(()=>{});
+    return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();};
   },[]);
-  const toggle=()=>{
-    const next=!ordered;setOrdered(next);pose.current.target=next?1:0;
-  };
-  const toggleMotion=()=>{
-    setPaused(!paused);pose.current.animate=paused;
-  };
   return <div className={s.object}>
-    <div className={s.objectTop}><span>FORM STUDY / 001</span><span>INTERACTIVE · 3D</span></div>
-    <div className={s.artFrame}>
+    <div className={s.objectTop}><span>PORTRAIT STUDY / 001</span><span>INTENT → EXECUTION</span></div>
+    <div className={s.artFrame+" "+s.portraitFrame}>
       <div className={s.reticle} aria-hidden="true"><i/><i/><i/><i/></div>
-      <div className={s.circle} aria-hidden="true"/><span className={s.axisX} aria-hidden="true">X</span><span className={s.axisY} aria-hidden="true">Y</span>
-      <canvas ref={canvas} aria-label="An interactive orange, woven geometric sculpture. Drag to rotate the form. Use the buttons below to change the form or stop motion." className={s.canvas}
-        onPointerDown={e=>{pose.current.drag=true;pose.current.px=e.clientX;pose.current.py=e.clientY;e.currentTarget.setPointerCapture(e.pointerId);}}
-        onPointerMove={e=>{const p=pose.current;if(!p.drag)return;p.y+=(e.clientX-p.px)*.011;p.x+=(e.clientY-p.py)*.011;p.px=e.clientX;p.py=e.clientY;}}
-        onPointerUp={()=>{pose.current.drag=false;}} onPointerCancel={()=>{pose.current.drag=false;}} onLostPointerCapture={()=>{pose.current.drag=false;}}/>
-      <span className={s.artNumber} aria-hidden="true">03.</span>
-      <div className={s.artCaption}><span className={s.spark}>✳</span> Drag the object<br/> There is no fixed angle.</div>
+      <div className={s.circle} aria-hidden="true"/><div className={s.portraitHalo} aria-hidden="true"/><span className={s.axisX} aria-hidden="true">X</span><span className={s.axisY} aria-hidden="true">Y</span>
+      {!ready&&<div className={s.portraitFallback}><Image src="/images/intent-portrait.png" alt="Illustrated portrait of Damilola Oduronbi" fill sizes="(max-width: 700px) 90vw, 45vw" priority style={{objectFit:"contain"}}/></div>}
+      <canvas ref={canvas} aria-label="A portrait transformation of Damilola Oduronbi, shifting from a disordered photograph to a carefully illustrated cartoon." className={s.portraitCanvas}/>
+      <span className={s.artNumber} aria-hidden="true">{String(100-amount).padStart(3,"0")}.</span>
+      <div className={s.artCaption}><span className={s.spark}>✳</span>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"UNCONSTRAINED OUTPUT":"RESOLVING FORM"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
     </div>
     <div className={s.controls}>
-      <button type="button" onClick={toggle} aria-pressed={ordered} className={s.formButton}><span className={s.statusMark}/>{ordered?"Introduce disorder":"Give it structure"} <span>↗</span></button>
-      <button type="button" className={s.pause} onClick={toggleMotion} aria-pressed={paused} aria-label={paused?"Resume rotation":"Pause rotation"}>{paused?"▶":"Ⅱ"}</button>
+      <button type="button" onClick={()=>setDisorder(amount<50?100:0)} aria-pressed={amount===0} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
     </div>
-    <p className={s.formNote} aria-live="polite">{ordered?"Constraints turn possibility into a deliberate shape.":"Possibility is cheap. The hard part is finding the shape."}</p>
+    <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>setDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
+    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Without direction, even the right input can become the wrong output.":"Same input. Different constraints. A different result."}</p>
   </div>;
 }
 
@@ -147,9 +120,9 @@ export default function Home(){
           <h1>Making<br/>complexity<br/><em>behave.</em></h1>
           <div className={s.introFooter}><p>I&apos;m Damilola, a product developer working where AI engineering, thoughtful design and reliable software meet.</p><a href="#work" className={s.down} aria-label="Explore the work">↓</a></div>
         </div>
-        <Sculpture />
+        <PortraitStudy />
       </div>
-      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Built in code. Nothing pre-rendered.</span><a href="#work">Explore ↓</a></div>
+      <div className={s.heroFoot}><span>01 / THE SHAPE OF INTENT</span><span>Illustrated portrait · interactive reconstruction.</span><a href="#work">Explore ↓</a></div>
     </section>
     <section className={s.work} id="work">
       <Chapter number="02" title="GOOD WORK, NOT JUST GOOD WORDS"/>
