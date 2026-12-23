@@ -240,7 +240,6 @@
 
 
 /* Four quiet logo positions, with room to breathe as names rotate. */
-.practice{padding-top:0}
 .clientBand{position:relative;padding:clamp(24px,3vw,42px) 0 clamp(24px,3vw,42px);margin-bottom:clamp(40px,5vw,84px)}
 .clientLabel{position:relative;display:flex;justify-content:center;align-items:center;margin-bottom:22px;min-height:20px}
 .clientBand h2{font:500 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.11em;text-align:center;color:var(--muted2);margin:0}
@@ -253,7 +252,7 @@
 .clientLogo{object-fit:contain;filter:grayscale(1) invert(1) contrast(1.1);mix-blend-mode:screen;opacity:.84}
 .root[data-theme="light"] .clientLogo{filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply;opacity:.86}
 .clientStill{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,3vw,40px)}
-@media(max-width:700px){.practice{padding-top:0}.clientRotating{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;max-width:360px}.clientStill{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 24px}.clientRotating li,.clientStill li{height:36px;max-width:128px}.clientBand h2{font-size:9px}.clientPause{font-size:9px}.clientLabel{margin-bottom:18px}}
+@media(max-width:700px){.clientRotating{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;max-width:360px}.clientStill{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 24px}.clientRotating li,.clientStill li{height:36px;max-width:128px}.clientBand h2{font-size:9px}.clientPause{font-size:9px}.clientLabel{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.clientRotating,.clientPause{display:none}.clientStill{display:grid}}
 
 /* Page-level sticky navigation. Clip decorative overflow without creating a scroll container. */
@@ -269,3 +268,39 @@
 /* The second phrase is still editorial display type, scaled for the longer copy. */
 .intro h1 .heroTail{display:block;font-size:.61em;line-height:.94;letter-spacing:-.071em;margin-top:.18em}
 @media(max-width:700px){.intro h1 .heroTail{font-size:.63em;line-height:.96}}
+
+
+/* The hero ends with a full-width client strip, not a second scroll prompt. */
+.heroBody{padding:clamp(18px,3svh,34px) 0;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(24px,4vw,64px)}
+.intro h1{font-size:clamp(58px,min(8.35vw,16svh),156px)}
+.introFooter{max-width:100%;margin-top:clamp(20px,3.8svh,35px)}
+.introFooter p{max-width:580px}
+.object{max-width:clamp(340px,36vw,550px)}
+.artFrame{height:clamp(230px,43svh,490px);min-height:0;max-height:none}
+.clientBand{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,84px);width:100%;max-width:1660px;margin:0 auto;padding:clamp(18px,2.5svh,30px) 0;flex:none}
+.clientLabel{position:static;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:4px;margin:0}
+.clientBand h2{text-align:left}
+.clientPause{position:static;transform:none;padding:4px 0}
+.clientRotating,.clientStill{width:100%;max-width:none;margin:0;gap:clamp(18px,3vw,56px)}
+.practice{padding-top:clamp(38px,5vw,80px)}
+@media(max-width:950px) and (min-width:701px){
+  .heroBody{gap:20px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+  .intro h1{font-size:clamp(56px,min(8.35vw,16svh),90px)}
+  .object{max-width:100%}
+  .clientBand{gap:24px}
+}
+@media(max-width:700px){
+  .heroBody{display:flex;gap:28px;padding:32px 0 24px}
+  .intro h1{font-size:clamp(61px,13vw,105px)}
+  .introFooter{max-width:100%;margin-top:24px}
+  .introFooter p{max-width:32em}
+  .object{max-width:100%}
+  .artFrame{height:72vw;max-height:390px;min-height:0}
+  .clientBand{display:block;padding:20px 0 32px}
+  .clientLabel{flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .clientPause{padding:8px 4px}
+  .clientRotating{max-width:360px;gap:22px 40px;margin:0 auto}
+  .clientStill{gap:15px 24px}
+  .practice{padding-top:9vw}
+}
+@media(max-width:365px){.intro h1{font-size:clamp(54px,16.7vw,61px)}}
