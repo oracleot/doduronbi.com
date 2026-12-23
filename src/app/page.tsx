@@ -96,7 +96,7 @@ function HarnessStation() {
 export default function Home() {
  const [station,setStation]=useState<(typeof stations)[number]['id']>('agents');
  return <main className={styles.site}>
-  <header className={styles.topbar}><a className={styles.wordmark} href="#home">D/O<span>°</span></a><span className={styles.topLabel}>INDEPENDENT STUDIO<br/><b>SOFTWARE / AI / DESIGN</b></span><div className={styles.topLinks}><a href={resume}>CV <ArrowUpRight size={14}/></a><a href={linkedin}>LinkedIn <ArrowUpRight size={14}/></a><a href="mailto:doduronbi@gmail.com" className={styles.contact}>Let's talk <ArrowUpRight size={15}/></a></div></header>
+  <header className={styles.topbar}><a className={styles.wordmark} href="#home">D/O<span>°</span></a><span className={styles.topLabel}>INDEPENDENT STUDIO<br/><b>SOFTWARE / AI / DESIGN</b></span><div className={styles.topLinks}><a href={resume}>CV <ArrowUpRight size={14}/></a><a href={linkedin}>LinkedIn <ArrowUpRight size={14}/></a><a href="mailto:doduronbi@gmail.com" className={styles.contact}>Let&apos;s talk <ArrowUpRight size={15}/></a></div></header>
   <section id="home" className={styles.workspace}>
     <aside className={styles.side}>
       <div className={styles.identity}><Image src="/images/moi.jpeg" alt="Damilola Oduronbi" width={68} height={68}/><div><span className={styles.micro}>MEET THE MAKER</span><h1>Damilola<br/>Oduronbi<span>.</span></h1></div></div>
