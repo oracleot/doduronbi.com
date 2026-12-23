@@ -20,10 +20,8 @@ function PortraitStudy() {
     const ctx=el.getContext("2d");
     if(!ctx)return;
     const illustration=new window.Image();
-    const photograph=new window.Image();
     illustration.src="/images/intent-portrait.png";
-    photograph.src="/images/moi.jpeg";
-    let raf=0,width=0,height=0,value=0,previous=0,last=-1,disposed=false,loaded=false;
+    let raf=0,width=0,height=0,value=0,previous=0,last=-1,disposed=false,loaded=false,lastPaint=0;
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
     const resize=()=>{
       const rect=el.getBoundingClientRect();
@@ -33,51 +31,83 @@ function PortraitStudy() {
       ctx.setTransform(ratio,0,0,ratio,0,0);last=-1;
     };
     const observer=new ResizeObserver(resize);observer.observe(el);resize();
-    const random=(n:number)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+
+    // Continuous image-space displacement and grading. The silhouette stays whole,
+    // but over-aggressive local retouching and colour decisions destroy the balance.
+    const n=512, count=n*n;
+    const source=document.createElement("canvas");source.width=n;source.height=n;
+    const sourceCtx=source.getContext("2d",{willReadFrequently:true});
+    const processed=document.createElement("canvas");processed.width=n;processed.height=n;
+    const outCtx=processed.getContext("2d");
+    if(!sourceCtx||!outCtx){observer.disconnect();return;}
+    let sharp:Uint8ClampedArray,soft:Uint8ClampedArray;
+    const output=outCtx.createImageData(n,n);
+    const dx=new Float32Array(count),dy=new Float32Array(count),face=new Float32Array(count),mask=new Float32Array(count);
+    const bell=(x:number,y:number,cx:number,cy:number,sx:number,sy:number)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+    const clamp=(v:number,min=0,max=255)=>Math.max(min,Math.min(max,v));
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const i=y*n+x,u=x/n,v=y/n;
+      const leftEye=bell(u,v,.388,.29,.09,.065),rightEye=bell(u,v,.542,.287,.087,.064);
+      const mouth=bell(u,v,.475,.445,.12,.09),cheek=bell(u,v,.48,.355,.21,.25);
+      // Mismatched eye sizes, a slight uneven lift, and an over-slimmed cheek.
+      // The smooth fields prevent seams, glitches or disjointed features.
+      dx[i]=n*((u-.388)*leftEye*.36-(u-.542)*rightEye*.48+(u-.475)*mouth*.25+(u-.47)*cheek*.26);
+      dy[i]=n*((v-.29)*leftEye*.22-(v-.287)*rightEye*.32+rightEye*.023-leftEye*.013+(v-.445)*mouth*.16);
+      face[i]=bell(u,v,.47,.35,.19,.23);
+      mask[i]=bell(u,v,.49,.24,.32,.44);
+    }
+    const grade=(z:number)=>{
+      const data=output.data, warp=z*z;
+      const contrast=1+z*.79, saturation=1+z*.8;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const i=y*n+x,d=i*4;
+        const sx=clamp(x+dx[i]*warp,0,n-1.001),sy=clamp(y+dy[i]*warp,0,n-1.001);
+        const xi=Math.floor(sx),yi=Math.floor(sy),fx=sx-xi,fy=sy-yi;
+        const a=(yi*n+xi)*4,b=a+4,c=a+4*n,e=c+4;
+        const w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+        const sample=(channel:number)=>sharp[a+channel]*w0+sharp[b+channel]*w1+sharp[c+channel]*w2+sharp[e+channel]*w3;
+        const blur=(channel:number)=>soft[a+channel]*w0+soft[b+channel]*w1+soft[c+channel]*w2+soft[e+channel]*w3;
+        const smoothing=face[i]*z*.75;
+        let r=sample(0),g=sample(1),b0=sample(2);
+        r+=(blur(0)-r)*smoothing;g+=(blur(1)-g)*smoothing;b0+=(blur(2)-b0)*smoothing;
+        const l=r*.2126+g*.7152+b0*.0722;
+        r=l+(r-l)*saturation;g=l+(g-l)*saturation;b0=l+(b0-l)*saturation;
+        const lift=(l/255)**2*z, shadow=(1-l/255)*z;
+        r=(r-112)*contrast+112+lift*82+face[i]*z*24;
+        g=(g-112)*contrast+112+lift*22-shadow*12;
+        b0=(b0-112)*contrast+112+shadow*43+mask[i]*z*12;
+        // Hard clipping is characteristic of over-contrast and an excessive colour cast.
+        // Keep natural image edges while the grading loses tonal separation.
+        data[d]=clamp(r);data[d+1]=clamp(g);data[d+2]=clamp(b0);data[d+3]=sample(3);
+      }
+      outCtx.putImageData(output,0,0);
+    };
+
     const draw=(now:number)=>{
       if(disposed)return;
       const elapsed=Math.min((now-previous)/1000,.04);previous=now;
-      value=reduce.matches?target.current:value+(target.current-value)*Math.min(elapsed*7,1);
-      if(Math.abs(value-target.current)<.0008)value=target.current;
-      if(width && height && loaded && Math.abs(last-value)>.0005){
-        last=value;
-        const size=Math.min(width,height)*.98, left=(width-size)/2, top=(height-size)/2;
+      value=reduce.matches?target.current:value+(target.current-value)*Math.min(elapsed*5.8,1);
+      if(Math.abs(value-target.current)<.001)value=target.current;
+      if(width&&height&&loaded&&Math.abs(last-value)>.0005&&(now-lastPaint>29||value===target.current)){
+        last=value;lastPaint=now;
+        const size=Math.min(width,height)*.98,left=(width-size)/2,top=(height-size)/2;
         ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;
         if(value<.001){
           ctx.drawImage(illustration,left,top,size,size);
-        } else {
-          const cols=12,rows=12,tile=size/cols;
-          for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-            const index=row*cols+col, rx=random(index+1),ry=random(index+141),rr=random(index+401);
-            const stagger=Math.max(0,Math.min(1,(value-(rx*.30))/.70));
-            const spread=stagger*stagger;
-            const x=left+col*tile+(rx-.5)*size*.35*spread+(rr>.83?size*.14*spread:0);
-            const y=top+row*tile+(ry-.5)*size*.27*spread;
-            const turn=(rr-.5)*.88*spread;
-            const factor=1+(rr-.5)*.6*spread;
-            const w=tile*factor,h=tile*factor;
-            ctx.save();ctx.translate(x+tile/2,y+tile/2);ctx.rotate(turn);
-            ctx.globalAlpha=1-stagger*.88;
-            ctx.drawImage(illustration,col/cols*illustration.naturalWidth,row/rows*illustration.naturalHeight,illustration.naturalWidth/cols,illustration.naturalHeight/rows,-w/2,-h/2,w+.4,h+.4);
-            if(stagger>.001){
-              ctx.globalAlpha=stagger*.95;
-              ctx.drawImage(photograph,col/cols*photograph.naturalWidth,row/rows*photograph.naturalHeight,photograph.naturalWidth/cols,photograph.naturalHeight/rows,-w/2,-h/2,w,h);
-              if(rr>.82){ctx.globalAlpha=spread*.68;ctx.fillStyle=ry>.5?"#f16a35":"#f4ead8";ctx.fillRect(-w/2,-h/2,w,h*.15);}
-              if(ry>.96){ctx.globalAlpha=spread*.60;ctx.strokeStyle="#f4ead8";ctx.lineWidth=.6;ctx.strokeRect(-w/2,-h/2,w,h);}
-            }
-            ctx.restore();
-          }
-          if(value>.08){
-            ctx.save();ctx.globalAlpha=value*.45;ctx.strokeStyle="#f16a35";ctx.lineWidth=1;
-            for(let i=0;i<7;i++){const y=top+size*random(i+94);const x=left+size*random(i+70);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+size*.15*random(i+123),y);ctx.stroke();}
-            ctx.restore();
-          }
+        }else{
+          grade(value);
+          ctx.drawImage(processed,left,top,size,size);
         }
       }
       raf=requestAnimationFrame(draw);
     };
-    Promise.all([illustration.decode(),photograph.decode()]).then(()=>{
+    illustration.decode().then(()=>{
       if(disposed)return;
+      sourceCtx.drawImage(illustration,0,0,n,n);
+      sharp=sourceCtx.getImageData(0,0,n,n).data;
+      sourceCtx.clearRect(0,0,n,n);sourceCtx.filter="blur(4.5px)";
+      sourceCtx.drawImage(illustration,0,0,n,n);sourceCtx.filter="none";
+      soft=sourceCtx.getImageData(0,0,n,n).data;
       loaded=true;setReady(true);last=-1;raf=requestAnimationFrame(draw);
     }).catch(()=>{});
     return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();};
@@ -88,15 +118,15 @@ function PortraitStudy() {
       <div className={s.reticle} aria-hidden="true"><i/><i/><i/><i/></div>
       <div className={s.circle} aria-hidden="true"/><div className={s.portraitHalo} aria-hidden="true"/><span className={s.axisX} aria-hidden="true">X</span><span className={s.axisY} aria-hidden="true">Y</span>
       {!ready&&<div className={s.portraitFallback}><Image src="/images/intent-portrait.png" alt="Illustrated portrait of Damilola Oduronbi" fill sizes="(max-width: 700px) 90vw, 45vw" priority style={{objectFit:"contain"}}/></div>}
-      <canvas ref={canvas} aria-label="A portrait transformation of Damilola Oduronbi, shifting from a disordered photograph to a carefully illustrated cartoon." className={s.portraitCanvas}/>
+      <canvas ref={canvas} aria-label="A portrait transformation of Damilola Oduronbi, shifting from an overprocessed edit to a carefully balanced illustration." className={s.portraitCanvas}/>
       <span className={s.artNumber} aria-hidden="true">{String(100-amount).padStart(3,"0")}.</span>
-      <div className={s.artCaption}><span className={s.spark}>✳</span>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"UNCONSTRAINED OUTPUT":"RESOLVING FORM"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
+      <div className={s.artCaption}><span className={s.spark}>✳</span>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"OVERPROCESSED OUTPUT":"REFINING THE EDIT"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
     </div>
     <div className={s.controls}>
       <button type="button" onClick={()=>setDisorder(amount<50?100:0)} aria-pressed={amount===0} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
     </div>
     <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>setDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
-    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Without direction, even the right input can become the wrong output.":"Same input. Different constraints. A different result."}</p>
+    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Excess saturation. Clipped tones. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
   </div>;
 }
 
