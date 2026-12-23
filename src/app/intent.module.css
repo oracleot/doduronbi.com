@@ -255,3 +255,13 @@
 .clientStill{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,3vw,40px)}
 @media(max-width:700px){.practice{padding-top:0}.clientRotating{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;max-width:360px}.clientStill{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 24px}.clientRotating li,.clientStill li{height:36px;max-width:128px}.clientBand h2{font-size:9px}.clientPause{font-size:9px}.clientLabel{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.clientRotating,.clientPause{display:none}.clientStill{display:grid}}
+
+/* Page-level sticky navigation. Clip decorative overflow without creating a scroll container. */
+.root{overflow:clip;--header-height:88px;--page-gutter:4.25vw}
+.headerShell{position:sticky;top:0;z-index:50;padding:0 var(--page-gutter);background:var(--base);background:color-mix(in srgb,var(--base) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.header{height:var(--header-height)}
+.hero{min-height:calc(100svh - var(--header-height))}
+.hero,.practice,.method{scroll-margin-top:var(--header-height)}
+.root a,.root button,.root input{scroll-margin-top:calc(var(--header-height) + 10px)}
+@media(max-width:950px){.root{--header-height:72px}}
+@media(max-width:700px){.root{--header-height:68px;--page-gutter:5vw}}
