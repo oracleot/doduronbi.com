@@ -17,7 +17,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "D'Oduronbi.com",
-  description: "Official Website of Damilola Oduronbi",
+  description: "Explore Damilola Oduronbi’s public software, agent engineering and hands-on design experiments.",
 };
 
 export default function RootLayout({
