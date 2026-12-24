@@ -221,6 +221,20 @@ function ClientBand(){
   </div>;
 }
 
+
+// A continuous pen stroke links the sections without competing with their type.
+function InkLine({kind}:{kind:"hero"|"practice"|"method"}){
+  const shapes={
+    hero:{viewBox:"0 0 236 50",d:"M4 31 C22 34 39 30 53 22 S81 3 90 8 C109 18 72 47 68 29 C65 14 104 9 119 18 S137 38 153 31 C170 25 176 9 192 12 S215 34 232 19",echo:"M196 34 L210 27"},
+    practice:{viewBox:"0 0 306 128",d:"M5 94 C45 99 94 78 111 43 C126 11 89 4 83 35 C77 68 133 91 170 65 C201 43 180 14 161 27 C147 39 166 77 206 79 C236 81 257 66 279 92 L294 114 M275 110 L295 115 L297 94",echo:"M18 106 C41 110 61 103 75 97 M244 44 L252 38"},
+    method:{viewBox:"0 0 278 62",d:"M3 39 C28 35 42 12 66 15 C87 17 72 49 57 43 C41 36 76 1 106 13 S147 54 174 43 C199 33 184 7 168 17 C155 29 196 52 223 42 S256 17 274 20",echo:"M218 55 C233 52 246 45 255 38"}
+  }[kind];
+  return <svg className={s.inkLine+" "+(kind==="hero"?s.inkHero:kind==="practice"?s.inkPractice:s.inkMethod)} viewBox={shapes.viewBox} fill="none" aria-hidden="true" focusable="false">
+    <path className={s.inkStroke} pathLength={1} d={shapes.d} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+    <path d={shapes.echo} stroke="currentColor" strokeWidth={1} strokeLinecap="round" opacity={.52} vectorEffect="non-scaling-stroke"/>
+  </svg>;
+}
+
 function Chapter({number,title}:{number:string;title:string}){
   return <div className={s.chapter}><span>({number})</span><span>{title}</span><span className={s.chapterLine}/></div>;
 }
@@ -243,7 +257,7 @@ export default function Home(){
     </div>
     <section className={s.hero} id="top">
       <div className={s.heroBody}>
-        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.</div>
+        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.<InkLine kind="hero"/></div>
           <h1>I build<br/>products.<br/><em className={s.heroTail}>And better ways<br/>to build them.</em></h1>
           <div className={s.introFooter}><p>Software engineering, product thinking and AI-native workflows. From ambiguous problems to working software.</p></div>
         </div>
@@ -253,14 +267,14 @@ export default function Home(){
     </section>
     <section id="practice" className={s.practice} aria-labelledby="practice-title">
         <Chapter number="02" title="WHAT I DO"/>
-        <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span>ENGINEERING × AI × DESIGN</span></div>
+        <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span className={s.practiceAnnotation}><InkLine kind="practice"/>ENGINEERING × AI × DESIGN</span></div>
         <div className={s.disciplines}>
           <article><div className={s.cardTop}><span>01</span><Code2 size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Product engineering</h3><p>I turn messy operational workflows into software people can actually use, from discovery and design through delivery and verification.</p><span className={s.tag}>Architecture / delivery / quality</span></article>
           <article><div className={s.cardTop}><span>02</span><GitBranch size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Agent engineering</h3><p>I build the system around the model: reusable skills, tool boundaries, review loops and cost awareness. The model is a choice, not the whole system.</p><span className={s.tag}>Skills / evals / orchestration</span></article>
           <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result.</p><span className={s.tag}>Design / interaction / craft</span></article>
         </div>
       </section>
-    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.</span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.<InkLine kind="method"/></span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
     </section>
   </main>;
