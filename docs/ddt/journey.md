@@ -20,7 +20,7 @@ Draft evidence: knowledge starts with the already public landing-page facts; sta
 
 ## Craft the last mile
 
-The owner challenged the initial static guide UI: the interaction should feel like a normal chat. The revised preview uses a compact identity header, an unobtrusive explicit context selector, a conversational transcript, starter questions, and a persistent composer. Known prompts use deterministic, labelled static responses until the model is connected; arbitrary questions transparently report that live AI is unavailable. No inference or transcript persistence is introduced. Verify desktop/mobile/reduced-motion behavior and failure states before the final owner review.
+The owner challenged the initial static guide UI: the interaction should feel like a normal chat. The revised preview uses a compact identity header, a conversational transcript, starter questions, and a persistent composer. Known prompts use deterministic, labelled static responses until the model is connected; arbitrary questions transparently report that live AI is unavailable. Following the owner’s review, the visible context selector and preview-status row were removed. Context is captured on engagement, stays pinned for ordinary follow-ups, and is recaptured only when the visitor explicitly asks to explain the current section. Relevant source links remain part of the conversation. A small static-response disclosure stays below the composer until live inference is connected. No inference or transcript persistence is introduced. Verify desktop/mobile/reduced-motion behavior and failure states before the final owner review.
 
 ## Reader testing and publication
 

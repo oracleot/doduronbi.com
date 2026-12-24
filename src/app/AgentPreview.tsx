@@ -220,8 +220,17 @@ export default function AgentPreview(){
   useEffect(()=>{
     if(open&&transcript.current)transcript.current.scrollTop=transcript.current.scrollHeight;
   },[open,turns]);
+  const sendQuestion=(question:string)=>{
+    // Only an explicit request to explain this section recaptures the page;
+    // ordinary follow-ups keep the existing context pinned.
+    const explain=question.trim().toLowerCase().replace(/[?.!]+$/,"")==="explain this section";
+    const section=explain?captureSection():pinnedSection;
+    if(explain)setPinnedSection(section);
+    addQuestion(question,section);
+    composer.current?.focus();
+  };
   const submit=(event:FormEvent<HTMLFormElement>)=>{
-    event.preventDefault();addQuestion(draft,pinnedSection);composer.current?.focus();
+    event.preventDefault();sendQuestion(draft);
   };
   const resetChat=()=>{
     setTurns([greeting]);setDraft("");setPinnedSection(captureSection());
@@ -276,13 +285,6 @@ export default function AgentPreview(){
           <button ref={dismiss} type="button" className={s.chatIcon} aria-label="Close assistant preview" onClick={close}>×</button>
         </div>
       </div>
-      <div className={s.chatContextBar}>
-        <label className={s.chatContextChip}><span>Context</span><select aria-label="Discussing section" value={pinnedSection} onChange={event=>setPinnedSection(event.target.value)}>
-          {knowledge.entries.map(entry=><option key={entry.id} value={entry.section}>{entry.title}</option>)}
-        </select></label>
-        <button type="button" onClick={()=>setPinnedSection(captureSection())} className={s.chatContextSync} title="Use current page section" aria-label="Use current page section"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
-        <span className={s.chatPreviewTag}>UI PREVIEW</span>
-      </div>
       <div ref={transcript} className={s.chatTranscript} role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
         <div className={s.chatThread}>
           {turns.map(turn=><div key={turn.id} className={turn.role==="user"?s.chatUserTurn:s.chatAssistantTurn}>
@@ -294,7 +296,7 @@ export default function AgentPreview(){
       </div>
       <div className={s.chatBottom}>
         <div className={s.chatSuggestions} aria-label="Suggested questions">
-          {guidePrompts.map(prompt=><button type="button" key={prompt} onClick={()=>{addQuestion(prompt,pinnedSection);composer.current?.focus();}}>{prompt}</button>)}
+          {guidePrompts.map(prompt=><button type="button" key={prompt} onClick={()=>sendQuestion(prompt)}>{prompt}</button>)}
         </div>
         <form className={s.chatComposer} onSubmit={submit}>
           <textarea ref={composer} aria-label="Message DDT" value={draft} maxLength={1000} rows={2} placeholder="Ask DDT about Dami…" onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();event.currentTarget.form?.requestSubmit();}}}/>

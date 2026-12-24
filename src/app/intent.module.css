@@ -509,12 +509,6 @@
 .chatHeader .agentWindowActions{gap:2px}
 .chatIcon{background:transparent;border:0;color:var(--muted);border-radius:7px;min-width:34px;min-height:34px;display:grid;place-items:center;font-size:22px;line-height:1}
 .chatIcon:hover,.chatIcon:focus-visible{background:var(--surface-alt);color:var(--text)}
-.chatContextBar{padding:8px 14px;display:flex;gap:6px;align-items:center;flex:none;border-bottom:1px solid var(--line)}
-.chatContextChip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted2);min-width:0}
-.chatContextChip select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:11px;min-width:0;max-width:150px}
-.chatContextSync{display:grid;place-items:center;width:30px;height:30px;background:none;color:var(--muted2);border:0;border-radius:5px;flex:none}
-.chatContextSync:hover{background:var(--surface-alt);color:var(--text)}
-.chatPreviewTag{font:500 9px/1.3 var(--font-geist-mono),monospace;color:var(--muted2);letter-spacing:.04em;margin-left:auto;white-space:nowrap}
 .chatTranscript{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px;scrollbar-width:thin}
 .chatThread{display:flex;flex-direction:column;gap:20px;max-width:700px;width:100%;margin:0 auto}
 .chatAssistantTurn{align-self:stretch;min-width:0;padding:0 6px;max-width:100%}
@@ -537,7 +531,7 @@
 .chatFineprint button{border:0;background:none;color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:2px;padding:3px}
 .chatPanel :is(button,select,a):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .agentPanel.chatPanel.agentPanelExpanded{width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;align-items:stretch}
-.agentPanelExpanded .chatHeader,.agentPanelExpanded .chatContextBar{padding-inline:max(20px,calc((100% - 728px)/2))}
+.agentPanelExpanded .chatHeader{padding-inline:max(20px,calc((100% - 728px)/2))}
 .agentPanelExpanded .chatTranscript{padding:30px 16px}
 .agentPanelExpanded .chatBottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 @media(max-width:700px){
