@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -97,7 +97,12 @@ function useMouseCompanion(
   },[avatar,launcher,open,enabled,announce]);
 }
 
-/** A section-aware static preview while model evaluation is underway. */
+import { guideReply, guidePrompts } from "../lib/ddt/guide.mjs";
+
+type ChatTurn = { id:number; role:"user"|"assistant"; text:string; link?:{ href:string; title:string } };
+const greeting:ChatTurn = {id:0,role:"assistant",text:"Hi, I’m DDT, Dami’s AI representative. Ask me about his work, his approach, or the section you’re exploring."};
+
+/** Conversational UI with a clearly labelled static preview transport. */
 export default function AgentPreview(){
   const [open,setOpen]=useState(false);
   const [expanded,setExpanded]=useState(false);
@@ -107,9 +112,21 @@ export default function AgentPreview(){
   const [hasFollowed,setHasFollowed]=useState(false);
   const [tipOpen,setTipOpen]=useState(false);
   const [neverAgain,setNeverAgain]=useState(false);
-  const [previewMode,setPreviewMode]=useState<"agent"|"section">("agent");
   const [pinnedSection,setPinnedSection]=useState("top");
-  const pinned=knowledge.entries.find(entry=>entry.section===pinnedSection)??knowledge.entries[0];
+  const [turns,setTurns]=useState<ChatTurn[]>([greeting]);
+  const [draft,setDraft]=useState("");
+  const sequence=useRef(1);
+  const transcript=useRef<HTMLDivElement>(null);
+  const composer=useRef<HTMLTextAreaElement>(null);
+  const addQuestion=useCallback((question:string,section:string)=>{
+    const clean=question.trim().slice(0,1000);
+    if(!clean)return;
+    const answer=guideReply(clean,section,knowledge);
+    const first=sequence.current;
+    sequence.current+=2;
+    setTurns(previous=>[...previous,{id:first,role:"user",text:clean},{id:first+1,role:"assistant",...answer}]);
+    setDraft("");
+  },[]);
   const [footerVisible,setFooterVisible]=useState(false);
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
@@ -163,15 +180,18 @@ export default function AgentPreview(){
     return selectVisibleSection(sections,window.innerHeight,document.querySelector("header")?.getBoundingClientRect().bottom??0);
   },[pathname]);
   const showExplanation=useCallback(()=>{
-    dismissTip();setPinnedSection(captureSection());setPreviewMode("section");setOpen(true);
-  },[captureSection,dismissTip]);
+    const section=captureSection();
+    dismissTip();setPinnedSection(section);setOpen(true);
+    addQuestion("Explain this section",section);
+  },[captureSection,dismissTip,addQuestion]);
   const close=useCallback(()=>{
     setOpen(false);setExpanded(false);
     requestAnimationFrame(()=>launcher.current?.focus());
   },[]);
   const togglePreview=()=>{
     if(open){close();return;}
-    dismissTip();setPreviewMode("agent");setExpanded(false);setOpen(true);
+    dismissTip();if(turns.length===1)setPinnedSection(captureSection());
+    setExpanded(false);setOpen(true);
   };
   useEffect(()=>{
     if(!hasFollowed||!followEnabled||open)return;
@@ -196,13 +216,23 @@ export default function AgentPreview(){
     observer.observe(footer);
     return ()=>observer.disconnect();
   },[]);
-  useEffect(()=>{if(open)dismiss.current?.focus();},[open,previewMode]);
+  useEffect(()=>{if(open)dismiss.current?.focus();},[open]);
+  useEffect(()=>{
+    if(open&&transcript.current)transcript.current.scrollTop=transcript.current.scrollHeight;
+  },[open,turns]);
+  const submit=(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();addQuestion(draft,pinnedSection);composer.current?.focus();
+  };
+  const resetChat=()=>{
+    setTurns([greeting]);setDraft("");setPinnedSection(captureSection());
+    composer.current?.focus();
+  };
   useEffect(()=>{
     if(!open)return;
     const onKey=(event:KeyboardEvent)=>{
       if(event.key==="Escape"){event.preventDefault();close();return;}
       if(event.key!=="Tab"||!fullScreen||!panel.current)return;
-      const stops=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),a[href],input:not([disabled]),[tabindex='0']")).filter(el=>el.getClientRects().length>0);
+      const stops=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']")).filter(el=>el.getClientRects().length>0);
       if(!stops.length)return;
       const first=stops[0],last=stops[stops.length-1];
       if(event.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){
@@ -232,38 +262,46 @@ export default function AgentPreview(){
       </dl>
       <div className={s.agentTipFooter}><label><input type="checkbox" checked={neverAgain} onChange={event=>setNeverAgain(event.target.checked)}/> Don&apos;t show this tip again</label><button type="button" onClick={dismissTip}>Got it</button></div>
     </div>}
-    {open&&<div ref={panel} className={s.agentPanel+(fullScreen?" "+s.agentPanelExpanded:"")} id="agent-preview" role={fullScreen?"dialog":"region"} aria-modal={fullScreen?true:undefined} aria-labelledby="agent-preview-title">
-      <div className={s.agentPanelTop}><span><i/> STATIC GUIDE · PREVIEW</span><div className={s.agentWindowActions}>
-        <button type="button" className={s.agentExpand} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Collapse DDT":"Expand DDT"} aria-pressed={expanded} title={expanded?"Collapse":"Expand"}>
-          <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded?<path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>}</svg>
-        </button>
-        <button ref={dismiss} type="button" className={s.agentDismiss} aria-label="Close assistant preview" onClick={close}>×</button>
-      </div></div>
-      <div className={s.agentPortraitLarge} aria-hidden="true"><Image src="/images/dami-bot.webp" width={176} height={176} alt="" className={s.agentCharacter}/></div>
-      {previewMode==="section"?<>
-        <h2 id="agent-preview-title">Let&apos;s explore.</h2>
-        <div className={s.agentDiscussion} aria-live="polite">
-          <p className={s.agentContext}>DISCUSSING: {pinned.title}</p>
-          <p>{pinned.text}</p>
+    {open&&<div ref={panel} className={s.agentPanel+" "+s.chatPanel+(fullScreen?" "+s.agentPanelExpanded:"")} id="agent-preview" role={fullScreen?"dialog":"region"} aria-modal={fullScreen?true:undefined} aria-labelledby="agent-preview-title">
+      <div className={s.chatHeader}>
+        <div className={s.chatIdentity}>
+          <span className={s.chatAvatar} aria-hidden="true"><Image src="/images/dami-bot.webp" width={42} height={42} alt=""/></span>
+          <div><h2 id="agent-preview-title">DDT</h2><span>Dami’s Digital Twin</span></div>
         </div>
-        <label className={s.agentSectionSelect}>Discuss a different section
-          <select value={pinnedSection} onChange={event=>setPinnedSection(event.target.value)}>
-            {knowledge.entries.map(entry=><option key={entry.id} value={entry.section}>{entry.title}</option>)}
-          </select>
-        </label>
-        <button type="button" className={s.agentContextButton} onClick={()=>setPinnedSection(captureSection())}>Use current page section</button>
-        <p className={s.agentNote}>This is an approved static explanation. Live AI answers are not yet enabled.</p>
-        <Link href={pinned.href} className={s.agentContact} onClick={contact}>Visit {pinned.title} <span aria-hidden="true">↗</span></Link>
-      </>:<>
-        <h2 id="agent-preview-title">Dami&apos;s digital twin.</h2>
-        <p>I&apos;m DDT, Dami&apos;s AI representative. Explore what he does and how he builds.</p>
-        <p className={s.agentNote}>Static guide preview. Live AI answers are not yet enabled.</p>
-      </>}
-      <div className={s.agentPanelActions}>
-        <button type="button" className={s.agentPanelFollow} onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following me":"Follow me again"} <span aria-hidden="true">{followEnabled?"Ⅱ":"▷"}</span></button>
-        {previewMode!=="section"&&<button type="button" onClick={showExplanation}>Explain this section</button>}
+        <div className={s.agentWindowActions}>
+          <button type="button" className={s.chatIcon} onClick={resetChat} aria-label="New chat" title="New chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" className={s.agentExpand+" "+s.chatIcon} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Collapse DDT":"Expand DDT"} aria-pressed={expanded} title={expanded?"Collapse":"Expand"}>
+            <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded?<path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>}</svg>
+          </button>
+          <button ref={dismiss} type="button" className={s.chatIcon} aria-label="Close assistant preview" onClick={close}>×</button>
+        </div>
       </div>
-      {pathname==="/"?<a className={s.agentContact} href="#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></a>:<Link className={s.agentContact} href="/#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></Link>}
+      <div className={s.chatContextBar}>
+        <label className={s.chatContextChip}><span>Context</span><select aria-label="Discussing section" value={pinnedSection} onChange={event=>setPinnedSection(event.target.value)}>
+          {knowledge.entries.map(entry=><option key={entry.id} value={entry.section}>{entry.title}</option>)}
+        </select></label>
+        <button type="button" onClick={()=>setPinnedSection(captureSection())} className={s.chatContextSync} title="Use current page section" aria-label="Use current page section"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
+        <span className={s.chatPreviewTag}>UI PREVIEW</span>
+      </div>
+      <div ref={transcript} className={s.chatTranscript} role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
+        <div className={s.chatThread}>
+          {turns.map(turn=><div key={turn.id} className={turn.role==="user"?s.chatUserTurn:s.chatAssistantTurn}>
+            {turn.role==="assistant"&&<span className={s.chatSpeaker}>DDT</span>}
+            <p>{turn.text}</p>
+            {turn.link&&<Link href={turn.link.href} className={s.chatSource} onClick={contact}>{turn.link.title}<span aria-hidden="true">↗</span></Link>}
+          </div>)}
+        </div>
+      </div>
+      <div className={s.chatBottom}>
+        <div className={s.chatSuggestions} aria-label="Suggested questions">
+          {guidePrompts.map(prompt=><button type="button" key={prompt} onClick={()=>{addQuestion(prompt,pinnedSection);composer.current?.focus();}}>{prompt}</button>)}
+        </div>
+        <form className={s.chatComposer} onSubmit={submit}>
+          <textarea ref={composer} aria-label="Message DDT" value={draft} maxLength={1000} rows={2} placeholder="Ask DDT about Dami…" onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();event.currentTarget.form?.requestSubmit();}}}/>
+          <button type="submit" className={s.chatSend} disabled={!draft.trim()} aria-label="Send message" title="Send message"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+        </form>
+        <div className={s.chatFineprint}><span>Static responses · Live AI not connected</span><button className={s.agentPanelFollow} type="button" onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following":"Resume following"}</button></div>
+      </div>
     </div>}
     <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's Digital Twin preview":"Engage DDT, Dami's Digital Twin"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
       <span ref={avatar} className={s.agentAvatar} aria-hidden="true"><Image src="/images/dami-bot.webp" width={80} height={80} alt="" className={s.agentCharacter}/></span>

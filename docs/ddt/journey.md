@@ -20,7 +20,7 @@ Draft evidence: knowledge starts with the already public landing-page facts; sta
 
 ## Craft the last mile
 
-[To refine after preview validation.] Include desktop/mobile/reduced-motion checks, failure states, and final owner review.
+The owner challenged the initial static guide UI: the interaction should feel like a normal chat. The revised preview uses a compact identity header, an unobtrusive explicit context selector, a conversational transcript, starter questions, and a persistent composer. Known prompts use deterministic, labelled static responses until the model is connected; arbitrary questions transparently report that live AI is unavailable. No inference or transcript persistence is introduced. Verify desktop/mobile/reduced-motion behavior and failure states before the final owner review.
 
 ## Reader testing and publication
 
