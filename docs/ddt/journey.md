@@ -8,7 +8,7 @@ The public landing page promises better ways to build products. DDT is a way to 
 
 ## Specify the outcome
 
-Draft evidence: a visitor asks DDT to explain the active section. The label and explanation stay pinned if they scroll. The visitor controls navigation; DDT represents Dami transparently, never impersonates him. The owner reviews the preview before release.
+Draft evidence: a visitor asks DDT to explain the active section. The section context stays pinned internally across ordinary follow-ups, even if the visitor scrolls; explicitly asking to explain the current section captures a new section. The visitor controls navigation; DDT represents Dami transparently, never impersonates him. The owner reviews the preview before release.
 
 ## Design the environment
 
@@ -16,7 +16,9 @@ Draft evidence: knowledge starts with the already public landing-page facts; sta
 
 ## Measure, don't assume
 
-[To refine after collecting real baseline results.] Keep model constant while comparing harnesses, then freeze harness while comparing models. Include failed examples, actual counts, measured costs and p95 latency. See [evaluation protocol](evaluation.md). No quality or cost improvement is claimed before data exists.
+Keep model constant while comparing harnesses, then freeze the harness while comparing models. If the comparative cases inform tuning or selection, reserve a separate, untouched final validation set. Include failed examples, actual counts, measured costs and p95 latency. See [evaluation protocol](evaluation.md). No quality or cost improvement is claimed before data exists.
+
+**24 December 2026 — first live-run attempt.** The [isolated GitHub Actions run](https://github.com/oracleot/doduronbi.com/actions/runs/51689158101) passed all seven deterministic tests and the 20-case dry-run preparation. The free-credit preflight authenticated successfully against the Gateway credits endpoint, but its guard stopped execution because the available balance was zero and prior usage was nonzero. No canary or evaluation inference was submitted, so no model answer, latency, or model-quality score exists. The temporary $1 Gateway key budget was the provider's minimum; the evaluation retained a separate $0.20 local allowance. The temporary key was revoked and the repository secret removed after the run, and no paid credits were purchased. Production was unchanged. This is evidence of a working fail-closed cost boundary, not evidence that GPT-5.4 Nano passes or fails the quality gate. The next live run requires independently verified available free credits; do not weaken the guard or treat dry-run results as model performance.
 
 ## Craft the last mile
 
