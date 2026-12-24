@@ -5,6 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
 
+function SectionLink({id,children,className,ariaLabel}:{id:string;children:ReactNode;className?:string;ariaLabel?:string}){
+  const pathname=usePathname();
+  if(pathname==="/")return <a href={`#${id}`} className={className} aria-label={ariaLabel}>{children}</a>;
+  return <Link href={`/#${id}`} className={className} aria-label={ariaLabel}>{children}</Link>;
+}
+
 export default function SiteShell({children}:{children:ReactNode}){
   const pathname=usePathname();
   const [theme,setTheme]=useState<"light"|"dark">("dark");
@@ -21,7 +27,7 @@ export default function SiteShell({children}:{children:ReactNode}){
   };
   return <div className={s.root+" "+s.siteShell} data-theme={theme}>
     <div className={s.headerShell}>
-      <header className={s.header}><Link className={s.wordmark} href="/#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></Link><nav aria-label="Main navigation"><Link href="/#practice">What I do <sup>02</sup></Link><Link href="/#method">How I work <sup>03</sup></Link></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
+      <header className={s.header}><SectionLink id="top" className={s.wordmark} ariaLabel="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></SectionLink><nav aria-label="Main navigation"><SectionLink id="practice">What I do <sup>02</sup></SectionLink><SectionLink id="method">How I work <sup>03</sup></SectionLink><SectionLink id="contact">Get in touch <sup>04</sup></SectionLink></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
     </div>
 
     {children}

@@ -382,3 +382,7 @@
   .closingLinks a{width:100%;padding:10px 6px;gap:6px;font-size:10px;letter-spacing:.025em}
   .siteFooter{padding:16px 5vw;gap:10px;font-size:9px;letter-spacing:.03em}
 }
+
+/* Three section links remain visible in the compact header. */
+@media(max-width:395px){.header{gap:5px}.header nav{gap:8px;font-size:10px;letter-spacing:-.015em}}
+@media(max-width:350px){.header nav{gap:5px;font-size:9px}.header .logo{font-size:30px}}
