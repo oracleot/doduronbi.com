@@ -386,3 +386,46 @@
 /* Three section links remain visible in the compact header. */
 @media(max-width:395px){.header{gap:5px}.header nav{gap:8px;font-size:10px;letter-spacing:-.015em}}
 @media(max-width:350px){.header nav{gap:5px;font-size:9px}.header .logo{font-size:30px}}
+
+
+/* The digital twin: a small, honest prototype launcher, no fabricated chat. */
+.agentDock{position:fixed;z-index:42;right:clamp(12px,2.4vw,36px);bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:bottom .25s ease;pointer-events:none}
+.agentDock[data-footer-visible="true"]{bottom:calc(100px + env(safe-area-inset-bottom))}
+.agentDock>*{pointer-events:auto}
+.agentLauncher{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:transparent;padding:0 2px 4px;color:var(--text);border-radius:4px}
+.agentAvatar{width:88px;height:88px;position:relative;display:grid;place-items:center;isolation:isolate}
+.agentAvatar:before{content:"";position:absolute;inset:9px 6px 4px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px #0002;z-index:-1;transition:transform .28s,border-color .28s}
+.agentCharacter{display:block;width:100%;height:100%;object-fit:contain;user-select:none;filter:drop-shadow(0 5px 5px #0003);transform-origin:center 70%;will-change:transform}
+.agentAvatar .agentCharacter{width:88px;height:88px;animation:agentArrival 2.1s ease-in-out 2}
+.agentLauncher:hover .agentCharacter,.agentLauncher:focus-visible .agentCharacter{animation:agentHello 1s cubic-bezier(.2,.8,.2,1) both}
+.agentLauncher:hover .agentAvatar:before,.agentLauncher:focus-visible .agentAvatar:before{transform:scale(1.06);border-color:var(--muted)}
+.agentGround{position:absolute;bottom:4px;left:19%;right:19%;height:8px;border-radius:50%;background:var(--text);opacity:.18;filter:blur(4px);z-index:-1}
+.agentChip{display:flex;align-items:center;justify-content:center;gap:5px;min-height:20px;padding:4px 7px;background:var(--base);color:var(--muted);border:1px solid var(--line);font:550 8px/1.2 var(--font-geist-mono),monospace;letter-spacing:.04em;white-space:nowrap}
+.agentDot,.agentPanelTop i{display:inline-block;width:6px;height:6px;border:1px solid currentColor;border-radius:50%;flex:none}
+.agentLauncher:hover .agentChip{color:var(--text);border-color:var(--muted)}
+.agentPanel{width:min(320px,calc(100vw - 28px));max-height:calc(100svh - 190px);overflow:auto;background:var(--surface);border:1px solid var(--line);box-shadow:0 16px 60px #0003;padding:17px;color:var(--text);transform-origin:bottom right;animation:agentPanelIn .24s ease-out both}
+.agentPanelTop{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted2);font:500 10px/1.4 var(--font-geist-mono),monospace;letter-spacing:.08em}
+.agentPanelTop>span{display:flex;align-items:center;gap:7px}
+.agentDismiss{display:grid;place-items:center;font-size:24px;line-height:1;min-width:38px;min-height:38px;background:none;border:1px solid var(--line);color:var(--text)}
+.agentDismiss:hover{border-color:var(--text)}
+.agentPortraitLarge{width:156px;height:156px;position:relative;margin:2px auto 12px;isolation:isolate}
+.agentOrbit{position:absolute;inset:8%;border:1px dashed var(--line);border-radius:50%;transform:rotate(-15deg);z-index:-1;animation:agentOrbitTurn 4.2s ease-out both}
+.agentPortraitLarge .agentCharacter{animation:agentArrival 2.2s ease-in-out 2}
+.agentPanel h2{font-size:30px;letter-spacing:-.075em;line-height:.95;margin:0}
+.agentPanel p{font-size:14px;color:var(--muted);line-height:1.5;margin-top:12px}
+.agentPanel .agentNote{font:500 10px/1.5 var(--font-geist-mono),monospace;color:var(--muted2);border-top:1px solid var(--line);padding-top:12px}
+.agentContact{display:flex;align-items:center;justify-content:space-between;margin-top:10px;min-height:44px;border:1px solid var(--line);padding:10px 12px;color:var(--text);font:500 11px var(--font-geist-mono),monospace;text-decoration:none;text-transform:uppercase;letter-spacing:.04em}
+.agentContact:hover{border-color:var(--text)}
+@keyframes agentArrival{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-7px) rotate(-3deg)}68%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes agentHello{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(8deg)}50%{transform:translateY(-4px) rotate(-6deg)}75%{transform:translateY(-6px) rotate(5deg)}}
+@keyframes agentOrbitTurn{from{transform:rotate(-100deg);opacity:.35}to{transform:rotate(-15deg);opacity:1}}
+@keyframes agentPanelIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){
+  .agentDock{right:10px;bottom:max(9px,env(safe-area-inset-bottom));gap:6px}
+  .agentDock[data-footer-visible="true"]{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .agentAvatar,.agentAvatar .agentCharacter{width:66px;height:66px}
+  .agentChip{font-size:7px;min-height:18px;padding:3px 5px}
+  .agentPanel{padding:14px;max-height:calc(100svh - 180px)}
+  .agentPortraitLarge{width:124px;height:124px}
+}
+@media(prefers-reduced-motion:reduce){.agentCharacter,.agentPanel,.agentDock,.agentAvatar:before,.agentOrbit{animation:none!important;transition:none!important}}

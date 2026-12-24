@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
+import AgentPreview from "./AgentPreview";
 
 function SectionLink({id,children,className,ariaLabel}:{id:string;children:ReactNode;className?:string;ariaLabel?:string}){
   const pathname=usePathname();
@@ -35,5 +36,6 @@ export default function SiteShell({children}:{children:ReactNode}){
       <p>© {new Date().getFullYear()} Damilola Oduronbi</p>
       <nav aria-label="Footer navigation"><Link href="/writing" aria-current={pathname==="/writing"?"page":undefined}>Writing <span aria-hidden="true">↗</span></Link></nav>
     </footer>
+    <AgentPreview />
   </div>;
 }
