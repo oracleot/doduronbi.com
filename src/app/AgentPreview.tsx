@@ -182,7 +182,7 @@ export default function AgentPreview(){
     observer.observe(footer);
     return ()=>observer.disconnect();
   },[]);
-  useEffect(()=>{if(open)dismiss.current?.focus();},[open]);
+  useEffect(()=>{if(open)dismiss.current?.focus();},[open,previewMode]);
   useEffect(()=>{
     if(!open)return;
     const onKey=(event:KeyboardEvent)=>{
