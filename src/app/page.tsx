@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Code2, GitBranch, ShieldCheck } from "lucide-react";
 import { HarnessStack } from "./HarnessStack";
@@ -251,10 +252,11 @@ export default function Home(){
     setTheme(next);
     try{window.localStorage.setItem("doduronbi-theme",next);}catch{}
   };
-  return <main className={s.root} data-theme={theme}>
+  return <div className={s.root} data-theme={theme}>
     <div className={s.headerShell}>
       <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#practice">What I do <sup>02</sup></a><a href="#method">How I work <sup>03</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
     </div>
+    <main>
     <section className={s.hero} id="top">
       <div className={s.heroBody}>
         <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.<InkLine kind="hero"/></div>
@@ -277,5 +279,23 @@ export default function Home(){
     <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.<InkLine kind="method"/></span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
     </section>
-  </main>;
+    <section id="contact" className={s.closing} aria-labelledby="contact-title">
+      <Chapter number="04" title="GET IN TOUCH"/>
+      <div className={s.closingInner}>
+        <h2 id="contact-title">Let&apos;s build <em>something</em></h2>
+        <p>I&apos;m open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh.</p>
+        <ul className={s.closingLinks}>
+          <li><a href="mailto:doduronbi@gmail.com" className={s.closingPrimary}>Email me <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.linkedin.com/in/doduronbi/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/oracleot" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://docs.google.com/document/d/11x_aKqKuolZj3bCXA-_XicOJwGEV8d3d2NvB3nzw8XQ" target="_blank" rel="noopener noreferrer">Download résumé <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+    </main>
+    <footer className={s.siteFooter}>
+      <p>© {new Date().getFullYear()} Damilola Oduronbi</p>
+      <nav aria-label="Footer navigation"><Link href="/writing">Writing <span aria-hidden="true">↗</span></Link></nav>
+    </footer>
+  </div>;
 }
