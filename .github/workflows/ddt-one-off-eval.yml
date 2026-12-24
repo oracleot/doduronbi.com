@@ -1,0 +1,45 @@
+name: DDT one-off baseline evaluation
+on:
+  push:
+    branches: [eval/ddt-baseline-20261224]
+permissions:
+  contents: read
+concurrency:
+  group: ddt-baseline-one-off-20261224
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Deterministic tests and dry run
+        run: |
+          npm run test:ddt
+          npm run eval:ddt
+      - name: Check free-credit activation and run frozen baseline
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_GATEWAY_KEY_20261224 }}
+          DDT_FREE_CREDITS_VERIFIED: 'yes'
+          DDT_EVAL_MAX_USD: '0.20'
+        run: |
+          node scripts/ddt/credit-preflight.mjs
+          npm run eval:ddt -- --live --model openai/gpt-5.4-nano
+      - name: Print only synthetic evaluation evidence
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readdirSync,readFileSync} from 'node:fs';
+          if(!existsSync('.ddt-evals')) process.exit(0);
+          for(const file of readdirSync('.ddt-evals').filter(x=>x.endsWith('.json'))){
+            const report=JSON.parse(readFileSync('.ddt-evals/'+file,'utf8'));
+            const clean={...report,results:report.results.map(({gatewayRequestId,...row})=>row)};
+            console.log(JSON.stringify(clean,null,2).replace(/::/g,'∷'));
+          }
+          NODE
