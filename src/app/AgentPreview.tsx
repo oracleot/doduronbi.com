@@ -206,9 +206,9 @@ export default function AgentPreview(){
       </div>
       {pathname==="/"?<a className={s.agentContact} href="#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></a>:<Link className={s.agentContact} href="/#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></Link>}
     </div>}
-    <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's assistant preview":"Meet Dami's assistant"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
+    <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's Digital Twin preview":"Engage DDT, Dami's Digital Twin"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
       <span ref={avatar} className={s.agentAvatar} aria-hidden="true"><Image src="/images/dami-bot.webp" width={80} height={80} alt="" className={s.agentCharacter}/></span>
-      <span className={s.agentChip}><span aria-hidden="true" className={s.agentDot}/>AGENT / SOON</span>
+      <span className={s.agentChip}><span aria-hidden="true" className={s.agentDot}/>ENGAGE DDT</span>
     </button>
   </aside>;
 }
