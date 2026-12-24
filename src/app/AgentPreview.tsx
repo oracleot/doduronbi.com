@@ -1,0 +1,248 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import s from "./intent.module.css";
+
+const FOLLOW_QUERY="(min-width: 851px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+/** The mascot follows with gentle inertia; the tip and real controls stay put. */
+function useMouseCompanion(
+  avatar:RefObject<HTMLSpanElement | null>,
+  launcher:RefObject<HTMLButtonElement | null>,
+  open:boolean,
+  enabled:boolean,
+  announce:()=>void
+){
+  useEffect(()=>{
+    const figure=avatar.current,button=launcher.current,dock=button?.closest("aside");
+    if(!figure||!button||!dock||open||!enabled)return;
+    const eligible=window.matchMedia(FOLLOW_QUERY);
+    let frame=0,x=0,y=0,mx=0,my=0,lastMove=0,lastFrame=0,side=-1,active=false,announced=false;
+    const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
+    const paint=()=>{
+      dock.style.setProperty("--companion-x",`${x.toFixed(1)}px`);
+      dock.style.setProperty("--companion-y",`${y.toFixed(1)}px`);
+      if(Math.abs(x)+Math.abs(y)>2){
+        button.dataset.roaming="true";
+        if(!announced){announced=true;announce();}
+      }else delete button.dataset.roaming;
+    };
+    const clear=()=>{
+      cancelAnimationFrame(frame);frame=0;x=y=0;active=false;lastFrame=0;
+      dock.style.removeProperty("--companion-x");dock.style.removeProperty("--companion-y");
+      figure.style.removeProperty("--agent-lean");
+      delete button.dataset.roaming;
+    };
+    const schedule=()=>{if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}};
+    const tick=(now:number)=>{
+      frame=0;
+      if(!eligible.matches||document.hidden){clear();return;}
+      const elapsed=Math.min(48,Math.max(1,now-lastFrame));lastFrame=now;
+      const following=active&&now-lastMove<3000&&!dock.matches(":hover")&&!button.matches(":focus-visible");
+      let tx=0,ty=0;
+      if(following){
+        const rect=figure.getBoundingClientRect();
+        const baseX=rect.left-x+rect.width/2,baseY=rect.top-y+rect.height/2;
+        const halfX=rect.width/2,halfY=rect.height/2;
+        const header=document.querySelector("header")?.getBoundingClientRect().bottom??76;
+        const top=Math.max(halfY+12,header+halfY+14);
+        const bottom=Math.max(top,window.innerHeight-halfY-18);
+        const horizontal=mx+side*118;
+        const vertical=my+(my>window.innerHeight-150?-92:78);
+        tx=clamp(horizontal,halfX+16,window.innerWidth-halfX-16)-baseX;
+        ty=clamp(vertical,top,bottom)-baseY;
+      }
+      const factor=1-Math.exp(-elapsed/(following?205:150));
+      const previous=x;
+      x+=(tx-x)*factor;y+=(ty-y)*factor;
+      figure.style.setProperty("--agent-lean",`${clamp((x-previous)*.72,-10,10).toFixed(1)}deg`);
+      if(!following&&Math.abs(x)+Math.abs(y)<.9){clear();return;}
+      paint();
+      frame=requestAnimationFrame(tick);
+    };
+    const returnHome=()=>{active=false;if(Math.abs(x)+Math.abs(y)>0)schedule();};
+    const onMove=(event:PointerEvent)=>{
+      if(!eligible.matches||event.pointerType!=="mouse")return;
+      if(dock.contains(event.target as Node)||button.matches(":focus-visible")){returnHome();return;}
+      const delta=event.clientX-mx;
+      if(!active)side=event.clientX>window.innerWidth/2?-1:1;
+      else if(Math.abs(delta)>22)side=delta>0?-1:1;
+      mx=event.clientX;my=event.clientY;lastMove=performance.now();active=true;schedule();
+    };
+    const onVisibility=()=>{if(document.hidden)clear();};
+    window.addEventListener("pointermove",onMove,{passive:true});
+    window.addEventListener("blur",clear);
+    window.addEventListener("resize",clear);
+    document.documentElement.addEventListener("pointerleave",returnHome);
+    dock.addEventListener("pointerenter",returnHome);
+    button.addEventListener("focus",clear);
+    document.addEventListener("visibilitychange",onVisibility);
+    eligible.addEventListener("change",clear);
+    return ()=>{
+      clear();
+      window.removeEventListener("pointermove",onMove);
+      window.removeEventListener("blur",clear);
+      window.removeEventListener("resize",clear);
+      document.documentElement.removeEventListener("pointerleave",returnHome);
+      dock.removeEventListener("pointerenter",returnHome);
+      button.removeEventListener("focus",clear);
+      document.removeEventListener("visibilitychange",onVisibility);
+      eligible.removeEventListener("change",clear);
+    };
+  },[avatar,launcher,open,enabled,announce]);
+}
+
+/** An animated identity preview, not a chat service. */
+export default function AgentPreview(){
+  const [open,setOpen]=useState(false);
+  const [expanded,setExpanded]=useState(false);
+  const [phone,setPhone]=useState(false);
+  const fullScreen=phone||expanded;
+  const [followEnabled,setFollowEnabled]=useState(true);
+  const [hasFollowed,setHasFollowed]=useState(false);
+  const [tipOpen,setTipOpen]=useState(false);
+  const [neverAgain,setNeverAgain]=useState(false);
+  const [previewMode,setPreviewMode]=useState<"agent"|"section">("agent");
+  const [footerVisible,setFooterVisible]=useState(false);
+  const launcher=useRef<HTMLButtonElement>(null);
+  const avatar=useRef<HTMLSpanElement>(null);
+  const dismiss=useRef<HTMLButtonElement>(null);
+  const panel=useRef<HTMLDivElement>(null);
+  const tipShown=useRef(false);
+  const pathname=usePathname();
+
+  const firstFollow=useCallback(()=>{
+    setHasFollowed(true);
+    if(tipShown.current)return;
+    tipShown.current=true;
+    try{
+      if(window.localStorage.getItem("doduronbi-agent-tip")==="hide"||
+        window.sessionStorage.getItem("doduronbi-agent-tip-seen")==="yes")return;
+      window.sessionStorage.setItem("doduronbi-agent-tip-seen","yes");
+    }catch{}
+    setTipOpen(true);
+  },[]);
+  useMouseCompanion(avatar,launcher,open,followEnabled,firstFollow);
+  useEffect(()=>{
+    const viewport=window.matchMedia("(max-width: 700px)");
+    const sync=()=>setPhone(viewport.matches);
+    sync();viewport.addEventListener("change",sync);
+    return ()=>viewport.removeEventListener("change",sync);
+  },[]);
+
+  useEffect(()=>{
+    try{
+      if(window.localStorage.getItem("doduronbi-agent-follow")==="off")setFollowEnabled(false);
+    }catch{}
+  },[]);
+  const changeFollowing=useCallback((next:boolean)=>{
+    setFollowEnabled(next);
+    try{window.localStorage.setItem("doduronbi-agent-follow",next?"on":"off");}catch{}
+  },[]);
+  const dismissTip=useCallback(()=>{
+    if(neverAgain){
+      try{window.localStorage.setItem("doduronbi-agent-tip","hide");}catch{}
+    }
+    setTipOpen(false);
+  },[neverAgain]);
+  const showExplanation=useCallback(()=>{
+    dismissTip();setPreviewMode("section");setOpen(true);
+  },[dismissTip]);
+  const close=useCallback(()=>{
+    setOpen(false);setExpanded(false);
+    requestAnimationFrame(()=>launcher.current?.focus());
+  },[]);
+  const togglePreview=()=>{
+    if(open){close();return;}
+    dismissTip();setPreviewMode("agent");setExpanded(false);setOpen(true);
+  };
+  useEffect(()=>{
+    if(!hasFollowed||!followEnabled||open)return;
+    const onKey=(event:KeyboardEvent)=>{
+      // Avoid typing fields, browser/system shortcuts, open dialogs and touch/reduced motion.
+      if(event.defaultPrevented||event.repeat||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||!window.matchMedia(FOLLOW_QUERY).matches)return;
+      const target=event.target;
+      if(target instanceof HTMLElement&&(target.isContentEditable||target.closest("input,textarea,select,[role='textbox'],dialog[open],[role='dialog']")))return;
+      if(event.key==="Escape"){
+        event.preventDefault();changeFollowing(false);dismissTip();
+      }else if(event.key.toLowerCase()==="e"&&!event.shiftKey){
+        event.preventDefault();showExplanation();
+      }
+    };
+    document.addEventListener("keydown",onKey);
+    return ()=>document.removeEventListener("keydown",onKey);
+  },[hasFollowed,followEnabled,open,changeFollowing,dismissTip,showExplanation]);
+  useEffect(()=>{
+    const footer=document.querySelector("footer");
+    if(!footer)return;
+    const observer=new IntersectionObserver(([entry])=>setFooterVisible(entry.isIntersecting));
+    observer.observe(footer);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{if(open)dismiss.current?.focus();},[open,previewMode]);
+  useEffect(()=>{
+    if(!open)return;
+    const onKey=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){event.preventDefault();close();return;}
+      if(event.key!=="Tab"||!fullScreen||!panel.current)return;
+      const stops=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),a[href],input:not([disabled]),[tabindex='0']")).filter(el=>el.getClientRects().length>0);
+      if(!stops.length)return;
+      const first=stops[0],last=stops[stops.length-1];
+      if(event.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){
+        event.preventDefault();last.focus();
+      }else if(!event.shiftKey&&(document.activeElement===last||!panel.current.contains(document.activeElement))){
+        event.preventDefault();first.focus();
+      }
+    };
+    document.addEventListener("keydown",onKey);
+    return ()=>document.removeEventListener("keydown",onKey);
+  },[open,fullScreen,close]);
+  useEffect(()=>{
+    if(!open||!fullScreen)return;
+    const before=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    return ()=>{document.body.style.overflow=before;};
+  },[open,fullScreen]);
+  useEffect(()=>{setOpen(false);setExpanded(false);},[pathname]);
+  const contact=()=>{setOpen(false);setExpanded(false);};
+  return <aside className={s.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} data-open={open} data-fullscreen={open&&fullScreen} aria-label="Website assistant preview">
+    {tipOpen&&!open&&<div className={s.agentTip} role="region" aria-labelledby="agent-tip-title">
+      <div className={s.agentTipTop}><h2 id="agent-tip-title">A little company.</h2><button type="button" onClick={dismissTip} className={s.agentTipClose} aria-label="Close shortcut tip">×</button></div>
+      <p>I follow your mouse, but you&apos;re in control.</p>
+      <dl className={s.agentShortcutList}>
+        <div><dt><kbd>Esc</kbd></dt><dd>Stop following me</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Explain this section <span>SOON</span></dd></div>
+      </dl>
+      <div className={s.agentTipFooter}><label><input type="checkbox" checked={neverAgain} onChange={event=>setNeverAgain(event.target.checked)}/> Don&apos;t show this tip again</label><button type="button" onClick={dismissTip}>Got it</button></div>
+    </div>}
+    {open&&<div ref={panel} className={s.agentPanel+(fullScreen?" "+s.agentPanelExpanded:"")} id="agent-preview" role={fullScreen?"dialog":"region"} aria-modal={fullScreen?true:undefined} aria-labelledby="agent-preview-title">
+      <div className={s.agentPanelTop}><span><i/> IN DEVELOPMENT</span><div className={s.agentWindowActions}>
+        <button type="button" className={s.agentExpand} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Collapse DDT":"Expand DDT"} aria-pressed={expanded} title={expanded?"Collapse":"Expand"}>
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded?<path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>}</svg>
+        </button>
+        <button ref={dismiss} type="button" className={s.agentDismiss} aria-label="Close assistant preview" onClick={close}>×</button>
+      </div></div>
+      <div className={s.agentPortraitLarge} aria-hidden="true"><Image src="/images/dami-bot.webp" width={176} height={176} alt="" className={s.agentCharacter}/></div>
+      {previewMode==="section"?<>
+        <h2 id="agent-preview-title">Explain this section.</h2>
+        <p>Section-aware explanations are coming in the next iteration. I&apos;ll be able to answer questions about each part of the portfolio.</p>
+        <p className={s.agentNote}>COMING SOON · The agent isn&apos;t connected yet.</p>
+      </>:<>
+        <h2 id="agent-preview-title">Dami&apos;s digital twin.</h2>
+        <p>A future AI companion for exploring my work, asking questions and getting to know how I build.</p>
+      </>}
+      <div className={s.agentPanelActions}>
+        <button type="button" className={s.agentPanelFollow} onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following me":"Follow me again"} <span aria-hidden="true">{followEnabled?"Ⅱ":"▷"}</span></button>
+        {previewMode!=="section"&&<button type="button" onClick={showExplanation}>Explain this section <span>SOON</span></button>}
+      </div>
+      {pathname==="/"?<a className={s.agentContact} href="#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></a>:<Link className={s.agentContact} href="/#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></Link>}
+    </div>}
+    <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's Digital Twin preview":"Engage DDT, Dami's Digital Twin"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
+      <span ref={avatar} className={s.agentAvatar} aria-hidden="true"><Image src="/images/dami-bot.webp" width={80} height={80} alt="" className={s.agentCharacter}/></span>
+      <span className={s.agentChip}><span aria-hidden="true" className={s.agentDot}/>ENGAGE DDT</span>
+    </button>
+  </aside>;
+}

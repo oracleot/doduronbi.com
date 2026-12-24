@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react"
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
+import SiteShell from "./SiteShell";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -17,7 +18,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
   title: "D'Oduronbi.com",
-  description: "Official Website of Damilola Oduronbi",
+  description: "Damilola Oduronbi — product development, AI engineering, design and reliable software.",
 };
 
 export default function RootLayout({
@@ -26,11 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <SiteShell>{children}</SiteShell>
         <Toaster />
         <Analytics />
       </body>
