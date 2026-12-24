@@ -8,7 +8,7 @@ The public landing page promises better ways to build products. DDT is a way to 
 
 ## Specify the outcome
 
-Draft evidence: a visitor asks DDT to explain the active section. The label and explanation stay pinned if they scroll. The visitor controls navigation; DDT represents Dami transparently, never impersonates him. The owner reviews the preview before release.
+Draft evidence: a visitor asks DDT to explain the active section. The section context stays pinned internally across ordinary follow-ups, even if the visitor scrolls. An explicit request to explain the current section recaptures the visible section. The visitor controls navigation; DDT represents Dami transparently, never impersonates him. The owner reviews the preview before release.
 
 ## Design the environment
 
@@ -16,7 +16,7 @@ Draft evidence: knowledge starts with the already public landing-page facts; sta
 
 ## Measure, don't assume
 
-[To refine after collecting real baseline results.] Keep model constant while comparing harnesses, then freeze harness while comparing models. Include failed examples, actual counts, measured costs and p95 latency. See [evaluation protocol](evaluation.md). No quality or cost improvement is claimed before data exists.
+[To refine after collecting real baseline results.] Keep model constant while comparing harnesses, then freeze harness while comparing models. Include failed examples, actual counts, measured costs and p95 latency. See [evaluation protocol](evaluation.md). The 20 existing scenarios are a frozen shared benchmark, not an untouched final validation set once used to select or tune the harness. Freeze a separate untouched set before final validation. No quality or cost improvement is claimed before data exists.
 
 ## Craft the last mile
 
