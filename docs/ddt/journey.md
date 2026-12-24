@@ -1,0 +1,27 @@
+# Building DDT: make the portfolio's methods observable
+
+Working co-authoring scaffold, not a published article. Audience: engineering leaders, potential clients and fellow engineers. Desired impact: readers can see how Dami works with agents, understand the trade-offs, and judge results on evidence rather than branding.
+
+## Context gathering
+
+The public landing page promises better ways to build products. DDT is a way to demonstrate that in a small, useful, inspectable system. On 24 December 2026, we used a one-question-at-a-time grilling process to agree purpose, identity, approved knowledge, tools, context pinning, evaluation-first approach, candidate models, privacy, anonymous rate limits, free-credit constraint, release gates and content versioning. See [decision record](decision-record.md).
+
+## Specify the outcome
+
+Draft evidence: a visitor asks DDT to explain the active section. The label and explanation stay pinned if they scroll. The visitor controls navigation; DDT represents Dami transparently, never impersonates him. The owner reviews the preview before release.
+
+## Design the environment
+
+Draft evidence: knowledge starts with the already public landing-page facts; stable source IDs prevent arbitrary navigation. One-call baseline without tools; public guide does not make model requests yet. Document why off-scope answers and unsupported claims are unacceptable and why anonymous access needs bounded costs.
+
+## Measure, don't assume
+
+[To refine after collecting real baseline results.] Keep model constant while comparing harnesses, then freeze harness while comparing models. Include failed examples, actual counts, measured costs and p95 latency. See [evaluation protocol](evaluation.md). No quality or cost improvement is claimed before data exists.
+
+## Craft the last mile
+
+[To refine after preview validation.] Include desktop/mobile/reduced-motion checks, failure states, and final owner review.
+
+## Reader testing and publication
+
+Use Anthropic's [doc-coauthoring workflow](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md): contextual decisions first; refine each section collaboratively against implementation evidence; then seek independent reader feedback without prior conversation context. Ask readers what was actually measured, what tools added, where boundaries are enforced, whether risks remain, and how they can reproduce the comparison. Revise ambiguities and check every claim. Do not publish without Dami's approval, and never include private client facts or raw visitor chats.

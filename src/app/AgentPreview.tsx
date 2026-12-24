@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
+import knowledge from "../../content/ddt/knowledge.json";
+import { selectVisibleSection } from "../lib/ddt/sections.mjs";
 
 const FOLLOW_QUERY="(min-width: 851px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
@@ -95,7 +97,7 @@ function useMouseCompanion(
   },[avatar,launcher,open,enabled,announce]);
 }
 
-/** An animated identity preview, not a chat service. */
+/** A section-aware static preview while model evaluation is underway. */
 export default function AgentPreview(){
   const [open,setOpen]=useState(false);
   const [expanded,setExpanded]=useState(false);
@@ -106,6 +108,8 @@ export default function AgentPreview(){
   const [tipOpen,setTipOpen]=useState(false);
   const [neverAgain,setNeverAgain]=useState(false);
   const [previewMode,setPreviewMode]=useState<"agent"|"section">("agent");
+  const [pinnedSection,setPinnedSection]=useState("top");
+  const pinned=knowledge.entries.find(entry=>entry.section===pinnedSection)??knowledge.entries[0];
   const [footerVisible,setFooterVisible]=useState(false);
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
@@ -148,9 +152,19 @@ export default function AgentPreview(){
     }
     setTipOpen(false);
   },[neverAgain]);
+  const captureSection=useCallback(()=>{
+    if(pathname==="/writing")return "writing";
+    const sections=["top","practice","method","contact"].flatMap(id=>{
+      const element=document.getElementById(id);
+      if(!element)return [];
+      const {top,bottom}=element.getBoundingClientRect();
+      return [{id,top,bottom}];
+    });
+    return selectVisibleSection(sections,window.innerHeight,document.querySelector("header")?.getBoundingClientRect().bottom??0);
+  },[pathname]);
   const showExplanation=useCallback(()=>{
-    dismissTip();setPreviewMode("section");setOpen(true);
-  },[dismissTip]);
+    dismissTip();setPinnedSection(captureSection());setPreviewMode("section");setOpen(true);
+  },[captureSection,dismissTip]);
   const close=useCallback(()=>{
     setOpen(false);setExpanded(false);
     requestAnimationFrame(()=>launcher.current?.focus());
@@ -214,12 +228,12 @@ export default function AgentPreview(){
       <p>I follow your mouse, but you&apos;re in control.</p>
       <dl className={s.agentShortcutList}>
         <div><dt><kbd>Esc</kbd></dt><dd>Stop following me</dd></div>
-        <div><dt><kbd>E</kbd></dt><dd>Explain this section <span>SOON</span></dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Explain this section</dd></div>
       </dl>
       <div className={s.agentTipFooter}><label><input type="checkbox" checked={neverAgain} onChange={event=>setNeverAgain(event.target.checked)}/> Don&apos;t show this tip again</label><button type="button" onClick={dismissTip}>Got it</button></div>
     </div>}
     {open&&<div ref={panel} className={s.agentPanel+(fullScreen?" "+s.agentPanelExpanded:"")} id="agent-preview" role={fullScreen?"dialog":"region"} aria-modal={fullScreen?true:undefined} aria-labelledby="agent-preview-title">
-      <div className={s.agentPanelTop}><span><i/> IN DEVELOPMENT</span><div className={s.agentWindowActions}>
+      <div className={s.agentPanelTop}><span><i/> STATIC GUIDE · PREVIEW</span><div className={s.agentWindowActions}>
         <button type="button" className={s.agentExpand} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Collapse DDT":"Expand DDT"} aria-pressed={expanded} title={expanded?"Collapse":"Expand"}>
           <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded?<path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>}</svg>
         </button>
@@ -227,16 +241,27 @@ export default function AgentPreview(){
       </div></div>
       <div className={s.agentPortraitLarge} aria-hidden="true"><Image src="/images/dami-bot.webp" width={176} height={176} alt="" className={s.agentCharacter}/></div>
       {previewMode==="section"?<>
-        <h2 id="agent-preview-title">Explain this section.</h2>
-        <p>Section-aware explanations are coming in the next iteration. I&apos;ll be able to answer questions about each part of the portfolio.</p>
-        <p className={s.agentNote}>COMING SOON · The agent isn&apos;t connected yet.</p>
+        <h2 id="agent-preview-title">Let&apos;s explore.</h2>
+        <div className={s.agentDiscussion} aria-live="polite">
+          <p className={s.agentContext}>DISCUSSING: {pinned.title}</p>
+          <p>{pinned.text}</p>
+        </div>
+        <label className={s.agentSectionSelect}>Discuss a different section
+          <select value={pinnedSection} onChange={event=>setPinnedSection(event.target.value)}>
+            {knowledge.entries.map(entry=><option key={entry.id} value={entry.section}>{entry.title}</option>)}
+          </select>
+        </label>
+        <button type="button" className={s.agentContextButton} onClick={()=>setPinnedSection(captureSection())}>Use current page section</button>
+        <p className={s.agentNote}>This is an approved static explanation. Live AI answers are not yet enabled.</p>
+        <Link href={pinned.href} className={s.agentContact} onClick={contact}>Visit {pinned.title} <span aria-hidden="true">↗</span></Link>
       </>:<>
         <h2 id="agent-preview-title">Dami&apos;s digital twin.</h2>
-        <p>A future AI companion for exploring my work, asking questions and getting to know how I build.</p>
+        <p>I&apos;m DDT, Dami&apos;s AI representative. Explore what he does and how he builds.</p>
+        <p className={s.agentNote}>Static guide preview. Live AI answers are not yet enabled.</p>
       </>}
       <div className={s.agentPanelActions}>
         <button type="button" className={s.agentPanelFollow} onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following me":"Follow me again"} <span aria-hidden="true">{followEnabled?"Ⅱ":"▷"}</span></button>
-        {previewMode!=="section"&&<button type="button" onClick={showExplanation}>Explain this section <span>SOON</span></button>}
+        {previewMode!=="section"&&<button type="button" onClick={showExplanation}>Explain this section</button>}
       </div>
       {pathname==="/"?<a className={s.agentContact} href="#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></a>:<Link className={s.agentContact} href="/#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></Link>}
     </div>}

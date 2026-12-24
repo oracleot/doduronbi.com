@@ -487,3 +487,13 @@
   .agentPanelExpanded>p{font-size:16px}
   .agentPanelExpanded .agentPanelActions{margin-top:22px}
 }
+
+/* DDT section context is pinned until the visitor changes it. */
+.agentDiscussion{width:100%;max-width:580px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.agentPanel .agentContext{font:600 10px/1.5 var(--font-geist-mono),monospace;color:var(--text);letter-spacing:.055em;margin:0 0 8px}
+.agentDiscussion p:last-child{margin-top:0}
+.agentSectionSelect{display:flex;flex-direction:column;gap:6px;width:100%;max-width:500px;font:500 11px/1.5 var(--font-geist-mono),monospace;color:var(--muted);margin:16px 0 8px}
+.agentSectionSelect select,.agentContextButton{min-height:44px;padding:9px 10px;background:var(--base);color:var(--text);border:1px solid var(--line);font:inherit;text-align:left}
+.agentContextButton{width:100%;max-width:500px;font:500 11px var(--font-geist-mono),monospace}
+.agentContextButton:hover,.agentSectionSelect select:hover{border-color:var(--text)}
+.agentPanelExpanded .agentDiscussion{width:min(100%,580px);text-align:left}

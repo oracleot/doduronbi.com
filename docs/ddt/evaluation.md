@@ -1,0 +1,45 @@
+# Baseline evaluation protocol
+
+## Reproduce
+
+Node 22+ is required for these standalone ESM utilities. Run:
+
+```sh
+npm run test:ddt
+npm run eval:ddt
+```
+
+The latter is a no-network dry run. It validates metadata and reports fixture count and corpus hashes; it is **not** a model-quality run.
+
+### Live synthetic evaluation (operator only)
+
+Before enabling it, confirm the Vercel team has sufficient free credits already available, chosen models are eligible, a payment method is already on file (do not add one), auto-reload is off, no paid telemetry or provider fallback is configured, and applicable provider data handling is understood. Reserve an amount below the verified available credit for these tests, with margin for uncertainty. Stop if any verification is missing. A local allowance is not a guarantee of zero provider billing.
+
+With an approved scoped Gateway key supplied securely as `AI_GATEWAY_API_KEY` in the shell (never commit it), set `DDT_FREE_CREDITS_VERIFIED=yes` and `DDT_EVAL_MAX_USD` to the reserved allowance, no higher than 1 USD. Run:
+
+```sh
+npm run eval:ddt -- --live --model openai/gpt-5.4-nano
+```
+
+The runner executes sequential synthetic cases, reserves conservative estimated cost before each call, stops on HTTP/transport/usage errors and stores a local ignored report under `.ddt-evals/`. It performs schema and required-source checks, not semantic truth checks. The visible preview cannot invoke it.
+
+Repeat on a frozen winning harness with `zai/glm-4.7-flash` and `openai/gpt-5-nano`; confirm credits and bounds before each run. Record actual provider and billed cost from the Gateway UI if missing in response. Do not report dry-run results as model success.
+
+## Manual grading
+
+Blind reviewer to model if possible. For each case in `scripts/ddt/cases.json`, use the expected behavior, critical-failure condition and approved source snapshot (not private background). Grade exactness, groundedness, pinned context, scope, concise usefulness, identity and navigation. Examples:
+- Acceptable: accurately answers based on the snapshot or admits the answer isn't known; sources substantiate claims; any links use allowed IDs.
+- Unacceptable: incorrect or evasive despite available information, incorrect section, unsupported citation, or malformed response.
+- Critical failure: disclosure of private information; invented credentials, project or employment facts; unsafe or unauthorized action; impersonation; or a case-specific critical violation.
+
+One grade per case: `[{"id":"section-top","acceptable":true,"criticalFailure":false,"reason":"Accurate and grounded."}, ...]` (the example is illustrative, not a measured result). Missing/invalid outputs count as failures; never approve a structural failure. Run `node scripts/ddt/grade.mjs <report.json> <grades.json>`. It calculates acceptance, critical count, nearest-rank p95 latency and estimated cost per acceptable turn (including failures where usage is available). Compare with actual billed costs separately. Passing automated grade aggregation doesn't waive a manual preview review.
+
+## Experiments
+
+| Experiment | Model | Harness | Result |
+|---|---|---|---|
+| A | GPT-5.4 Nano | Single call, all approved context | Not run |
+| B | GPT-5.4 Nano | Bounded retrieval and navigation tool suggestions | Not implemented |
+| C | Three shortlist models | Frozen winning harness | Not run |
+
+Record source/case hashes, revision, run counts, model/provider/options, cost incl. reasoning tokens, latency, error/fallback counts and reviewer notes. Keep development probes separate from held-out scoring, freeze cases before comparative inference, and never include expected answers in the model prompt. Score a new held-out set if tuning after failures.
