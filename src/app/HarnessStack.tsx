@@ -56,8 +56,8 @@ export function HarnessStack() {
   // Avoid loading the photographic assets or running the timer on mobile.
   if(!desktop)return null;
   return <div ref={box} className={s.harnessAnimation} role="group" aria-label="Five-stage development workflow animation">
+    <span className={s.harnessStage} aria-hidden="true">{String(active+1).padStart(2,"0")} / {STAGES[active].toUpperCase()}</span>
     <div className={s.harnessControls}>
-      <span className={s.harnessStage} aria-hidden="true">{String(active+1).padStart(2,"0")} / {STAGES[active].toUpperCase()}</span>
       <button type="button" aria-label={playing?"Pause stage animation":"Play stage animation"} onClick={()=>setUserPlaying(!playing)}>
         {playing?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}
       </button>
