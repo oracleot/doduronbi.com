@@ -1,82 +1,58 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
 
-/**
- * A speech bubble and its mascot travel as a single companion.
- * Proximity to the bubble freezes the pair, so the visitor can select an action.
- */
+const FOLLOW_QUERY="(min-width: 851px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+/** The mascot follows with gentle inertia; the tip and real controls stay put. */
 function useMouseCompanion(
   avatar:RefObject<HTMLSpanElement | null>,
   launcher:RefObject<HTMLButtonElement | null>,
-  actions:RefObject<HTMLDivElement | null>,
   open:boolean,
   enabled:boolean,
-  announce:(value:boolean)=>void
+  announce:()=>void
 ){
   useEffect(()=>{
     const figure=avatar.current,button=launcher.current,dock=button?.closest("aside");
     if(!figure||!button||!dock||open||!enabled)return;
-    const eligible=window.matchMedia("(min-width: 851px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const eligible=window.matchMedia(FOLLOW_QUERY);
     let frame=0,x=0,y=0,mx=0,my=0,lastMove=0,lastFrame=0,side=-1,active=false,announced=false;
     const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
-    const nearBubble=(px:number,py:number)=>{
-      const rect=actions.current?.getBoundingClientRect();
-      if(!rect||rect.width===0)return false;
-      const reach=40;
-      return px>=rect.left-reach&&px<=rect.right+reach&&py>=rect.top-reach&&py<=rect.bottom+reach;
-    };
-    const focusInBubble=()=>Boolean(actions.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"));
     const paint=()=>{
       dock.style.setProperty("--companion-x",`${x.toFixed(1)}px`);
       dock.style.setProperty("--companion-y",`${y.toFixed(1)}px`);
       if(Math.abs(x)+Math.abs(y)>2){
         button.dataset.roaming="true";
-        if(!announced){announced=true;announce(true);}
+        if(!announced){announced=true;announce();}
       }else delete button.dataset.roaming;
     };
     const clear=()=>{
       cancelAnimationFrame(frame);frame=0;x=y=0;active=false;lastFrame=0;
       dock.style.removeProperty("--companion-x");dock.style.removeProperty("--companion-y");
       figure.style.removeProperty("--agent-lean");
-      delete dock.dataset.companionHeld;delete button.dataset.roaming;
+      delete button.dataset.roaming;
     };
-    const hold=()=>{
-      active=false;cancelAnimationFrame(frame);frame=0;
-      dock.dataset.companionHeld="true";
-      figure.style.setProperty("--agent-lean","0deg");
-    };
-    const schedule=()=>{
-      delete dock.dataset.companionHeld;
-      if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}
-    };
+    const schedule=()=>{if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}};
     const tick=(now:number)=>{
       frame=0;
       if(!eligible.matches||document.hidden){clear();return;}
-      if(active&&(nearBubble(mx,my)||focusInBubble())){hold();return;}
       const elapsed=Math.min(48,Math.max(1,now-lastFrame));lastFrame=now;
-      const following=active&&now-lastMove<3000&&!button.matches(":focus-visible");
+      const following=active&&now-lastMove<3000&&!dock.matches(":hover")&&!button.matches(":focus-visible");
       let tx=0,ty=0;
       if(following){
         const rect=figure.getBoundingClientRect();
         const baseX=rect.left-x+rect.width/2,baseY=rect.top-y+rect.height/2;
         const halfX=rect.width/2,halfY=rect.height/2;
-        const bubble=actions.current?.getBoundingClientRect();
-        const bubbleWidth=bubble?.width||242;
-        const leftOverhang=bubble?.width?Math.max(0,rect.left-bubble.left):bubbleWidth+12;
-        const topOverhang=bubble?.height?Math.max(0,rect.top-bubble.top):12;
-        const bottomOverhang=bubble?.height?Math.max(0,bubble.bottom-rect.bottom):0;
         const header=document.querySelector("header")?.getBoundingClientRect().bottom??76;
-        const top=Math.max(halfY+topOverhang+12,header+halfY+topOverhang+14);
-        const bottom=Math.max(top,window.innerHeight-halfY-bottomOverhang-18);
-        // The bubble sits to the mascot's left. Leave room for the entire pair.
-        const horizontal=mx+(side<0?-118:leftOverhang+halfX+75);
+        const top=Math.max(halfY+12,header+halfY+14);
+        const bottom=Math.max(top,window.innerHeight-halfY-18);
+        const horizontal=mx+side*118;
         const vertical=my+(my>window.innerHeight-150?-92:78);
-        tx=clamp(horizontal,halfX+leftOverhang+16,window.innerWidth-halfX-16)-baseX;
+        tx=clamp(horizontal,halfX+16,window.innerWidth-halfX-16)-baseX;
         ty=clamp(vertical,top,bottom)-baseY;
       }
       const factor=1-Math.exp(-elapsed/(following?205:150));
@@ -90,25 +66,19 @@ function useMouseCompanion(
     const returnHome=()=>{active=false;if(Math.abs(x)+Math.abs(y)>0)schedule();};
     const onMove=(event:PointerEvent)=>{
       if(!eligible.matches||event.pointerType!=="mouse")return;
-      mx=event.clientX;my=event.clientY;
-      if(nearBubble(mx,my)||focusInBubble()){hold();return;}
-      if(button.contains(event.target as Node)||button.matches(":focus-visible")){returnHome();return;}
-      if(mx>window.innerWidth*.55)side=-1;
-      else if(mx<window.innerWidth*.45)side=1;
-      lastMove=performance.now();active=true;schedule();
-    };
-    const onFocus=()=>{clear();};
-    const onActionFocus=(event:FocusEvent)=>{
-      if(actions.current?.contains(event.target as Node))hold();
+      if(dock.contains(event.target as Node)||button.matches(":focus-visible")){returnHome();return;}
+      const delta=event.clientX-mx;
+      if(!active)side=event.clientX>window.innerWidth/2?-1:1;
+      else if(Math.abs(delta)>22)side=delta>0?-1:1;
+      mx=event.clientX;my=event.clientY;lastMove=performance.now();active=true;schedule();
     };
     const onVisibility=()=>{if(document.hidden)clear();};
     window.addEventListener("pointermove",onMove,{passive:true});
     window.addEventListener("blur",clear);
     window.addEventListener("resize",clear);
     document.documentElement.addEventListener("pointerleave",returnHome);
-    button.addEventListener("pointerenter",returnHome);
-    button.addEventListener("focus",onFocus);
-    dock.addEventListener("focusin",onActionFocus);
+    dock.addEventListener("pointerenter",returnHome);
+    button.addEventListener("focus",clear);
     document.addEventListener("visibilitychange",onVisibility);
     eligible.addEventListener("change",clear);
     return ()=>{
@@ -117,44 +87,77 @@ function useMouseCompanion(
       window.removeEventListener("blur",clear);
       window.removeEventListener("resize",clear);
       document.documentElement.removeEventListener("pointerleave",returnHome);
-      button.removeEventListener("pointerenter",returnHome);
-      button.removeEventListener("focus",onFocus);
-      dock.removeEventListener("focusin",onActionFocus);
+      dock.removeEventListener("pointerenter",returnHome);
+      button.removeEventListener("focus",clear);
       document.removeEventListener("visibilitychange",onVisibility);
       eligible.removeEventListener("change",clear);
     };
-  },[avatar,launcher,actions,open,enabled,announce]);
+  },[avatar,launcher,open,enabled,announce]);
 }
 
 /** An animated identity preview, not a chat service. */
 export default function AgentPreview(){
   const [open,setOpen]=useState(false);
   const [followEnabled,setFollowEnabled]=useState(true);
-  const [actionsSeen,setActionsSeen]=useState(false);
+  const [hasFollowed,setHasFollowed]=useState(false);
+  const [tipOpen,setTipOpen]=useState(false);
+  const [neverAgain,setNeverAgain]=useState(false);
   const [previewMode,setPreviewMode]=useState<"agent"|"section">("agent");
   const [footerVisible,setFooterVisible]=useState(false);
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
-  const actions=useRef<HTMLDivElement>(null);
   const dismiss=useRef<HTMLButtonElement>(null);
+  const tipShown=useRef(false);
   const pathname=usePathname();
-  useMouseCompanion(avatar,launcher,actions,open,followEnabled,setActionsSeen);
+
+  const firstFollow=useCallback(()=>{
+    setHasFollowed(true);
+    if(tipShown.current)return;
+    tipShown.current=true;
+    try{
+      if(window.localStorage.getItem("doduronbi-agent-tip")==="hide"||
+        window.sessionStorage.getItem("doduronbi-agent-tip-seen")==="yes")return;
+      window.sessionStorage.setItem("doduronbi-agent-tip-seen","yes");
+    }catch{}
+    setTipOpen(true);
+  },[]);
+  useMouseCompanion(avatar,launcher,open,followEnabled,firstFollow);
 
   useEffect(()=>{
     try{
-      if(window.localStorage.getItem("doduronbi-agent-follow")==="off"){
-        setFollowEnabled(false);setActionsSeen(true);
-      }
+      if(window.localStorage.getItem("doduronbi-agent-follow")==="off")setFollowEnabled(false);
     }catch{}
   },[]);
-  const toggleFollowing=()=>{
-    const next=!followEnabled;
+  const changeFollowing=useCallback((next:boolean)=>{
     setFollowEnabled(next);
     try{window.localStorage.setItem("doduronbi-agent-follow",next?"on":"off");}catch{}
-  };
-  const showExplanation=()=>{setPreviewMode("section");setOpen(true);};
-  const togglePreview=()=>{setPreviewMode("agent");setOpen(v=>!v);};
-
+  },[]);
+  const dismissTip=useCallback(()=>{
+    if(neverAgain){
+      try{window.localStorage.setItem("doduronbi-agent-tip","hide");}catch{}
+    }
+    setTipOpen(false);
+  },[neverAgain]);
+  const showExplanation=useCallback(()=>{
+    dismissTip();setPreviewMode("section");setOpen(true);
+  },[dismissTip]);
+  const togglePreview=()=>{dismissTip();setPreviewMode("agent");setOpen(v=>!v);};
+  useEffect(()=>{
+    if(!hasFollowed||!followEnabled||open)return;
+    const onKey=(event:KeyboardEvent)=>{
+      // Avoid typing fields, browser/system shortcuts, open dialogs and touch/reduced motion.
+      if(event.defaultPrevented||event.repeat||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||!window.matchMedia(FOLLOW_QUERY).matches)return;
+      const target=event.target;
+      if(target instanceof HTMLElement&&(target.isContentEditable||target.closest("input,textarea,select,[role='textbox'],dialog[open],[role='dialog']")))return;
+      if(event.key==="Escape"){
+        event.preventDefault();changeFollowing(false);dismissTip();
+      }else if(event.key.toLowerCase()==="e"&&!event.shiftKey){
+        event.preventDefault();showExplanation();
+      }
+    };
+    document.addEventListener("keydown",onKey);
+    return ()=>document.removeEventListener("keydown",onKey);
+  },[hasFollowed,followEnabled,open,changeFollowing,dismissTip,showExplanation]);
   useEffect(()=>{
     const footer=document.querySelector("footer");
     if(!footer)return;
@@ -167,8 +170,7 @@ export default function AgentPreview(){
     dismiss.current?.focus();
     const onKey=(event:KeyboardEvent)=>{
       if(event.key==="Escape"){
-        setOpen(false);
-        launcher.current?.focus();
+        event.preventDefault();setOpen(false);launcher.current?.focus();
       }
     };
     document.addEventListener("keydown",onKey);
@@ -176,13 +178,16 @@ export default function AgentPreview(){
   },[open]);
   useEffect(()=>{setOpen(false);},[pathname]);
   const close=()=>{setOpen(false);launcher.current?.focus();};
-  const contact=()=>{
-    setOpen(false);
-  };
+  const contact=()=>{setOpen(false);};
   return <aside className={s.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} aria-label="Website assistant preview">
-    {actionsSeen&&!open&&<div ref={actions} className={s.agentActions} role="group" aria-label="Digital twin actions">
-      <button type="button" onClick={toggleFollowing} className={s.agentAction}><span aria-hidden="true" className={s.agentActionIcon}>{followEnabled?"Ⅱ":"▷"}</span>{followEnabled?"Stop following me":"Follow me again"}</button>
-      <button type="button" onClick={showExplanation} className={s.agentAction}><span aria-hidden="true" className={s.agentActionIcon}>?</span>Explain this section to me <span className={s.agentSoon}>Soon</span></button>
+    {tipOpen&&!open&&<div className={s.agentTip} role="region" aria-labelledby="agent-tip-title">
+      <div className={s.agentTipTop}><h2 id="agent-tip-title">A little company.</h2><button type="button" onClick={dismissTip} className={s.agentTipClose} aria-label="Close shortcut tip">×</button></div>
+      <p>I follow your mouse, but you&apos;re in control.</p>
+      <dl className={s.agentShortcutList}>
+        <div><dt><kbd>Esc</kbd></dt><dd>Stop following me</dd></div>
+        <div><dt><kbd>E</kbd></dt><dd>Explain this section <span>SOON</span></dd></div>
+      </dl>
+      <div className={s.agentTipFooter}><label><input type="checkbox" checked={neverAgain} onChange={event=>setNeverAgain(event.target.checked)}/> Don&apos;t show this tip again</label><button type="button" onClick={dismissTip}>Got it</button></div>
     </div>}
     {open&&<div className={s.agentPanel} id="agent-preview" role="region" aria-labelledby="agent-preview-title">
       <div className={s.agentPanelTop}><span><i/> IN DEVELOPMENT</span><button ref={dismiss} type="button" className={s.agentDismiss} aria-label="Close assistant preview" onClick={close}>×</button></div>
@@ -194,8 +199,11 @@ export default function AgentPreview(){
       </>:<>
         <h2 id="agent-preview-title">Dami&apos;s digital twin.</h2>
         <p>A future AI companion for exploring my work, asking questions and getting to know how I build.</p>
-        <p className={s.agentNote}>The character is here. The agent is still in development.</p>
       </>}
+      <div className={s.agentPanelActions}>
+        <button type="button" className={s.agentPanelFollow} onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following me":"Follow me again"} <span aria-hidden="true">{followEnabled?"Ⅱ":"▷"}</span></button>
+        {previewMode!=="section"&&<button type="button" onClick={showExplanation}>Explain this section <span>SOON</span></button>}
+      </div>
       {pathname==="/"?<a className={s.agentContact} href="#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></a>:<Link className={s.agentContact} href="/#contact" onClick={contact}>Get in touch <span aria-hidden="true">↗</span></Link>}
     </div>}
     <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's assistant preview":"Meet Dami's assistant"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
