@@ -98,6 +98,9 @@ function useMouseCompanion(
 /** An animated identity preview, not a chat service. */
 export default function AgentPreview(){
   const [open,setOpen]=useState(false);
+  const [expanded,setExpanded]=useState(false);
+  const [phone,setPhone]=useState(false);
+  const fullScreen=phone||expanded;
   const [followEnabled,setFollowEnabled]=useState(true);
   const [hasFollowed,setHasFollowed]=useState(false);
   const [tipOpen,setTipOpen]=useState(false);
@@ -107,6 +110,7 @@ export default function AgentPreview(){
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
   const dismiss=useRef<HTMLButtonElement>(null);
+  const panel=useRef<HTMLDivElement>(null);
   const tipShown=useRef(false);
   const pathname=usePathname();
 
@@ -122,6 +126,12 @@ export default function AgentPreview(){
     setTipOpen(true);
   },[]);
   useMouseCompanion(avatar,launcher,open,followEnabled,firstFollow);
+  useEffect(()=>{
+    const viewport=window.matchMedia("(max-width: 700px)");
+    const sync=()=>setPhone(viewport.matches);
+    sync();viewport.addEventListener("change",sync);
+    return ()=>viewport.removeEventListener("change",sync);
+  },[]);
 
   useEffect(()=>{
     try{
@@ -141,7 +151,14 @@ export default function AgentPreview(){
   const showExplanation=useCallback(()=>{
     dismissTip();setPreviewMode("section");setOpen(true);
   },[dismissTip]);
-  const togglePreview=()=>{dismissTip();setPreviewMode("agent");setOpen(v=>!v);};
+  const close=useCallback(()=>{
+    setOpen(false);setExpanded(false);
+    requestAnimationFrame(()=>launcher.current?.focus());
+  },[]);
+  const togglePreview=()=>{
+    if(open){close();return;}
+    dismissTip();setPreviewMode("agent");setExpanded(false);setOpen(true);
+  };
   useEffect(()=>{
     if(!hasFollowed||!followEnabled||open)return;
     const onKey=(event:KeyboardEvent)=>{
@@ -165,21 +182,33 @@ export default function AgentPreview(){
     observer.observe(footer);
     return ()=>observer.disconnect();
   },[]);
+  useEffect(()=>{if(open)dismiss.current?.focus();},[open]);
   useEffect(()=>{
     if(!open)return;
-    dismiss.current?.focus();
     const onKey=(event:KeyboardEvent)=>{
-      if(event.key==="Escape"){
-        event.preventDefault();setOpen(false);launcher.current?.focus();
+      if(event.key==="Escape"){event.preventDefault();close();return;}
+      if(event.key!=="Tab"||!fullScreen||!panel.current)return;
+      const stops=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),a[href],input:not([disabled]),[tabindex='0']")).filter(el=>el.getClientRects().length>0);
+      if(!stops.length)return;
+      const first=stops[0],last=stops[stops.length-1];
+      if(event.shiftKey&&(document.activeElement===first||!panel.current.contains(document.activeElement))){
+        event.preventDefault();last.focus();
+      }else if(!event.shiftKey&&(document.activeElement===last||!panel.current.contains(document.activeElement))){
+        event.preventDefault();first.focus();
       }
     };
     document.addEventListener("keydown",onKey);
     return ()=>document.removeEventListener("keydown",onKey);
-  },[open]);
-  useEffect(()=>{setOpen(false);},[pathname]);
-  const close=()=>{setOpen(false);launcher.current?.focus();};
-  const contact=()=>{setOpen(false);};
-  return <aside className={s.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} aria-label="Website assistant preview">
+  },[open,fullScreen,close]);
+  useEffect(()=>{
+    if(!open||!fullScreen)return;
+    const before=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    return ()=>{document.body.style.overflow=before;};
+  },[open,fullScreen]);
+  useEffect(()=>{setOpen(false);setExpanded(false);},[pathname]);
+  const contact=()=>{setOpen(false);setExpanded(false);};
+  return <aside className={s.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} data-open={open} data-fullscreen={open&&fullScreen} aria-label="Website assistant preview">
     {tipOpen&&!open&&<div className={s.agentTip} role="region" aria-labelledby="agent-tip-title">
       <div className={s.agentTipTop}><h2 id="agent-tip-title">A little company.</h2><button type="button" onClick={dismissTip} className={s.agentTipClose} aria-label="Close shortcut tip">×</button></div>
       <p>I follow your mouse, but you&apos;re in control.</p>
@@ -189,8 +218,13 @@ export default function AgentPreview(){
       </dl>
       <div className={s.agentTipFooter}><label><input type="checkbox" checked={neverAgain} onChange={event=>setNeverAgain(event.target.checked)}/> Don&apos;t show this tip again</label><button type="button" onClick={dismissTip}>Got it</button></div>
     </div>}
-    {open&&<div className={s.agentPanel} id="agent-preview" role="region" aria-labelledby="agent-preview-title">
-      <div className={s.agentPanelTop}><span><i/> IN DEVELOPMENT</span><button ref={dismiss} type="button" className={s.agentDismiss} aria-label="Close assistant preview" onClick={close}>×</button></div>
+    {open&&<div ref={panel} className={s.agentPanel+(fullScreen?" "+s.agentPanelExpanded:"")} id="agent-preview" role={fullScreen?"dialog":"region"} aria-modal={fullScreen?true:undefined} aria-labelledby="agent-preview-title">
+      <div className={s.agentPanelTop}><span><i/> IN DEVELOPMENT</span><div className={s.agentWindowActions}>
+        <button type="button" className={s.agentExpand} onClick={()=>setExpanded(v=>!v)} aria-label={expanded?"Collapse DDT":"Expand DDT"} aria-pressed={expanded} title={expanded?"Collapse":"Expand"}>
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded?<path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>:<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>}</svg>
+        </button>
+        <button ref={dismiss} type="button" className={s.agentDismiss} aria-label="Close assistant preview" onClick={close}>×</button>
+      </div></div>
       <div className={s.agentPortraitLarge} aria-hidden="true"><Image src="/images/dami-bot.webp" width={176} height={176} alt="" className={s.agentCharacter}/></div>
       {previewMode==="section"?<>
         <h2 id="agent-preview-title">Explain this section.</h2>

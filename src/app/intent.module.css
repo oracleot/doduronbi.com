@@ -458,3 +458,32 @@
 .agentPanelActions button:hover{border-color:var(--text)}
 .agentDock[data-follow-enabled="false"] .agentAvatar .agentCharacter{animation:none}
 @media(max-width:850px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.agentTip,.agentPanelFollow{display:none!important}}
+
+
+/* DDT has a compact desktop window and a real full-viewport mobile/expanded view. */
+.agentWindowActions{display:flex;align-items:center;gap:6px}
+.agentExpand{display:grid;place-items:center;min-width:38px;min-height:38px;background:none;border:1px solid var(--line);color:var(--text)}
+.agentExpand:hover{border-color:var(--text)}
+.agentDock[data-fullscreen="true"]{z-index:100}
+.agentDock[data-fullscreen="true"] .agentLauncher{visibility:hidden}
+.agentPanelExpanded{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--base);border:0;box-shadow:none;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;animation:agentFullIn .2s ease-out both}
+.agentPanelExpanded .agentPanelTop{width:100%;max-width:1080px;flex:none}
+.agentPanelExpanded .agentPortraitLarge{width:clamp(155px,26vw,240px);height:clamp(155px,26vw,240px);margin:clamp(24px,5vh,64px) auto 18px;flex:none}
+.agentPanelExpanded h2{font-size:clamp(40px,6vw,80px);max-width:740px;line-height:.95;text-align:center}
+.agentPanelExpanded>p{font-size:clamp(16px,1.6vw,20px);max-width:580px;line-height:1.5;text-align:center;margin-top:20px}
+.agentPanelExpanded .agentNote{width:min(100%,520px);font-size:11px;text-align:left}
+.agentPanelExpanded .agentPanelActions,.agentPanelExpanded .agentContact{width:min(100%,500px)}
+.agentPanelExpanded .agentPanelActions{margin-top:26px}
+.agentPanelExpanded .agentPanelActions button{font-size:14px;min-height:48px}
+.agentPanelExpanded .agentContact{min-height:48px;flex:none}
+@keyframes agentFullIn{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){
+  .agentExpand{display:none}
+  .agentDock[data-open="true"]{z-index:100}
+  .agentDock[data-open="true"] .agentLauncher{visibility:hidden}
+  .agentPanelExpanded,.agentDock[data-open="true"]>.agentPanel{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:none;max-width:none;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));border:0;background:var(--base)}
+  .agentPanelExpanded .agentPortraitLarge{width:clamp(146px,44vw,190px);height:clamp(146px,44vw,190px);margin:clamp(18px,6vh,50px) auto 18px}
+  .agentPanelExpanded h2{font-size:clamp(38px,10vw,54px)}
+  .agentPanelExpanded>p{font-size:16px}
+  .agentPanelExpanded .agentPanelActions{margin-top:22px}
+}
