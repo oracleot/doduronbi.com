@@ -427,7 +427,7 @@
 
 
 /* On a fine-pointer desktop the character roams, but its clickable chip stays put. */
-.agentAvatar{transform:translate3d(0,0,0);will-change:transform}
+.agentAvatar{transform:translate3d(var(--companion-x,0px),var(--companion-y,0px),0);will-change:transform}
 .agentLauncher[data-roaming="true"]{pointer-events:none}
 .agentLauncher[data-roaming="true"] .agentChip{pointer-events:auto;cursor:pointer}
 .agentLauncher[data-roaming="true"] .agentAvatar{pointer-events:none}
@@ -436,11 +436,13 @@
 @media(prefers-reduced-motion:reduce){.agentAvatar{transform:none!important;will-change:auto}.agentCharacter{animation:none!important}}
 
 
-/* Actions are intentionally anchored: the visitor never needs to chase the mascot. */
-.agentActions{position:absolute;right:calc(100% + 10px);bottom:2px;display:flex;flex-direction:column;gap:7px;align-items:flex-end;pointer-events:none}
-.agentAction{display:inline-flex;align-items:center;gap:8px;min-height:38px;white-space:nowrap;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--base);color:var(--text);font:550 12px/1.2 var(--font-geist-sans),sans-serif;box-shadow:0 4px 20px #0002;pointer-events:auto;transition:border-color .18s,background .18s;animation:agentPanelIn .22s ease-out both}
-.agentAction:hover{background:var(--surface-alt);border-color:var(--muted)}
-.agentActionIcon{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;font:600 12px/1 var(--font-geist-mono),monospace;flex:none}
-.agentSoon{font:500 8px/1 var(--font-geist-mono),monospace;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:3px;padding:4px 5px;margin-left:1px}
-.agentDock[data-follow-enabled="false"] .agentAvatar .agentCharacter{animation:none}
+/* A single, readable speech bubble travels with the mascot. */
+.agentActions{position:absolute;right:calc(100% + 9px);bottom:24px;display:flex;flex-direction:column;gap:0;align-items:stretch;width:max-content;max-width:270px;padding:5px;border:1px solid var(--line);border-radius:17px;background:var(--base);box-shadow:0 6px 24px #0002;transform:translate3d(var(--companion-x,0px),var(--companion-y,0px),0);will-change:transform;pointer-events:auto}
+.agentActions:after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;background:var(--base);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);pointer-events:none}
+.agentAction{display:inline-flex;align-items:center;gap:7px;min-height:36px;white-space:nowrap;padding:7px 9px;border:0;border-radius:11px;background:transparent;color:var(--text);font:550 12px/1.2 var(--font-geist-sans),sans-serif;pointer-events:auto;text-align:left;transition:background .18s}
+.agentAction+.agentAction{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.agentAction:hover,.agentAction:focus-visible{background:var(--surface-alt)}
+.agentActionIcon{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line);border-radius:50%;font:600 11px/1 var(--font-geist-mono),monospace;flex:none}
+.agentSoon{font:500 8px/1 var(--font-geist-mono),monospace;color:var(--muted2);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:3px;padding:3px 4px;margin-left:auto}
+.agentDock[data-companion-held="true"] .agentAvatar .agentCharacter,.agentDock[data-follow-enabled="false"] .agentAvatar .agentCharacter{animation:none}
 @media(max-width:850px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.agentActions{display:none}}

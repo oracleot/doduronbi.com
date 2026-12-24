@@ -7,25 +7,33 @@ import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
 
 /**
- * Keep the avatar a little behind the pointer, not directly beneath it.
- * The real launcher stays anchored; a roaming character never captures clicks.
+ * A speech bubble and its mascot travel as a single companion.
+ * Proximity to the bubble freezes the pair, so the visitor can select an action.
  */
 function useMouseCompanion(
   avatar:RefObject<HTMLSpanElement | null>,
   launcher:RefObject<HTMLButtonElement | null>,
+  actions:RefObject<HTMLDivElement | null>,
   open:boolean,
   enabled:boolean,
   announce:(value:boolean)=>void
 ){
   useEffect(()=>{
-    const figure=avatar.current,button=launcher.current;
-    if(!figure||!button||open||!enabled)return;
-    const dockNode=button.closest("aside");
+    const figure=avatar.current,button=launcher.current,dock=button?.closest("aside");
+    if(!figure||!button||!dock||open||!enabled)return;
     const eligible=window.matchMedia("(min-width: 851px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let frame=0,x=0,y=0,mx=0,my=0,lastMove=0,lastFrame=0,side=-1,active=false,announced=false;
     const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
+    const nearBubble=(px:number,py:number)=>{
+      const rect=actions.current?.getBoundingClientRect();
+      if(!rect||rect.width===0)return false;
+      const reach=40;
+      return px>=rect.left-reach&&px<=rect.right+reach&&py>=rect.top-reach&&py<=rect.bottom+reach;
+    };
+    const focusInBubble=()=>Boolean(actions.current?.contains(document.activeElement)&&document.activeElement?.matches(":focus-visible"));
     const paint=()=>{
-      figure.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+      dock.style.setProperty("--companion-x",`${x.toFixed(1)}px`);
+      dock.style.setProperty("--companion-y",`${y.toFixed(1)}px`);
       if(Math.abs(x)+Math.abs(y)>2){
         button.dataset.roaming="true";
         if(!announced){announced=true;announce(true);}
@@ -33,31 +41,44 @@ function useMouseCompanion(
     };
     const clear=()=>{
       cancelAnimationFrame(frame);frame=0;x=y=0;active=false;lastFrame=0;
-      figure.style.removeProperty("transform");
+      dock.style.removeProperty("--companion-x");dock.style.removeProperty("--companion-y");
       figure.style.removeProperty("--agent-lean");
-      delete button.dataset.roaming;
+      delete dock.dataset.companionHeld;delete button.dataset.roaming;
     };
-    const schedule=()=>{if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}};
+    const hold=()=>{
+      active=false;cancelAnimationFrame(frame);frame=0;
+      dock.dataset.companionHeld="true";
+      figure.style.setProperty("--agent-lean","0deg");
+    };
+    const schedule=()=>{
+      delete dock.dataset.companionHeld;
+      if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}
+    };
     const tick=(now:number)=>{
       frame=0;
       if(!eligible.matches||document.hidden){clear();return;}
+      if(active&&(nearBubble(mx,my)||focusInBubble())){hold();return;}
       const elapsed=Math.min(48,Math.max(1,now-lastFrame));lastFrame=now;
-      const following=active&&now-lastMove<3000&&!button.matches(":hover")&&!button.matches(":focus-visible");
+      const following=active&&now-lastMove<3000&&!button.matches(":focus-visible");
       let tx=0,ty=0;
       if(following){
-        // Untransformed avatar centre. A moving footer dock can change this anchor.
         const rect=figure.getBoundingClientRect();
         const baseX=rect.left-x+rect.width/2,baseY=rect.top-y+rect.height/2;
         const halfX=rect.width/2,halfY=rect.height/2;
+        const bubble=actions.current?.getBoundingClientRect();
+        const bubbleWidth=bubble?.width||242;
+        const leftOverhang=bubble?.width?Math.max(0,rect.left-bubble.left):bubbleWidth+12;
+        const topOverhang=bubble?.height?Math.max(0,rect.top-bubble.top):12;
+        const bottomOverhang=bubble?.height?Math.max(0,bubble.bottom-rect.bottom):0;
         const header=document.querySelector("header")?.getBoundingClientRect().bottom??76;
-        const top=Math.max(halfY+12,header+halfY+14);
-        const bottom=Math.max(top,window.innerHeight-halfY-18);
-        const horizontal=mx+side*118;
+        const top=Math.max(halfY+topOverhang+12,header+halfY+topOverhang+14);
+        const bottom=Math.max(top,window.innerHeight-halfY-bottomOverhang-18);
+        // The bubble sits to the mascot's left. Leave room for the entire pair.
+        const horizontal=mx+(side<0?-118:leftOverhang+halfX+75);
         const vertical=my+(my>window.innerHeight-150?-92:78);
-        tx=clamp(horizontal,halfX+16,window.innerWidth-halfX-16)-baseX;
+        tx=clamp(horizontal,halfX+leftOverhang+16,window.innerWidth-halfX-16)-baseX;
         ty=clamp(vertical,top,bottom)-baseY;
       }
-      // Time-based damping keeps the same gentle pace at 60 or 120 Hz.
       const factor=1-Math.exp(-elapsed/(following?205:150));
       const previous=x;
       x+=(tx-x)*factor;y+=(ty-y)*factor;
@@ -66,24 +87,28 @@ function useMouseCompanion(
       paint();
       frame=requestAnimationFrame(tick);
     };
-    const dock=()=>{active=false;if(Math.abs(x)+Math.abs(y)>0)schedule();};
+    const returnHome=()=>{active=false;if(Math.abs(x)+Math.abs(y)>0)schedule();};
     const onMove=(event:PointerEvent)=>{
       if(!eligible.matches||event.pointerType!=="mouse")return;
-      if(dockNode?.contains(event.target as Node)||button.matches(":focus-visible")){dock();return;}
-      const delta=event.clientX-mx;
-      if(!active)side=event.clientX>window.innerWidth/2?-1:1;
-      else if(Math.abs(delta)>22)side=delta>0?-1:1;
-      mx=event.clientX;my=event.clientY;lastMove=performance.now();active=true;
-      schedule();
+      mx=event.clientX;my=event.clientY;
+      if(nearBubble(mx,my)||focusInBubble()){hold();return;}
+      if(button.contains(event.target as Node)||button.matches(":focus-visible")){returnHome();return;}
+      if(mx>window.innerWidth*.55)side=-1;
+      else if(mx<window.innerWidth*.45)side=1;
+      lastMove=performance.now();active=true;schedule();
     };
     const onFocus=()=>{clear();};
+    const onActionFocus=(event:FocusEvent)=>{
+      if(actions.current?.contains(event.target as Node))hold();
+    };
     const onVisibility=()=>{if(document.hidden)clear();};
     window.addEventListener("pointermove",onMove,{passive:true});
     window.addEventListener("blur",clear);
     window.addEventListener("resize",clear);
-    document.documentElement.addEventListener("pointerleave",dock);
-    dockNode?.addEventListener("pointerenter",dock);
+    document.documentElement.addEventListener("pointerleave",returnHome);
+    button.addEventListener("pointerenter",returnHome);
     button.addEventListener("focus",onFocus);
+    dock.addEventListener("focusin",onActionFocus);
     document.addEventListener("visibilitychange",onVisibility);
     eligible.addEventListener("change",clear);
     return ()=>{
@@ -91,13 +116,14 @@ function useMouseCompanion(
       window.removeEventListener("pointermove",onMove);
       window.removeEventListener("blur",clear);
       window.removeEventListener("resize",clear);
-      document.documentElement.removeEventListener("pointerleave",dock);
-      dockNode?.removeEventListener("pointerenter",dock);
+      document.documentElement.removeEventListener("pointerleave",returnHome);
+      button.removeEventListener("pointerenter",returnHome);
       button.removeEventListener("focus",onFocus);
+      dock.removeEventListener("focusin",onActionFocus);
       document.removeEventListener("visibilitychange",onVisibility);
       eligible.removeEventListener("change",clear);
     };
-  },[avatar,launcher,open,enabled,announce]);
+  },[avatar,launcher,actions,open,enabled,announce]);
 }
 
 /** An animated identity preview, not a chat service. */
@@ -109,9 +135,10 @@ export default function AgentPreview(){
   const [footerVisible,setFooterVisible]=useState(false);
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
+  const actions=useRef<HTMLDivElement>(null);
   const dismiss=useRef<HTMLButtonElement>(null);
   const pathname=usePathname();
-  useMouseCompanion(avatar,launcher,open,followEnabled,setActionsSeen);
+  useMouseCompanion(avatar,launcher,actions,open,followEnabled,setActionsSeen);
 
   useEffect(()=>{
     try{
@@ -153,7 +180,7 @@ export default function AgentPreview(){
     setOpen(false);
   };
   return <aside className={s.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} aria-label="Website assistant preview">
-    {actionsSeen&&!open&&<div className={s.agentActions} role="group" aria-label="Digital twin actions">
+    {actionsSeen&&!open&&<div ref={actions} className={s.agentActions} role="group" aria-label="Digital twin actions">
       <button type="button" onClick={toggleFollowing} className={s.agentAction}><span aria-hidden="true" className={s.agentActionIcon}>{followEnabled?"Ⅱ":"▷"}</span>{followEnabled?"Stop following me":"Follow me again"}</button>
       <button type="button" onClick={showExplanation} className={s.agentAction}><span aria-hidden="true" className={s.agentActionIcon}>?</span>Explain this section to me <span className={s.agentSoon}>Soon</span></button>
     </div>}
