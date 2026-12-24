@@ -1,97 +1,308 @@
-import IntroBanner from '@/components/composites/IntroBanner';
-import Link from 'next/link';
+"use client";
 
-import { Button } from '@/components/ui/button';
-import { FileText, Github, Linkedin, Mail, Slash } from 'lucide-react';
-import CopyButton from '@/components/composites/CopyButton';
-import { Fragment } from 'react';
-import FramerCarouselComponent from '@/components/composites/FramerCarousel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { Code2, GitBranch, ShieldCheck } from "lucide-react";
+import { HarnessStack } from "./HarnessStack";
+import s from "./intent.module.css";
 
-const LINKEDIN_URL = 'https://linkedin.com/in/doduronbi';
-const GITHUB_URL = 'https://github.com/oracleot';
-const RESUME_URL =
-  'https://docs.google.com/document/d/11x_aKqKuolZj3bCXA-_XicOJwGEV8d3d2NvB3nzw8XQ';
+function PortraitStudy() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const target = useRef(0);
+  const [amount,setAmount] = useState(0);
+  const [ready,setReady] = useState(false);
+  const [playing,setPlaying] = useState(false);
+  const currentValue=useRef(0);
+  const invalidate=useRef<()=>void>(()=>{});
+  const setDisorder=useCallback((value:number)=>{
+    const next=Math.max(0,Math.min(100,Math.round(value)));
+    target.current=next/100;
+    setAmount(next);
+    invalidate.current();
+  },[]);
+  const manualDisorder=(value:number)=>{
+    setPlaying(false);
+    setDisorder(value);
+  };
+  const togglePlayback=()=>{
+    if(playing){
+      setDisorder(currentValue.current*100);
+      setPlaying(false);
+    }else{
+      setPlaying(true);
+    }
+  };
+  useEffect(()=>{
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const respectMotion=()=>{if(reduce.matches)setPlaying(false);};
+    respectMotion();
+    reduce.addEventListener("change",respectMotion);
+    return ()=>reduce.removeEventListener("change",respectMotion);
+  },[]);
+  useEffect(()=>{
+    if(!ready||!playing)return;
+    let direction=target.current>=.99?-1:1;
+    let holdUntil=performance.now()+1200;
+    let inView=true;
+    const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;});
+    if(canvas.current)observer.observe(canvas.current);
+    const timer=window.setInterval(()=>{
+      if(!inView||document.hidden||performance.now()<holdUntil)return;
+      const next=Math.max(0,Math.min(100,Math.round(target.current*100)+direction*4));
+      setDisorder(next);
+      if(next===0||next===100){
+        direction*=-1;
+        holdUntil=performance.now()+(next===0?2500:1300);
+      }
+    },110);
+    return ()=>{window.clearInterval(timer);observer.disconnect();};
+  },[ready,playing,setDisorder]);
+  useEffect(()=>{
+    const el=canvas.current;
+    if(!el)return;
+    const ctx=el.getContext("2d");
+    if(!ctx)return;
+    const illustration=new window.Image();
+    illustration.src="/images/intent-portrait.png";
+    let raf=0,width=0,height=0,value=0,previous=0,last=-1,disposed=false,loaded=false,lastPaint=0,inView=true;
+    const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Schedule only when a paint is needed. Paused and off-screen portraits
+    // must not consume a requestAnimationFrame callback on every display tick.
+    const schedule=()=>{
+      if(disposed||!loaded||!inView||document.hidden||!width||!height||raf)return;
+      previous=performance.now();
+      raf=requestAnimationFrame(draw);
+    };
+    const resize=()=>{
+      const rect=el.getBoundingClientRect();
+      const ratio=Math.min(window.devicePixelRatio||1,2);
+      const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
+      if(width===rect.width&&height===rect.height&&el.width===w&&el.height===h)return;
+      width=rect.width;height=rect.height;
+      if(el.width!==w)el.width=w;
+      if(el.height!==h)el.height=h;
+      ctx.setTransform(ratio,0,0,ratio,0,0);last=-1;schedule();
+    };
 
-const portfolioSites: { title: string; url: string }[] = [
-  { title: 'LinkedIn', url: LINKEDIN_URL },
-  { title: 'Github', url: GITHUB_URL },
-  { title: 'Resume', url: RESUME_URL },
-];
+    // Continuous image-space displacement and grading. The silhouette stays whole,
+    // but over-aggressive local retouching and colour decisions destroy the balance.
+    const n=512, count=n*n;
+    const source=document.createElement("canvas");source.width=n;source.height=n;
+    const sourceCtx=source.getContext("2d",{willReadFrequently:true});
+    const processed=document.createElement("canvas");processed.width=n;processed.height=n;
+    const outCtx=processed.getContext("2d");
+    if(!sourceCtx||!outCtx)return;
+    const sharp=new Float32Array(count),soft=new Float32Array(count),alpha=new Uint8Array(count);
+    const readLuminance=(pixels:Uint8ClampedArray,destination:Float32Array,saveAlpha=false)=>{
+      for(let i=0;i<count;i++){
+        const j=i*4;
+        destination[i]=pixels[j]*.2126+pixels[j+1]*.7152+pixels[j+2]*.0722;
+        if(saveAlpha)alpha[i]=pixels[j+3];
+      }
+    };
+    const output=outCtx.createImageData(n,n);
+    const dx=new Float32Array(count),dy=new Float32Array(count),face=new Float32Array(count),mask=new Float32Array(count);
+    const bell=(x:number,y:number,cx:number,cy:number,sx:number,sy:number)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+    const clamp=(v:number,min=0,max=255)=>Math.max(min,Math.min(max,v));
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const i=y*n+x,u=x/n,v=y/n;
+      const leftEye=bell(u,v,.388,.29,.09,.065),rightEye=bell(u,v,.542,.287,.087,.064);
+      const mouth=bell(u,v,.475,.445,.12,.09),cheek=bell(u,v,.48,.355,.21,.25);
+      // Mismatched eye sizes, a slight uneven lift, and an over-slimmed cheek.
+      // The smooth fields prevent seams, glitches or disjointed features.
+      dx[i]=n*((u-.388)*leftEye*.36-(u-.542)*rightEye*.48+(u-.475)*mouth*.25+(u-.47)*cheek*.26);
+      dy[i]=n*((v-.29)*leftEye*.22-(v-.287)*rightEye*.32+rightEye*.023-leftEye*.013+(v-.445)*mouth*.16);
+      face[i]=bell(u,v,.47,.35,.19,.23);
+      mask[i]=bell(u,v,.49,.24,.32,.44);
+    }
+    const bilerp=(field:Float32Array|Uint8Array,a:number,b:number,c:number,e:number,w0:number,w1:number,w2:number,w3:number)=>field[a]*w0+field[b]*w1+field[c]*w2+field[e]*w3;
+    const grade=(z:number)=>{
+      const data=output.data, warp=z*z*.7;
+      const contrast=1+z*.53;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const i=y*n+x,d=i*4;
+        const sx=clamp(x+dx[i]*warp,0,n-1.001),sy=clamp(y+dy[i]*warp,0,n-1.001);
+        const xi=Math.floor(sx),yi=Math.floor(sy),fx=sx-xi,fy=sy-yi;
+        const a=yi*n+xi,b=a+1,c=a+n,e=c+1;
+        const w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+        const smoothing=face[i]*z*.58;
+        const detail=bilerp(sharp,a,b,c,e,w0,w1,w2,w3);
+        const softened=bilerp(soft,a,b,c,e,w0,w1,w2,w3);
+        const l=detail+(softened-detail)*smoothing;
+        const lift=(l/255)**2*z;
+        const tone=(l-112)*contrast+112+lift*32+face[i]*z*10-mask[i]*z*7;
+        // Hard clipping is characteristic of over-contrast and an excessive colour cast.
+        // Keep natural image edges while the grading loses tonal separation.
+        data[d]=data[d+1]=data[d+2]=clamp(tone);data[d+3]=bilerp(alpha,a,b,c,e,w0,w1,w2,w3);
+      }
+      outCtx.putImageData(output,0,0);
+    };
 
-export default function Home() {
-  return (
-    <>
-      <Header />
-      <IntroBanner />
-      {/* <CarouselComponent /> */}
-      <FramerCarouselComponent />
-    </>
-  );
+    const draw=(now:number)=>{
+      raf=0;
+      if(disposed||!loaded||!inView||document.hidden)return;
+      const elapsed=Math.min((now-previous)/1000,.04);previous=now;
+      value=reduce.matches?target.current:value+(target.current-value)*Math.min(elapsed*5.8,1);
+      if(Math.abs(value-target.current)<.001)value=target.current;
+      currentValue.current=value;
+      if(width&&height&&loaded&&Math.abs(last-value)>.0005&&(now-lastPaint>29||value===target.current)){
+        last=value;lastPaint=now;
+        const size=Math.min(width,height)*.98,left=(width-size)/2,top=(height-size)/2;
+        ctx.clearRect(0,0,width,height);ctx.imageSmoothingEnabled=true;
+        if(value<.001){
+          ctx.drawImage(illustration,left,top,size,size);
+        }else{
+          grade(value);
+          ctx.drawImage(processed,left,top,size,size);
+        }
+      }
+      if(value!==target.current||Math.abs(last-value)>.0005)raf=requestAnimationFrame(draw);
+    };
+    invalidate.current=schedule;
+    const observer=new ResizeObserver(resize);observer.observe(el);resize();
+    const intersection=new IntersectionObserver(([entry])=>{
+      inView=entry.isIntersecting;
+      if(!inView){cancelAnimationFrame(raf);raf=0;}else schedule();
+    });
+    intersection.observe(el);
+    const visibility=()=>{
+      if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();
+    };
+    document.addEventListener("visibilitychange",visibility);
+    reduce.addEventListener("change",schedule);
+    illustration.decode().then(()=>{
+      if(disposed)return;
+      sourceCtx.drawImage(illustration,0,0,n,n);
+      readLuminance(sourceCtx.getImageData(0,0,n,n).data,sharp,true);
+      sourceCtx.clearRect(0,0,n,n);sourceCtx.filter="blur(4.5px)";
+      sourceCtx.drawImage(illustration,0,0,n,n);sourceCtx.filter="none";
+      readLuminance(sourceCtx.getImageData(0,0,n,n).data,soft);
+      loaded=true;setReady(true);last=-1;schedule();
+    }).catch(()=>{});
+    return ()=>{disposed=true;invalidate.current=()=>{};cancelAnimationFrame(raf);observer.disconnect();intersection.disconnect();document.removeEventListener("visibilitychange",visibility);reduce.removeEventListener("change",schedule);};
+  },[]);
+  return <div className={s.object}>
+    <div className={s.objectTop}><span>PORTRAIT STUDY / 001</span><span>INTENT → EXECUTION</span></div>
+    <div className={s.artFrame+" "+s.portraitFrame}>
+      <div className={s.reticle} aria-hidden="true"><i/><i/><i/><i/></div>
+      <div className={s.circle} aria-hidden="true"/><div className={s.portraitHalo} aria-hidden="true"/><span className={s.axisX} aria-hidden="true">X</span><span className={s.axisY} aria-hidden="true">Y</span>
+      {!ready&&<div className={s.portraitFallback}><Image src="/images/intent-portrait.png" alt="Illustrated portrait of Damilola Oduronbi" unoptimized fill sizes="(max-width: 700px) 90vw, 45vw" priority style={{objectFit:"contain"}}/></div>}
+      <canvas ref={canvas} aria-hidden={!ready} aria-label="A portrait transformation of Damilola Oduronbi, shifting from an overprocessed edit to a carefully balanced illustration." className={s.portraitCanvas}/>
+      <span className={s.artNumber} aria-hidden="true">{String(100-amount).padStart(3,"0")}.</span>
+      <div className={s.artCaption}>{amount===0?"ILLUSTRATED OUTPUT":amount===100?"OVERPROCESSED OUTPUT":"REFINING THE EDIT"}<br/>FIG. 01 / THE HUMAN IN THE LOOP</div>
+    </div>
+    <div className={s.controls}>
+      <button type="button" onClick={()=>manualDisorder(amount<50?100:0)} className={s.formButton}><span className={s.statusMark}/>{amount<50?"Introduce disorder":"Refine the portrait"} <span>↗</span></button>
+      <button type="button" className={s.pause} onClick={togglePlayback} aria-label={playing?"Pause portrait autoplay":"Play portrait autoplay"}>
+        {playing?<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>:<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2.5 13 8 5 13.5Z"/></svg>}
+        <span>{playing?"Pause":"Play"}</span>
+      </button>
+    </div>
+    <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>manualDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
+    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Clipped highlights. Crushed shadows. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
+  </div>;
 }
 
-function Header() {
-  return (
-    <header className='bg-[var(--light-gray)] pt-8 px-3'>
-      <div className='container hidden md:flex justify-between items-center mx-auto h-[3rem] flex-wrap'>
-        <section className='flex gap-3'>
-          <CopyButton text='doduronbi@gmail.com' />
-          <Button asChild className='rounded-full' size='lg'>
-            <Link href='mailto:doduronbi@gmail.com' target='_blank'>
-              <Mail /> Send Email
-            </Link>
-          </Button>
-        </section>
-        <section className='flex items-center'>
-          {portfolioSites.map((item, index) => (
-            <Fragment key={index}>
-              <Button asChild variant='link'>
-                <Link href={item.url} target='_blank'>
-                  {item.title}
-                </Link>
-              </Button>
-              {index !== portfolioSites.length - 1 && <Slash />}
-            </Fragment>
-          ))}
-        </section>
+const clientLogos=[
+  {name:"AND Digital",src:"/images/clients/And Digital 450.png"},
+  {name:"TotalEnergies",src:"/images/clients/Energy 450.png"},
+  {name:"Lloyds Banking Group",src:"/images/clients/Lloyds Bank.png"},
+  {name:"Heineken",src:"/images/clients/Heineken 450.png"},
+  {name:"Brightpage",src:"/images/clients/Brightpage Image.png"},
+  {name:"Tua",src:"/images/clients/Tua 450.png"},
+];
+function ClientBand(){
+  const band=useRef<HTMLDivElement>(null);
+  const [rotation,setRotation]=useState({slots:[0,1,2,3],step:0});
+  const [inView,setInView]=useState(false);
+  const [reduced,setReduced]=useState(false);
+  const [hovered,setHovered]=useState(false);
+  useEffect(()=>{
+    const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync=()=>setReduced(preference.matches);
+    sync();preference.addEventListener("change",sync);
+    const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting),{threshold:.2});
+    if(band.current)observer.observe(band.current);
+    return ()=>{preference.removeEventListener("change",sync);observer.disconnect();};
+  },[]);
+  useEffect(()=>{
+    if(reduced||hovered||!inView)return;
+    const timer=window.setInterval(()=>{
+      if(document.hidden)return;
+      setRotation(({slots,step})=>{
+        const next=[...slots];
+        next[step%4]=(step+4)%clientLogos.length;
+        return {slots:next,step:(step+1)%12};
+      });
+    },3600);
+    return ()=>window.clearInterval(timer);
+  },[reduced,hovered,inView]);
+  const logoImage=(logo:typeof clientLogos[number])=><Image src={encodeURI(logo.src)} alt="" fill sizes="(max-width: 700px) 20vw, 152px" className={s.clientLogo}/>;
+  return <div ref={band} className={s.clientBand} role="region" aria-labelledby="client-title" onPointerEnter={e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
+    <div className={s.clientLabel}><h2 id="client-title">TEAMS I&apos;VE BUILT WITH</h2></div>
+    <ul className={s.clientNames}>{clientLogos.map(logo=><li key={logo.name}>{logo.name}</li>)}</ul>
+    <ul className={s.clientRotating} aria-hidden="true">{rotation.slots.map((index,slot)=>{
+      const logo=clientLogos[index];
+      return <li key={slot}><AnimatePresence initial={false} mode="wait"><motion.div key={logo.name} className={s.clientFade} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.7,ease:"easeInOut"}}>{logoImage(logo)}</motion.div></AnimatePresence></li>;
+    })}</ul>
+    <ul className={s.clientStill} aria-hidden="true">{clientLogos.map(logo=><li key={logo.name}>{logoImage(logo)}</li>)}</ul>
+  </div>;
+}
+
+
+// A continuous pen stroke links the sections without competing with their type.
+function InkLine({kind}:{kind:"hero"|"practice"|"method"}){
+  const shapes={
+    hero:{viewBox:"0 0 236 50",d:"M4 31 C22 34 39 30 53 22 S81 3 90 8 C109 18 72 47 68 29 C65 14 104 9 119 18 S137 38 153 31 C170 25 176 9 192 12 S215 34 232 19",echo:"M196 34 L210 27"},
+    practice:{viewBox:"0 0 306 128",d:"M5 94 C45 99 94 78 111 43 C126 11 89 4 83 35 C77 68 133 91 170 65 C201 43 180 14 161 27 C147 39 166 77 206 79 C236 81 257 66 279 92 L294 114 M275 110 L295 115 L297 94",echo:"M18 106 C41 110 61 103 75 97 M244 44 L252 38"},
+    method:{viewBox:"0 0 278 62",d:"M3 39 C28 35 42 12 66 15 C87 17 72 49 57 43 C41 36 76 1 106 13 S147 54 174 43 C199 33 184 7 168 17 C155 29 196 52 223 42 S256 17 274 20",echo:"M218 55 C233 52 246 45 255 38"}
+  }[kind];
+  return <svg className={s.inkLine+" "+(kind==="hero"?s.inkHero:kind==="practice"?s.inkPractice:s.inkMethod)} viewBox={shapes.viewBox} fill="none" aria-hidden="true" focusable="false">
+    <path className={s.inkStroke} pathLength={1} d={shapes.d} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+    <path d={shapes.echo} stroke="currentColor" strokeWidth={1} strokeLinecap="round" opacity={.52} vectorEffect="non-scaling-stroke"/>
+  </svg>;
+}
+
+function Chapter({number,title}:{number:string;title:string}){
+  return <div className={s.chapter}><span>({number})</span><span>{title}</span><span className={s.chapterLine}/></div>;
+}
+export default function Home(){
+  return <main>
+    <section className={s.hero} id="top">
+      <div className={s.heroBody}>
+        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.<InkLine kind="hero"/></div>
+          <h1>I build<br/>products.<br/><em className={s.heroTail}>And better ways<br/>to build them.</em></h1>
+          <div className={s.introFooter}><p>Software engineering, product thinking and AI-native workflows. From ambiguous problems to working software.</p></div>
+        </div>
+        <PortraitStudy />
       </div>
-      <div className='container flex md:hidden justify-between items-center mx-auto h-[3rem] flex-wrap'>
-        <section className='flex gap-3'>
-          <Button asChild className='rounded-full' size='lg'>
-            <Link href='mailto:doduronbi@gmail.com' target='_blank'>
-              <Mail /> Send Email
-            </Link>
-          </Button>
-        </section>
-        <section className='flex gap-3'>
-          <Button
-            asChild
-            variant='outline'
-            size='icon'
-            className='rounded-full'>
-            <Link href={LINKEDIN_URL} target='_blank'>
-              <Linkedin />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant='outline'
-            size='icon'
-            className='rounded-full'>
-            <Link href={GITHUB_URL} target='_blank'>
-              <Github />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant='outline'
-            size='icon'
-            className='rounded-full'>
-            <Link href={RESUME_URL} target='_blank'>
-              <FileText />
-            </Link>
-          </Button>
-        </section>
+      <ClientBand />
+    </section>
+    <section id="practice" className={s.practice} aria-labelledby="practice-title">
+        <Chapter number="02" title="WHAT I DO"/>
+        <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span className={s.practiceAnnotation}><InkLine kind="practice"/>ENGINEERING × AI × DESIGN</span></div>
+        <div className={s.disciplines}>
+          <article><div className={s.cardTop}><span>01</span><Code2 size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Product engineering</h3><p>I turn messy operational workflows into software people can actually use, from discovery and design through delivery and verification.</p><span className={s.tag}>Architecture / delivery / quality</span></article>
+          <article><div className={s.cardTop}><span>02</span><GitBranch size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Agent engineering</h3><p>I build the system around the model: reusable skills, tool boundaries, review loops and cost awareness. The model is a choice, not the whole system.</p><span className={s.tag}>Skills / evals / orchestration</span></article>
+          <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result.</p><span className={s.tag}>Design / interaction / craft</span></article>
+        </div>
+      </section>
+    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.<InkLine kind="method"/></span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+      <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
+    </section>
+    <section id="contact" className={s.closing} aria-labelledby="contact-title">
+      <Chapter number="04" title="GET IN TOUCH"/>
+      <div className={s.closingInner}>
+        <h2 id="contact-title">Let&apos;s build <em>something</em></h2>
+        <p>I&apos;m open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh.</p>
+        <ul className={s.closingLinks}>
+          <li><a href="mailto:doduronbi@gmail.com" className={s.closingPrimary}>Email me <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.linkedin.com/in/doduronbi/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/oracleot" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://docs.google.com/document/d/11x_aKqKuolZj3bCXA-_XicOJwGEV8d3d2NvB3nzw8XQ" target="_blank" rel="noopener noreferrer">Download résumé <span aria-hidden="true">↗</span></a></li>
+        </ul>
       </div>
-    </header>
-  );
+    </section>
+  </main>;
 }
