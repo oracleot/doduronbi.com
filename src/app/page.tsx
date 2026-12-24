@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Code2, GitBranch, ShieldCheck } from "lucide-react";
+import { HarnessStack } from "./HarnessStack";
 import s from "./intent.module.css";
 
 function PortraitStudy() {
@@ -11,7 +12,7 @@ function PortraitStudy() {
   const target = useRef(0);
   const [amount,setAmount] = useState(0);
   const [ready,setReady] = useState(false);
-  const [playing,setPlaying] = useState(true);
+  const [playing,setPlaying] = useState(false);
   const currentValue=useRef(0);
   const setDisorder=useCallback((value:number)=>{
     const next=Math.max(0,Math.min(100,Math.round(value)));
@@ -187,7 +188,7 @@ function ClientBand(){
   const [rotation,setRotation]=useState({slots:[0,1,2,3],step:0});
   const [inView,setInView]=useState(false);
   const [reduced,setReduced]=useState(false);
-  const [paused,setPaused]=useState(false);
+  const [hovered,setHovered]=useState(false);
   useEffect(()=>{
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync=()=>setReduced(preference.matches);
@@ -197,7 +198,7 @@ function ClientBand(){
     return ()=>{preference.removeEventListener("change",sync);observer.disconnect();};
   },[]);
   useEffect(()=>{
-    if(reduced||paused||!inView)return;
+    if(reduced||hovered||!inView)return;
     const timer=window.setInterval(()=>{
       if(document.hidden)return;
       setRotation(({slots,step})=>{
@@ -207,10 +208,10 @@ function ClientBand(){
       });
     },3600);
     return ()=>window.clearInterval(timer);
-  },[reduced,paused,inView]);
+  },[reduced,hovered,inView]);
   const logoImage=(logo:typeof clientLogos[number])=><Image src={encodeURI(logo.src)} alt="" fill sizes="(max-width: 700px) 20vw, 152px" className={s.clientLogo}/>;
-  return <div ref={band} className={s.clientBand} role="region" aria-labelledby="client-title">
-    <div className={s.clientLabel}><h2 id="client-title">TEAMS I&apos;VE BUILT WITH</h2><button type="button" className={s.clientPause} aria-label={paused?"Play logo rotation":"Pause logo rotation"} onClick={()=>setPaused(value=>!value)}>{paused?"Play":"Pause"}</button></div>
+  return <div ref={band} className={s.clientBand} role="region" aria-labelledby="client-title" onPointerEnter={e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
+    <div className={s.clientLabel}><h2 id="client-title">TEAMS I&apos;VE BUILT WITH</h2></div>
     <ul className={s.clientNames}>{clientLogos.map(logo=><li key={logo.name}>{logo.name}</li>)}</ul>
     <ul className={s.clientRotating} aria-hidden="true">{rotation.slots.map((index,slot)=>{
       const logo=clientLogos[index];
@@ -238,7 +239,7 @@ export default function Home(){
   };
   return <main className={s.root} data-theme={theme}>
     <div className={s.headerShell}>
-      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#practice">The practice <sup>02</sup></a><a href="#method">The thinking <sup>03</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
+      <header className={s.header}><a className={s.wordmark} href="#top" aria-label="Damilola Oduronbi, home"><span className={s.logo}>D<span>O</span>.</span><span>DAMILOLA<br/>ODURONBI</span></a><nav aria-label="Main navigation"><a href="#practice">What I do <sup>02</sup></a><a href="#method">How I work <sup>03</sup></a></nav><div className={s.headerEnd}><button type="button" className={s.themeButton} onClick={toggleTheme} aria-label={theme==="light"?"Switch to dark theme":theme==="dark"?"Switch to light theme":"Toggle light or dark theme"}><svg className={s.sunIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg className={s.moonIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z"/></svg><span className={s.lightLabel}>Light</span><span className={s.darkLabel}>Dark</span></button><span className={s.location}>EDINBURGH · UK<br/>DESIGN × ENGINEERING</span></div></header>
     </div>
     <section className={s.hero} id="top">
       <div className={s.heroBody}>
@@ -251,18 +252,16 @@ export default function Home(){
       <ClientBand />
     </section>
     <section id="practice" className={s.practice} aria-labelledby="practice-title">
-        <Chapter number="02" title="THE PRACTICE"/>
+        <Chapter number="02" title="WHAT I DO"/>
         <div className={s.practiceHeading}><h2 id="practice-title">Three disciplines.<br/><em>One outcome.</em></h2><span>ENGINEERING × AI × DESIGN</span></div>
         <div className={s.disciplines}>
-          <article><div className={s.cardTop}><span>01</span><Code2 size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Product engineering</h3><p>I turn messy operational workflows into software people can actually use, from discovery and design through delivery and verification.</p><div className={s.practiceProof}><span>IN PRACTICE / TEAM SOFTWARE</span><p>I lead a volunteer software team building Fusion: rotas, service rundowns, livestreams and design requests in one place instead of spreadsheets and group chats.</p><a href="https://github.com/oracleot/rccgms-cybertech" target="_blank" rel="noreferrer">Inspect Fusion <span>↗</span></a></div><span className={s.tag}>Architecture / delivery / quality</span></article>
-          <article><div className={s.cardTop}><span>02</span><GitBranch size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Agent engineering</h3><p>I build the system around the model: reusable skills, tool boundaries, review loops and cost awareness. The model is a choice, not the whole system.</p><div className={s.practiceProof}><span>IN PRACTICE / AGENT SYSTEMS</span><p>AgentVerse is my interactive teaching prototype for multi-agent delegation. Explore scripted simulations or live runs, with inspectable tool activity, approval gates and token estimates.</p><a href="https://github.com/oracleot/agentverse" target="_blank" rel="noreferrer">Inspect AgentVerse <span>↗</span></a></div><span className={s.tag}>Skills / evals / orchestration</span></article>
-          <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result.</p><div className={s.practiceProof}><span>IN PRACTICE / LIVE PRODUCTION</span><p>My OBS ministering widget gives operators a dedicated lower-third controller and transparent broadcast output, synchronised locally without a backend.</p><a href="https://github.com/oracleot/obs-ministering-widget" target="_blank" rel="noreferrer">Inspect the widget <span>↗</span></a></div><span className={s.tag}>Design / interaction / craft</span></article>
+          <article><div className={s.cardTop}><span>01</span><Code2 size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Product engineering</h3><p>I turn messy operational workflows into software people can actually use, from discovery and design through delivery and verification.</p><span className={s.tag}>Architecture / delivery / quality</span></article>
+          <article><div className={s.cardTop}><span>02</span><GitBranch size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Agent engineering</h3><p>I build the system around the model: reusable skills, tool boundaries, review loops and cost awareness. The model is a choice, not the whole system.</p><span className={s.tag}>Skills / evals / orchestration</span></article>
+          <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result.</p><span className={s.tag}>Design / interaction / craft</span></article>
         </div>
-        <div className={s.confidential}><span>INDEPENDENT WORK / NDA-CONSCIOUS</span><p>Much of my client work is confidential. These are public projects you can inspect yourself, without exposing someone else&apos;s work.</p></div>
       </section>
-    <section className={s.method} id="method"><Chapter number="03" title="THE THINKING BEHIND THE BUILD"/><div className={s.methodHead}><span>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><div className={s.methodVisual}><span className={s.methodEyebrow}>AI IS A MATERIAL.<br/>NOT A SUBSTITUTE FOR TASTE.</span><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
-      <a href="https://github.com/oracleot/skills" target="_blank" rel="noreferrer" className={s.methodLink}>Explore my public agent skills repository <span>↗</span></a>
     </section>
   </main>;
 }

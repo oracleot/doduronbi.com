@@ -304,3 +304,27 @@
   .practice{padding-top:9vw}
 }
 @media(max-width:365px){.intro h1{font-size:clamp(54px,16.7vw,61px)}}
+
+
+/* A quieter specialty grid and the machined stack from the earlier design. */
+.disciplines article{gap:20px}
+.disciplines .tag{margin-top:auto}
+.clientLabel{gap:0}
+.methodHead{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);align-items:center;gap:clamp(26px,4vw,72px);margin:4.5vw 0 6vw}
+.methodHead h2{font-size:clamp(60px,10.4vw,168px)}
+.methodVisual{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:clamp(18px,3vw,38px)}
+.methodEyebrow{font:500 11px/1.65 var(--font-geist-mono),monospace;letter-spacing:.08em;color:var(--muted)}
+.harnessAnimation{width:100%;max-width:330px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center}
+.harnessControls{display:flex;align-items:center;justify-content:flex-end;gap:0;align-self:stretch}
+.harnessControls button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;background:transparent;color:var(--text);border:1px solid var(--line);font:500 11px var(--font-geist-mono),monospace}
+.harnessControls button+button{border-left:0}
+.harnessControls button:hover{background:var(--text);color:var(--base)}
+.harnessStage{margin-right:auto;font:500 10px/1.4 var(--font-geist-mono),monospace;letter-spacing:.07em;color:var(--muted2)}
+.harnessPlates{position:relative;width:min(100%,clamp(160px,21vw,265px));aspect-ratio:577 / 978;isolation:isolate}
+.harnessPlate{position:absolute;transform:translate(0);transition:transform 700ms cubic-bezier(.2,.7,.2,1),filter 600ms ease;filter:grayscale(1) brightness(.8)}
+.harnessPlate img{display:block;width:100%;height:100%;user-select:none}
+.harnessPlate[data-active="true"]{transform:translate(-6%,-2%);filter:grayscale(1) brightness(1.23) contrast(1.05)}
+.root[data-theme="light"] .harnessPlate{filter:grayscale(1) brightness(.94)}
+.root[data-theme="light"] .harnessPlate[data-active="true"]{filter:grayscale(1) brightness(.72) contrast(1.12)}
+@media(max-width:850px){.methodHead{display:flex;flex-direction:column;align-items:flex-start;margin:8vw 0 10vw;gap:28px}.methodHead h2{text-align:left;font-size:clamp(60px,14vw,110px)}.methodEyebrow{font-size:10px}.harnessAnimation{display:none}}
+@media(prefers-reduced-motion:reduce){.harnessPlate{transition:none}}
