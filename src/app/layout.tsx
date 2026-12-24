@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react"
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
+import SiteShell from "./SiteShell";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -30,7 +31,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <SiteShell>{children}</SiteShell>
         <Toaster />
         <Analytics />
       </body>

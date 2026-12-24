@@ -365,7 +365,8 @@
 .siteFooter{background:var(--base);color:var(--muted2);border-top:1px solid var(--line);padding:20px var(--page-gutter) 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;font:500 10px/1.5 var(--font-geist-mono),monospace;text-transform:uppercase;letter-spacing:.08em}
 .siteFooter nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--text);text-decoration:none}
 .siteFooter nav a:hover{text-decoration:underline;text-underline-offset:4px}
-.writingPage{min-height:100svh;display:flex;flex-direction:column;--page-gutter:4.25vw}
+.siteShell{min-height:100svh;display:flex;flex-direction:column}
+.siteShell>.siteFooter{margin-top:auto}
 .writingMain{width:100%;max-width:1660px;margin:0 auto;flex:1;padding:clamp(40px,7vw,112px) var(--page-gutter) 100px}
 .writingMain>a{color:var(--muted);display:inline-flex;gap:9px;min-height:44px;align-items:center;font:500 11px var(--font-geist-mono),monospace;text-transform:uppercase;text-decoration:none;letter-spacing:.08em}
 .writingMain>a:hover{color:var(--text);text-decoration:underline}
@@ -380,5 +381,4 @@
   .closingLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .closingLinks a{width:100%;padding:10px 6px;gap:6px;font-size:10px;letter-spacing:.025em}
   .siteFooter{padding:16px 5vw;gap:10px;font-size:9px;letter-spacing:.03em}
-  .writingPage{--page-gutter:5vw}
 }
