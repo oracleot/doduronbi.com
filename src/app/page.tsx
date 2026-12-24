@@ -156,7 +156,7 @@ function PortraitStudy() {
   return <div className={s.object}>
     <div className={s.objectTop}><span>PORTRAIT STUDY / 001</span><span>INTENT → EXECUTION</span></div>
     <div className={s.artFrame+" "+s.portraitFrame}>
-      <div className={s.reticle} aria-hidden="true"><i/><i/><i/><i/></div>
+      <InkLine kind="orbit"/><div className={s.reticle} aria-hidden="true"><i/><i/><i/><i/></div>
       <div className={s.circle} aria-hidden="true"/><div className={s.portraitHalo} aria-hidden="true"/><span className={s.axisX} aria-hidden="true">X</span><span className={s.axisY} aria-hidden="true">Y</span>
       {!ready&&<div className={s.portraitFallback}><Image src="/images/intent-portrait.png" alt="Illustrated portrait of Damilola Oduronbi" fill sizes="(max-width: 700px) 90vw, 45vw" priority style={{objectFit:"contain"}}/></div>}
       <canvas ref={canvas} aria-label="A portrait transformation of Damilola Oduronbi, shifting from an overprocessed edit to a carefully balanced illustration." className={s.portraitCanvas}/>
@@ -222,16 +222,49 @@ function ClientBand(){
 }
 
 
-// A continuous pen stroke links the sections without competing with their type.
-function InkLine({kind}:{kind:"hero"|"practice"|"method"}){
+// Optical ink: expressive, variable-weight strokes against the precise interface.
+function InkLine({kind}:{kind:"hero"|"orbit"|"practice"|"method"}){
+  const ink=useRef<SVGSVGElement>(null);
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    if(!ink.current)return;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){setVisible(true);observer.disconnect();}
+    },{threshold:.12});
+    observer.observe(ink.current);
+    return ()=>observer.disconnect();
+  },[]);
   const shapes={
-    hero:{viewBox:"0 0 236 50",d:"M4 31 C22 34 39 30 53 22 S81 3 90 8 C109 18 72 47 68 29 C65 14 104 9 119 18 S137 38 153 31 C170 25 176 9 192 12 S215 34 232 19",echo:"M196 34 L210 27"},
-    practice:{viewBox:"0 0 306 128",d:"M5 94 C45 99 94 78 111 43 C126 11 89 4 83 35 C77 68 133 91 170 65 C201 43 180 14 161 27 C147 39 166 77 206 79 C236 81 257 66 279 92 L294 114 M275 110 L295 115 L297 94",echo:"M18 106 C41 110 61 103 75 97 M244 44 L252 38"},
-    method:{viewBox:"0 0 278 62",d:"M3 39 C28 35 42 12 66 15 C87 17 72 49 57 43 C41 36 76 1 106 13 S147 54 174 43 C199 33 184 7 168 17 C155 29 196 52 223 42 S256 17 274 20",echo:"M218 55 C233 52 246 45 255 38"}
+    hero:{
+      box:"0 0 640 74",
+      d:"M4 17 C104 39 188 58 299 49 C413 40 500 5 586 12 C625 15 630 39 598 51 C567 63 544 44 568 31 C592 18 618 25 635 32",
+      brush:"M5 17 C100 37 188 54 299 45 C416 36 501 3 586 12 C495 9 410 48 298 55 C187 63 101 42 5 17Z",
+      echo:"M69 33 C156 55 213 62 288 58"
+    },
+    orbit:{
+      box:"0 0 334 270",
+      d:"M3 32 C81 1 248 -6 296 43 C341 89 289 180 236 188 C194 194 182 137 231 118 C282 97 331 158 307 205 C296 228 266 246 229 262",
+      brush:"M3 32 C81 1 248 -6 296 43 C342 86 291 175 242 188 C300 181 352 86 302 39 C250 -13 83 -3 3 32Z",
+      echo:"M231 261 L249 258 M231 261 L235 242 M263 19 L278 10"
+    },
+    practice:{
+      box:"0 0 510 236",
+      d:"M4 178 C76 195 190 136 223 67 C253 5 181 -15 150 42 C119 99 185 177 280 151 C348 132 371 61 333 45 C298 31 288 83 330 131 C369 177 433 150 480 183 L501 226 M476 212 L501 226 L506 197",
+      brush:"M4 178 C76 195 190 136 223 67 C253 5 181 -15 150 42 C183 -7 241 8 213 62 C174 135 76 191 4 178Z M280 151 C348 132 371 61 333 45 C381 57 357 138 281 159 C243 171 195 171 165 151 C198 166 243 163 280 151Z",
+      echo:"M10 190 C75 208 131 174 177 142 M411 128 C425 121 440 121 454 122 M429 111 L443 105"
+    },
+    method:{
+      box:"0 0 660 100",
+      d:"M4 7 C91 79 229 87 387 61 C500 43 573 2 625 13 C665 22 653 65 615 70 C584 75 575 53 604 41 C626 32 646 40 655 53",
+      brush:"M4 7 C91 79 229 87 387 61 C500 43 573 2 625 13 C571 6 498 49 387 69 C228 97 89 83 4 7Z",
+      echo:"M148 67 C221 88 285 87 353 77 M632 82 L654 71"
+    }
   }[kind];
-  return <svg className={s.inkLine+" "+(kind==="hero"?s.inkHero:kind==="practice"?s.inkPractice:s.inkMethod)} viewBox={shapes.viewBox} fill="none" aria-hidden="true" focusable="false">
-    <path className={s.inkStroke} pathLength={1} d={shapes.d} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
-    <path d={shapes.echo} stroke="currentColor" strokeWidth={1} strokeLinecap="round" opacity={.52} vectorEffect="non-scaling-stroke"/>
+  const placement={hero:s.inkHero,orbit:s.inkOrbit,practice:s.inkPractice,method:s.inkMethod}[kind];
+  return <svg ref={ink} className={s.inkLine+" "+placement} data-in-view={visible} viewBox={shapes.box} preserveAspectRatio={kind==="hero"||kind==="method"?"none":"xMidYMid meet"} fill="none" aria-hidden="true" focusable="false">
+    <path className={s.inkBrush} d={shapes.brush} fill="currentColor"/>
+    <path className={s.inkStroke} pathLength={1} d={shapes.d} stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+    <path className={s.inkEcho} d={shapes.echo} stroke="currentColor" strokeWidth={1} strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
   </svg>;
 }
 
@@ -257,8 +290,8 @@ export default function Home(){
     </div>
     <section className={s.hero} id="top">
       <div className={s.heroBody}>
-        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.<InkLine kind="hero"/></div>
-          <h1>I build<br/>products.<br/><em className={s.heroTail}>And better ways<br/>to build them.</em></h1>
+        <div className={s.intro}><div className={s.kicker}>HI, I&apos;M DAMI.</div>
+          <h1>I build<br/>products.<br/><em className={s.heroTail}>And better ways<br/>to build them.<InkLine kind="hero"/></em></h1>
           <div className={s.introFooter}><p>Software engineering, product thinking and AI-native workflows. From ambiguous problems to working software.</p></div>
         </div>
         <PortraitStudy />
@@ -274,7 +307,7 @@ export default function Home(){
           <article><div className={s.cardTop}><span>03</span><ShieldCheck size={26} strokeWidth={1.5} aria-hidden="true"/></div><h3>Creative systems</h3><p>I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result.</p><span className={s.tag}>Design / interaction / craft</span></article>
         </div>
       </section>
-    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.<InkLine kind="method"/></span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.</em></h2></div>
+    <section className={s.method} id="method"><Chapter number="03" title="HOW I WORK"/><div className={s.methodHead}><span className={s.methodEyebrow}>AI IS A MATERIAL. NOT A SUBSTITUTE FOR TASTE.</span><div className={s.methodVisual}><HarnessStack /></div><h2>Better<br/>harness.<br/><em>Better work.<InkLine kind="method"/></em></h2></div>
       <div className={s.manifesto}><div className={s.manifestoIntro}><span>MY ENGINEERING PRINCIPLE</span><p>Make the right action easier than the wrong one. Then verify the result.</p></div><ol><li><span>01</span><div><h3>Specify the outcome.</h3><p>Turn fuzzy goals into observable requirements before handing work to an agent.</p></div></li><li><span>02</span><div><h3>Design the environment.</h3><p>Give models the context, tools and constraints they need. Remove instructions that only add friction.</p></div></li><li><span>03</span><div><h3>Measure, don&apos;t assume.</h3><p>Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.</p></div></li><li><span>04</span><div><h3>Craft the last mile.</h3><p>Software is only as good as the experience it delivers. Test the real user path, not just the code.</p></div></li></ol></div>
     </section>
   </main>;

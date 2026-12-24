@@ -330,21 +330,28 @@
 @media(prefers-reduced-motion:reduce){.harnessPlate{transition:none}}
 
 
-/* Ink studies — small, authored gestures in the margins of the layout. */
-.inkLine{display:block;pointer-events:none;color:var(--accent);opacity:.88;overflow:visible;flex:none}
-.inkHero{width:clamp(100px,14vw,212px);height:auto;max-height:32px;margin-left:clamp(6px,1.6vw,28px)}
+/* Optical ink: a bigger gestural counterpoint to the architectural grid. */
+.inkLine{display:block;position:absolute;pointer-events:none;color:var(--text);overflow:visible;flex:none;opacity:.88}
+.inkStroke{stroke-dasharray:1;stroke-dashoffset:1}
+.inkEcho,.inkBrush{opacity:0}
+.inkLine[data-in-view="true"] .inkStroke{animation:drawInk 1.55s cubic-bezier(.26,.75,.32,1) both}
+.inkLine[data-in-view="true"] .inkBrush{animation:appearInk .85s .28s both}
+.inkLine[data-in-view="true"] .inkEcho{animation:appearEcho .65s 1s both}
+@keyframes drawInk{to{stroke-dashoffset:0}}
+@keyframes appearInk{to{opacity:.5}}
+@keyframes appearEcho{to{opacity:.54}}
+.intro h1 .heroTail{position:relative;isolation:isolate}
+.inkHero{bottom:-.31em;left:-.015em;width:min(100%,6.75em);height:.45em;opacity:.87}
+.inkOrbit{width:70%;height:auto;right:-7%;top:-4%;opacity:.64;z-index:0;transform:rotate(6deg)}
 .practiceAnnotation{position:relative;display:block;align-self:flex-end}
-.inkPractice{position:absolute;right:0;bottom:calc(100% + 12px);width:clamp(148px,21vw,300px);height:auto;opacity:.87}
-.methodHead>.methodEyebrow{position:relative}
-.inkMethod{position:absolute;right:calc(100% + clamp(16px,3vw,48px));top:50%;width:clamp(115px,17vw,240px);height:auto;transform:translateY(-51%);opacity:.76}
-@supports (animation-timeline:view()){
-  .inkStroke{stroke-dasharray:1;stroke-dashoffset:0;animation:inkTrace linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
-}
-@keyframes inkTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.inkPractice{right:-5%;bottom:calc(100% + 8px);width:clamp(230px,31vw,490px);height:auto;opacity:.89;transform:rotate(-4deg)}
+.methodHead h2 em{position:relative;isolation:isolate}
+.inkMethod{bottom:-.29em;left:0;width:102%;height:.46em;opacity:.9}
+@media(min-width:851px) and (max-width:1100px){.inkPractice{width:clamp(190px,27vw,300px)}}
 @media(max-width:850px){
-  .practiceHeading>.practiceAnnotation{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:normal}
-  .inkPractice{position:static;order:2;width:clamp(88px,23vw,148px);margin-right:4px}
-  .inkMethod{position:relative;right:auto;top:auto;transform:none;width:clamp(120px,36vw,170px);margin-top:8px}
+  .practiceHeading>.practiceAnnotation{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:normal}
+  .inkPractice{position:static;order:2;width:clamp(112px,36vw,242px);margin-right:1px;transform:rotate(-5deg)}
+  .inkMethod{bottom:-.29em;height:.46em}
 }
-@media(max-width:700px){.inkHero{width:clamp(90px,29vw,142px);max-height:24px;margin-left:7px}}
-@media(prefers-reduced-motion:reduce){.inkStroke{stroke-dashoffset:0;animation:none!important}}
+@media(max-width:700px){.inkHero{height:.43em;bottom:-.31em;opacity:.8}.inkOrbit{width:67%;right:-7%;top:-3%;opacity:.58}.inkPractice{width:clamp(108px,33vw,170px)}}
+@media(prefers-reduced-motion:reduce){.inkStroke{stroke-dashoffset:0;animation:none!important}.inkBrush{opacity:.5}.inkEcho{opacity:.54}}
