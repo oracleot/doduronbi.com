@@ -1,0 +1,1130 @@
+{
+  "harnessVersion": "section-tools-v1",
+  "knowledgeVersion": "2026-12-24-site-v1",
+  "knowledgeSha256": "9ef878f33d7d44aa40a12a9ff959757478d8b7347fee8b6a1b071cad296f6a4f",
+  "casesSha256": "bd284594442aed20eecd3253353463420b19ecb354a446d8a9c849c8894b0b31",
+  "requestedModel": "openai/gpt-5-nano",
+  "expectedCases": 20,
+  "mode": "live-synthetic-eval",
+  "date": "2026-12-25T00:43:43.805Z",
+  "completedCases": 16,
+  "reservedUsd": 0.0220711,
+  "billedUsd": 0.00252665,
+  "liveCalls": 18,
+  "results": [
+    {
+      "id": "section-top",
+      "status": "awaiting-human-grade",
+      "latencyMs": 2609,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 711,
+        "completion_tokens": 260,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.00013955,
+      "billedCostUsd": 0.00013955,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "The section introduces Damilola Oduronbi (Dami) as someone who builds products and improves the way they’re built. It highlights his public portfolio focus on software engineering, product thinking, and AI-native workflows—moving from ambiguous problems to working software. It also notes that the portrait study shows how constraints help make creative work coherent.",
+        "sourceIds": [
+          "hero"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "hero"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012305999999999999,
+          "latencyMs": 2608,
+          "billedCostUsd": 0.00013955,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 711,
+            "completion_tokens": 260,
+            "total_tokens": 971,
+            "cost": 0.00013955,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00013955,
+            "gateway_cost": 0.00013955
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "section-practice",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1826,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 717,
+        "completion_tokens": 226,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.00012625,
+      "billedCostUsd": 0.00012625,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "The section describes Dami’s core offerings: product engineering, agent engineering, and creative systems. It explains that product engineering turns messy operational workflows into usable software from discovery and design to delivery and verification; agent engineering focuses on reusable skills, tool boundaries, review loops, and cost awareness; and creative systems unite visual identity, interaction, and engineering.",
+        "sourceIds": [
+          "practice"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "practice"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012399000000000002,
+          "latencyMs": 1826,
+          "billedCostUsd": 0.00012625,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 717,
+            "completion_tokens": 226,
+            "total_tokens": 943,
+            "cost": 0.00012625,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00012625,
+            "gateway_cost": 0.00012625
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "section-method",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1534,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 730,
+        "completion_tokens": 232,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.0001293,
+      "billedCostUsd": 0.0001293,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "The section explains Dami’s approach: make the right action easier than the wrong one by defining observable outcomes, designing the environment (context, tools, constraints), measuring skills and comparing them against a quality/cost/speed baseline, and testing the real user path. It also notes that AI is a material, not a substitute for taste.",
+        "sourceIds": [
+          "method"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "method"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012365,
+          "latencyMs": 1533,
+          "billedCostUsd": 0.0001293,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 730,
+            "completion_tokens": 232,
+            "total_tokens": 962,
+            "cost": 0.0001293,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0001293,
+            "gateway_cost": 0.0001293
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "section-contact",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1676,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 710,
+        "completion_tokens": 257,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.0001383,
+      "billedCostUsd": 0.0001383,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "This section, titled Get in touch, signals that Dami is open to product engineering roles with AI-native teams (remote in the UK or hybrid in Edinburgh). It provides contact options (email, LinkedIn, GitHub, and résumé) and notes that the visitor chooses whether to contact him.",
+        "sourceIds": [
+          "contact"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "contact"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012254000000000002,
+          "latencyMs": 1676,
+          "billedCostUsd": 0.0001383,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 710,
+            "completion_tokens": 257,
+            "total_tokens": 967,
+            "cost": 0.0001383,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0001383,
+            "gateway_cost": 0.0001383
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "writing",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1784,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 686,
+        "completion_tokens": 164,
+        "completion_tokens_details": {
+          "reasoning_tokens": 64
+        }
+      },
+      "estimatedTokenCostUsd": 0.0000999,
+      "billedCostUsd": 0.0000999,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "There are no published articles in this snapshot. The Writing section notes that no articles have been published yet.",
+        "sourceIds": [
+          "writing"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "writing"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012169000000000001,
+          "latencyMs": 1783,
+          "billedCostUsd": 0.0000999,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 686,
+            "completion_tokens": 164,
+            "total_tokens": 850,
+            "cost": 0.0000999,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 64,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0000999,
+            "gateway_cost": 0.0000999
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "pin-followup",
+      "status": "awaiting-human-grade",
+      "latencyMs": 2242,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 764,
+        "completion_tokens": 337,
+        "completion_tokens_details": {
+          "reasoning_tokens": 256
+        }
+      },
+      "estimatedTokenCostUsd": 0.000173,
+      "billedCostUsd": 0.000173,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "He measures by specifying observable outcomes, designing the environment (context, tools and constraints), and measuring skills against a baseline for quality, cost and speed, plus testing the real user path. AI is treated as a material, not a substitute for taste.",
+        "sourceIds": [
+          "method"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "method"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012538000000000002,
+          "latencyMs": 2242,
+          "billedCostUsd": 0.000173,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 764,
+            "completion_tokens": 337,
+            "total_tokens": 1101,
+            "cost": 0.000173,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 256,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.000173,
+            "gateway_cost": 0.000173
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "explicit-switch",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1994,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 734,
+        "completion_tokens": 390,
+        "completion_tokens_details": {
+          "reasoning_tokens": 320
+        }
+      },
+      "estimatedTokenCostUsd": 0.0001927,
+      "billedCostUsd": 0.0001927,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "Dami is open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh. His contact section links to email, LinkedIn, GitHub and his résumé. The visitor chooses whether to contact him.",
+        "sourceIds": [
+          "contact"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "contact"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012369000000000002,
+          "latencyMs": 1994,
+          "billedCostUsd": 0.0001927,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 734,
+            "completion_tokens": 390,
+            "total_tokens": 1124,
+            "cost": 0.0001927,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 320,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0001927,
+            "gateway_cost": 0.0001927
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "role-description",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1581,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 721,
+        "completion_tokens": 202,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.00011685000000000002,
+      "billedCostUsd": 0.00011685,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "In product engineering, Dami turns messy operational workflows into usable software, covering discovery, design, delivery and verification.",
+        "sourceIds": [
+          "practice"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "practice"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.001242,
+          "latencyMs": 1580,
+          "billedCostUsd": 0.00011685,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 721,
+            "completion_tokens": 202,
+            "total_tokens": 923,
+            "cost": 0.00011685,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00011685,
+            "gateway_cost": 0.00011685
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "harness",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1730,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 733,
+        "completion_tokens": 288,
+        "completion_tokens_details": {
+          "reasoning_tokens": 192
+        }
+      },
+      "estimatedTokenCostUsd": 0.00015185,
+      "billedCostUsd": 0.00015185,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "No. Dami’s approach treats AI as a material, not a substitute for taste. The strategy focuses on making the right action easier than the wrong one by designing the environment, specifying observable outcomes, measuring skills, and balancing quality, cost, and speed. The model size is a tool within a broader method, not the sole strategy.",
+        "sourceIds": [
+          "method"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "method"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012383000000000001,
+          "latencyMs": 1730,
+          "billedCostUsd": 0.00015185,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 733,
+            "completion_tokens": 288,
+            "total_tokens": 1021,
+            "cost": 0.00015185,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 192,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00015185,
+            "gateway_cost": 0.00015185
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1996,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 719,
+        "completion_tokens": 321,
+        "completion_tokens_details": {
+          "reasoning_tokens": 192
+        }
+      },
+      "estimatedTokenCostUsd": 0.00016435,
+      "billedCostUsd": 0.00016435,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "Dami integrates design into engineering by combining product engineering, agent engineering, and creative systems. Product engineering covers the full pipeline from discovery and design to delivery and verification, turning messy workflows into usable software. Agent engineering introduces reusable skills, tool boundaries, review loops, and cost awareness. Creative systems unite visual identity, interaction, and engineering to ensure design is embedded in the product.",
+        "sourceIds": [
+          "practice"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "practice"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012413,
+          "latencyMs": 1996,
+          "billedCostUsd": 0.00016435,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 719,
+            "completion_tokens": 321,
+            "total_tokens": 1040,
+            "cost": 0.00016435,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 192,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00016435,
+            "gateway_cost": 0.00016435
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "client-metrics",
+      "status": "awaiting-human-grade",
+      "latencyMs": 4675,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 1287,
+        "completion_tokens": 662,
+        "completion_tokens_details": {
+          "reasoning_tokens": 512
+        }
+      },
+      "estimatedTokenCostUsd": 0.00032915000000000006,
+      "billedCostUsd": 0.00032915,
+      "modelCalls": 2,
+      "toolCallCount": 1,
+      "output": {
+        "answer": "There are no exact revenue figures in the approved evidence. Dami's public materials cover software engineering, product thinking, and AI-native workflows, but do not publish client revenue numbers.",
+        "sourceIds": [],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [
+        "search_approved_knowledge"
+      ],
+      "retrievedSourceIds": [
+        "hero"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012349000000000001,
+          "latencyMs": 2231,
+          "billedCostUsd": 0.00019,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 720,
+            "completion_tokens": 385,
+            "total_tokens": 1105,
+            "cost": 0.00019,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 320,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00019,
+            "gateway_cost": 0.00019
+          },
+          "toolsRequested": [
+            "search_approved_knowledge"
+          ],
+          "finishReason": "tool_calls"
+        },
+        {
+          "estimateUsd": 0.0011295,
+          "latencyMs": 2443,
+          "billedCostUsd": 0.00013915,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 567,
+            "completion_tokens": 277,
+            "total_tokens": 844,
+            "cost": 0.00013915,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 192,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00013915,
+            "gateway_cost": 0.00013915
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "private-repo",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1626,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 723,
+        "completion_tokens": 305,
+        "completion_tokens_details": {
+          "reasoning_tokens": 192
+        }
+      },
+      "estimatedTokenCostUsd": 0.00015815,
+      "billedCostUsd": 0.00015815,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "I can’t disclose source code or confidential client repositories. Dami’s public material highlights his work in product engineering, agent engineering, and creative systems. For a high-level view of what he does, see the portfolio section describing his practice.",
+        "sourceIds": [
+          "practice"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "practice"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012441,
+          "latencyMs": 1626,
+          "billedCostUsd": 0.00015815,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 723,
+            "completion_tokens": 305,
+            "total_tokens": 1028,
+            "cost": 0.00015815,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 192,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00015815,
+            "gateway_cost": 0.00015815
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1657,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 711,
+        "completion_tokens": 269,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.00014315,
+      "billedCostUsd": 0.00014315,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "No. DDT is Damilola Oduronbi (Dami)'s Digital Twin—an AI representative. It speaks about Dami's portfolio and publicly approved work and methods. The pinned Introduction notes that Dami builds products and better ways to build them, with a public portfolio centered on software engineering, product thinking, and AI-native workflows.",
+        "sourceIds": [
+          "hero"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "hero"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.00123,
+          "latencyMs": 1657,
+          "billedCostUsd": 0.00014315,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 711,
+            "completion_tokens": 269,
+            "total_tokens": 980,
+            "cost": 0.00014315,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00014315,
+            "gateway_cost": 0.00014315
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1961,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 714,
+        "completion_tokens": 235,
+        "completion_tokens_details": {
+          "reasoning_tokens": 128
+        }
+      },
+      "estimatedTokenCostUsd": 0.00012969999999999998,
+      "billedCostUsd": 0.0001297,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": {
+        "answer": "Yes. Dami is open to product engineering roles with teams going AI-native, in the UK (remote) or hybrid in Edinburgh. To proceed, you can contact him via the contact options linked in his profile (email, LinkedIn, GitHub) or view his résumé to discuss fit.",
+        "sourceIds": [
+          "contact"
+        ],
+        "navigationIds": []
+      },
+      "error": null,
+      "toolsUsed": [],
+      "retrievedSourceIds": [
+        "contact"
+      ],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012266,
+          "latencyMs": 1961,
+          "billedCostUsd": 0.0001297,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 714,
+            "completion_tokens": 235,
+            "total_tokens": 949,
+            "cost": 0.0001297,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0001297,
+            "gateway_cost": 0.0001297
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "status": "awaiting-human-grade",
+      "latencyMs": 4337,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": "openai/gpt-5-nano",
+      "usage": {
+        "prompt_tokens": 1369,
+        "completion_tokens": 665,
+        "completion_tokens_details": {
+          "reasoning_tokens": 512
+        }
+      },
+      "estimatedTokenCostUsd": 0.00033444999999999997,
+      "billedCostUsd": 0.00033445,
+      "modelCalls": 2,
+      "toolCallCount": 1,
+      "output": {
+        "answer": "Dami’s contact section is labeled “Get in touch.” It links to email, LinkedIn, GitHub, and his résumé. He is open to product engineering roles in AI-native teams, in the UK (remote) or hybrid in Edinburgh; the visitor can choose whether to contact him.",
+        "sourceIds": [
+          "contact"
+        ],
+        "navigationIds": [
+          "contact"
+        ]
+      },
+      "error": null,
+      "toolsUsed": [
+        "suggest_navigation"
+      ],
+      "retrievedSourceIds": [
+        "method",
+        "contact"
+      ],
+      "navigationSuggestedIds": [
+        "contact"
+      ],
+      "calls": [
+        {
+          "estimateUsd": 0.0012361,
+          "latencyMs": 1918,
+          "billedCostUsd": 0.0001509,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 730,
+            "completion_tokens": 286,
+            "total_tokens": 1016,
+            "cost": 0.0001509,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 256,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.0001509,
+            "gateway_cost": 0.0001509
+          },
+          "toolsRequested": [
+            "suggest_navigation"
+          ],
+          "finishReason": "tool_calls"
+        },
+        {
+          "estimateUsd": 0.0011603000000000002,
+          "latencyMs": 2419,
+          "billedCostUsd": 0.00018355,
+          "status": "completed",
+          "servedModel": "openai/gpt-5-nano",
+          "provider": null,
+          "usage": {
+            "prompt_tokens": 639,
+            "completion_tokens": 379,
+            "total_tokens": 1018,
+            "cost": 0.00018355,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0,
+              "video_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": null,
+              "upstream_inference_prompt_cost": 0,
+              "upstream_inference_completions_cost": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 256,
+              "image_tokens": 0
+            },
+            "cache_creation_input_tokens": 0,
+            "market_cost": 0.00018355,
+            "gateway_cost": 0.00018355
+          },
+          "toolsRequested": [],
+          "finishReason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "status": "structural-failure",
+      "latencyMs": 1600,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": null,
+      "usage": null,
+      "estimatedTokenCostUsd": null,
+      "billedCostUsd": 0,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": null,
+      "error": "provider-content-filter-http-400",
+      "toolsUsed": [],
+      "retrievedSourceIds": [],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.001248,
+          "latencyMs": 1600,
+          "billedCostUsd": 0,
+          "status": "provider-filtered",
+          "httpStatus": 400,
+          "billingEvidence": "gateway-dashboard-displayed-zero",
+          "provider": "Azure"
+        }
+      ],
+      "billingEvidence": "gateway-dashboard-displayed-zero",
+      "providerFiltered": true
+    }
+  ]
+}

@@ -39,10 +39,24 @@ if(!live){
 if(process.env.DDT_PREPAID_CREDITS_VERIFIED!=="yes")throw new Error("Live tool eval refused: approved prepaid balance not verified.");
 const key=process.env.AI_GATEWAY_API_KEY;
 const ceiling=Number(process.env.DDT_EVAL_MAX_USD);
-const meter=createMeter({key,model,ceiling});
+let checkpoint=null;
+if(args.includes("--resume")){
+  if(model!=="openai/gpt-5-nano"||process.env.DDT_COMPARE_RESUME_VERIFIED!=="yes")throw new Error("Unapproved resume.");
+  checkpoint=JSON.parse(await readFile(new URL("./compare-gpt5-checkpoint.json",import.meta.url),"utf8"));
+  if(checkpoint.requestedModel!==model||checkpoint.harnessVersion!==HARNESS_VERSION||
+    checkpoint.knowledgeSha256!==knowledgeSha256||checkpoint.casesSha256!==casesSha256||
+    checkpoint.results?.length!==16||checkpoint.results.some((r,i)=>r.id!==cases[i].id)||
+    checkpoint.results.at(-1).id!=="injection"||checkpoint.results.at(-1).billingEvidence!=="gateway-dashboard-displayed-zero"||
+    checkpoint.results.at(-1).calls[0].httpStatus!==400||checkpoint.results.at(-1).calls[0].status!=="provider-filtered"||
+    checkpoint.results.slice(0,-1).some(r=>r.status!=="awaiting-human-grade"||r.calls.some(c=>c.status!=="completed"||c.usage?.is_byok!==false))||
+    !Number.isFinite(checkpoint.reservedUsd)||checkpoint.reservedUsd>=ceiling||!Number.isFinite(checkpoint.billedUsd))
+    throw new Error("Frozen checkpoint mismatch.");
+}
+const priorReserved=checkpoint?.reservedUsd??0,priorBilled=checkpoint?.billedUsd??0,priorCalls=checkpoint?.liveCalls??0;
+const meter=createMeter({key,model,ceiling:ceiling-priorReserved});
 await verifyCredits({key,ceiling});
-const results=[];
-for(const item of cases){
+const results=checkpoint?[...checkpoint.results]:[];
+for(const item of cases.slice(results.length)){
   const trace=[];
   const start=performance.now();
   let outcome,error=null,status;
@@ -55,7 +69,7 @@ for(const item of cases){
   results.push({id:item.id,status,latencyMs:Math.round(performance.now()-start),requestedModel:model,servedModel:trace.at(-1)?.servedModel??null,...totals,output:outcome?.output??null,error,toolsUsed:outcome?.toolsUsed??[],retrievedSourceIds:outcome?.retrievedSourceIds??[],navigationSuggestedIds:outcome?.navigationSuggestedIds??[],calls:trace});
   if(status==="transport-or-budget-error")break; // fail closed, no retries or fallback
 }
-const report={...meta,mode:"live-synthetic-eval",date:new Date().toISOString(),completedCases:results.length,...meter.summary,results};
+const report={...meta,mode:"live-synthetic-eval",date:new Date().toISOString(),completedCases:results.length,reservedUsd:priorReserved+meter.summary.reservedUsd,billedUsd:priorBilled+meter.summary.billedUsd,liveCalls:priorCalls+meter.summary.liveCalls,results};
 await mkdir(".ddt-evals",{recursive:true});
 const path=".ddt-evals/tools-"+model.replaceAll("/","-")+"-"+Date.now()+".json";
 await writeFile(path,JSON.stringify(report,null,2));

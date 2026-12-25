@@ -1,11 +1,11 @@
 name: DDT Experiment C one-off model comparison
 on:
   push:
-    branches: [eval/ddt-model-comparison-20261225]
+    branches: [eval/ddt-model-comparison-20261225-continuation]
 permissions:
   contents: read
 concurrency:
-  group: ddt-model-comparison-one-off-20261225
+  group: ddt-model-comparison-one-off-20261225-continuation
   cancel-in-progress: false
 jobs:
   compare:
@@ -25,6 +25,7 @@ jobs:
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_COMPARE_GATEWAY_KEY_20261225 }}
           DDT_PREPAID_CREDITS_VERIFIED: 'yes'
+          DDT_COMPARE_RESUME_VERIFIED: 'yes'
         run: node scripts/ddt/compare-approved-models.mjs
       - name: Print only synthetic evidence
         if: always()

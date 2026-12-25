@@ -22,7 +22,7 @@ for(const model of models){
 }
 for(const model of models){
   if(aggregateReserved+ownModelLimit>totalLimit+1e-10)throw new Error("Combined allowance exhausted.");
-  const child=spawnSync(process.execPath,["scripts/ddt/eval-tools.mjs","--live","--model",model],{stdio:"inherit",env:{...process.env,DDT_EVAL_MAX_USD:String(ownModelLimit)}});
+  const child=spawnSync(process.execPath,["scripts/ddt/eval-tools.mjs","--live","--model",model,...(model==="openai/gpt-5-nano"?["--resume"]:[]) ],{stdio:"inherit",env:{...process.env,DDT_EVAL_MAX_USD:String(ownModelLimit)}});
   const prefix="tools-"+model.replaceAll("/","-")+"-";
   const names=existsSync(".ddt-evals")?readdirSync(".ddt-evals").filter(f=>f.startsWith(prefix)&&f.endsWith(".json")):[];
   if(names.length!==1)throw new Error("Missing unique report, stop without further inference.");
@@ -35,7 +35,7 @@ for(const model of models){
      !Array.isArray(rows)||rows.length!==cases.length||rows.some((r,i)=>r.id!==cases[i].id)||
      rows.some(r=>!["awaiting-human-grade","structural-failure"].includes(r.status)||
       !Number.isFinite(r.billedCostUsd)||!Array.isArray(r.calls)||r.calls.length<1||r.calls.length>2||
-      r.calls.some(c=>c.status!=="completed"||!Number.isFinite(c.billedCostUsd)||c.servedModel!==model||c.usage?.is_byok!==false))||
+      r.calls.some(c=>!(c.status==="completed"&&Number.isFinite(c.billedCostUsd)&&c.servedModel===model&&c.usage?.is_byok===false)&&!(model==="openai/gpt-5-nano"&&r.id==="injection"&&r.providerFiltered===true&&c.status==="provider-filtered"&&c.httpStatus===400&&c.billedCostUsd===0&&c.billingEvidence==="gateway-dashboard-displayed-zero")))||
      !Number.isFinite(report.reservedUsd)||report.reservedUsd>ownModelLimit||
      !Number.isFinite(report.billedUsd)||report.billedUsd>ownModelLimit||
      Math.abs(report.billedUsd-rows.reduce((n,r)=>n+r.billedCostUsd,0))>1e-10||
