@@ -34,3 +34,13 @@ These articles informed editorial decisions, not the factual results of DDT or b
 - [Fresh validation report](../results/validation-gpt-5.4-nano-2026-12-25.md)
 
 Before site publication, confirm which artifacts, links and visuals Dami wants to expose publicly. No production connection or shipping approval is implied by these drafts.
+
+## Figures and code excerpts
+
+Each figure has an inline SVG for Markdown reading and an editable .excalidraw scene constructed from the same diagram layout. Open the .excalidraw files locally in [Excalidraw](https://excalidraw.com/) to revise them. The figures use the portfolio's neutral greyscale visual language.
+
+- [Context transitions](figures/01-context-pin.excalidraw) · [SVG](figures/01-context-pin.svg)
+- [Bounded harness](figures/02-bounded-harness.excalidraw) · [SVG](figures/02-bounded-harness.svg)
+- [Evaluation and release gates](figures/03-evaluation-gates.excalidraw) · [SVG](figures/03-evaluation-gates.svg)
+
+The code examples are selected excerpts of the implementation at the reviewed draft revision, with links to their source files. The recapture case is an actual synthetic fixture; its grading fields were not passed to the model. No live model requests or new spend were made for these edits.

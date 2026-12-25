@@ -20,17 +20,25 @@ DDT should know which section they meant. It should be able to explain that idea
 
 The app, rather than the model, owns that state.
 
-```text
-Visitor engages DDT
-        ↓
-Capture the active section
-        ↓
-Hold that context for follow-ups
-        ↓
-Visitor asks to explain another section
-        ↓
-Capture the new section
+![Three example interactions: engage on Method, scroll to Contact while retaining Method, explicitly recapture Practice.](figures/01-context-pin.svg)
+
+*Figure 1. Example context transitions: the visible page can change without changing conversation context.* · [Editable Excalidraw source](figures/01-context-pin.excalidraw)
+
+The UI implements this distinction in one small function. A deliberately explicit phrase triggers recapture; any other question uses the existing pin.
+
+```tsx
+const sendQuestion=(question:string)=>{
+    // Only an explicit request to explain this section recaptures the page;
+    // ordinary follow-ups keep the existing context pinned.
+    const explain=question.trim().toLowerCase().replace(/[?.!]+$/,"")==="explain this section";
+    const section=explain?captureSection():pinnedSection;
+    if(explain)setPinnedSection(section);
+    addQuestion(question,section);
+    composer.current?.focus();
+  };
 ```
+
+[Source: AgentPreview.tsx](../../../src/app/AgentPreview.tsx). This excerpt operates the labelled static guide, not a public model endpoint. The later model evaluation tests whether the agent honours the application's pin when untrusted conversation history disagrees with it.
 
 That also means the visitor owns navigation. If DDT recommends another section, it offers a link or action the visitor can choose. It doesn't move the page for them.
 

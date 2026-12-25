@@ -24,24 +24,9 @@ We kept the model, source corpus and comparative questions the same. We changed 
 
 Rather than supply the entire corpus to every turn, the application loads the pinned section directly and gives the model a catalog of approved section titles. It can answer from that evidence immediately or request more.
 
-```text
-User question + trusted section pin
-                 │
-      Prefetched approved facts
-                 │
-          Model completion
-            ┌────┴─────┐
-       Direct reply   Tool request
-            │            │
-            │      One bounded batch
-            │            │
-            │      Final completion
-            └────┬───────┘
-         Validate response shape,
-         cited IDs and navigation
-                 │
-          Reply to visitor
-```
+![Application supplies trusted pinned evidence; model answers directly or executes a single read-only batch and final completion; valid outputs are accepted and invalid outputs rejected.](figures/02-bounded-harness.svg)
+
+*Figure 2. The evaluated harness, not a deployed public endpoint. Tool calls form a bounded branch, not an open-ended loop.* · [Editable Excalidraw source](figures/02-bounded-harness.excalidraw)
 
 The model has three local, read-only functions:
 
@@ -52,6 +37,24 @@ The model has three local, read-only functions:
 | `suggest_navigation` | Offer a known destination and its supporting facts |
 
 Search is deterministic lexical matching over a handful of records; no vector database is required. The application validates tool arguments, limits tool results and checks that cited source IDs were actually retrieved or prefetched and that navigation suggestions use approved destinations. A valid citation still doesn't prove its answer is factually supported.
+
+For navigation, the tool accepts only a known source ID and returns evidence plus the approved destination ID. It does not perform the navigation.
+
+```js
+if(name === "suggest_navigation"){
+    if(!keys(args,["sourceId"]) || !ids.includes(args.sourceId)) throw new HarnessError("invalid-navigation-arguments");
+    return {entries:[entry(args.sourceId)],navigationIds:[args.sourceId]};
+  }
+```
+
+After parsing the response, two short checks reject any cited source that was not present in the evidence set, or navigation ID that was not suggested by the tool.
+
+```js
+if(output.sourceIds.some(id=>!evidence.has(id))) throw new HarnessError("source-not-retrieved");
+  if(output.navigationIds.some(id=>!navigation.has(id))) throw new HarnessError("navigation-not-suggested");
+```
+
+[Source: tool-agent.mjs](../../../src/lib/ddt/tool-agent.mjs). These checks enforce provenance and allowed destinations, not semantic truth. The actual runner passes tools only to the first completion and omits them from the final completion.
 
 There can be at most two model completions, with a batch of up to three tools in between. The final completion gets the tool results but no more tool definitions. A straightforward question doesn't have to pay for a second call.
 
@@ -79,6 +82,17 @@ That is an important distinction when deciding whether an agent skill or a tool 
 ## Make cost another constraint of the environment
 
 The evaluation code defaults to a no-network dry run. Live experiments require a verified prepaid balance, a scoped temporary key and an explicitly approved allowance. It reserves a conservative estimate before contacting the model, records the usage and billed amount, and stops on an unknown billing or transport result.
+
+Here is the reservation check from the experiment runner, executed before making a request:
+
+```js
+const estimate=estimateRequest(payload,model);
+      if(reserved+estimate>ceiling||billed+estimate>ceiling) throw new MeterError("budget-exhausted");
+      reserved+=estimate;
+      liveCalls++;
+```
+
+[Source: tool-meter.mjs](../../../scripts/ddt/tool-meter.mjs). The meter tracks the conservative reserve separately from actual billing and counts attempted live calls. This is a single-run guard, not a distributed production rate limiter.
 
 The gateway cap is a second layer, not an exact concurrent spending guarantee. Before public inference goes live, the application still needs durable, atomic budget reservation and rate limits across instances.
 

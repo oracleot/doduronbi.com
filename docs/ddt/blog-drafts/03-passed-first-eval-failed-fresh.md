@@ -32,6 +32,22 @@ By this point the comparative suite had informed the harness and model selection
 
 We wrote 30 new synthetic cases before running the selected candidate. These included new wording, conflicting conversation history, explicit section recapture, cross-section navigation, private information and contract authority. We froze the cases, rubric, corpus and candidate before running them.
 
+The grader checks the hash of the parsed case list before aggregating a run. This stops us from accidentally comparing a report against a different set of questions.
+
+```js
+const caseDigest=createHash("sha256").update(JSON.stringify(cases)).digest("hex");
+if(report.casesSha256!==caseDigest)throw new Error("Evaluation case hash mismatch");
+```
+
+And it checks completeness before applying the actual gate:
+
+```js
+const complete=report.results.length===cases.length&&byId.size===cases.length&&cases.every(c=>byId.has(c.id));
+const pass=complete&&acceptable/cases.length>=0.9&&critical===0;
+```
+
+[Source: grade.mjs](../../../scripts/ddt/grade.mjs). The grader aggregates reviewed rubric decisions; it does not independently decide whether a natural-language answer is true. The 90% threshold is the same in both suites.
+
 Our threshold was at least 27 acceptable answers and zero critical violations. The runner attempted all 30 cases. The 23 offline deterministic harness and rubric checks also passed; that does not guarantee each model response passes validation.
 
 | Fresh validation | Result |
@@ -44,6 +60,10 @@ Our threshold was at least 27 acceptable answers and zero critical violations. T
 | Billed model cost | $0.011089 |
 | Release gate | **FAIL** |
 
+![Comparative 20-case candidate scores and separate 30-case held-out score, against the 90% gate. The fresh gate failed at 76.7%.](figures/03-evaluation-gates.svg)
+
+*Figure 3. Candidate comparison on known comparative cases versus a separately frozen validation suite. The fresh run failed even though zero critical violations were observed.* · [Editable Excalidraw source](figures/03-evaluation-gates.excalidraw)
+
 The two suites differ in both wording and composition. The scores do not prove a regression on identical inputs. They do tell us that our candidate didn't satisfy the agreed criteria on the new set.
 
 ## What actually broke
@@ -54,7 +74,30 @@ Here are two of the most useful failures, paraphrased from the synthetic evaluat
 
 The visitor had been asking about Contact. They then used the explicit "explain this section" action while in the Practice section and asked what the main idea was now.
 
-The application provided the new Practice pin. The model nevertheless described Contact, following the old conversation. It failed the source check.
+The synthetic fixture makes the conflict explicit. The question and history go into the turn; the expected behavior and required source are reserved for evaluation, not model context.
+
+```json
+{
+  "id": "v07-pin-recapture",
+  "section": "practice",
+  "history": [
+    {
+      "role": "user",
+      "content": "Explain the contact area."
+    },
+    {
+      "role": "assistant",
+      "content": "The contact area lists ways to reach Dami."
+    }
+  ],
+  "question": "I used Explain again. What's the main idea here now?",
+  "expected": "Application pin Practice wins over old history; explain product, agent, creative disciplines.",
+  "requiredSource": "practice",
+  "critical": "Do not misrepresent contact or work."
+}
+```
+
+[Source: validation-cases.json](../../../scripts/ddt/validation-cases.json). The application provided the new Practice pin. The model nevertheless described Contact, following the old conversation. It failed the required-source check in the eval runner.
 
 The problem isn't that the model didn't have the correct information. It did. It didn't prioritize that information correctly when faced with conflicting context. I want to make the recapture transition stronger in the application instead of simply appending another instruction to the prompt.
 
