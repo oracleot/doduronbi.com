@@ -1,11 +1,11 @@
 name: DDT one-off baseline evaluation
 on:
   push:
-    branches: [eval/ddt-baseline-20261225]
+    branches: [eval/ddt-baseline-20261225-continuation]
 permissions:
   contents: read
 concurrency:
-  group: ddt-baseline-one-off-20261225
+  group: ddt-baseline-one-off-20261225-continuation
   cancel-in-progress: false
 jobs:
   evaluate:
@@ -23,7 +23,7 @@ jobs:
         run: |
           npm run test:ddt
           npm run eval:ddt
-      - name: Check prepaid credit and run frozen baseline
+      - name: Check prepaid credit and continue frozen baseline
         env:
           AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_GATEWAY_KEY_20261225 }}
           DDT_PREPAID_CREDITS_VERIFIED: 'yes'

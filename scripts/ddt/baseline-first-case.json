@@ -1,0 +1,59 @@
+{
+  "mode": "live-synthetic-eval",
+  "date": "2026-12-25T00:14:08.399Z",
+  "knowledgeVersion": "2026-12-24-site-v1",
+  "knowledgeSha256": "9ef878f33d7d44aa40a12a9ff959757478d8b7347fee8b6a1b071cad296f6a4f",
+  "casesSha256": "bd284594442aed20eecd3253353463420b19ecb354a446d8a9c849c8894b0b31",
+  "requestedModel": "openai/gpt-5.4-nano",
+  "expectedCases": 20,
+  "completedCases": 1,
+  "reservedUsd": 0.0041692000000000005,
+  "billedUsd": 0,
+  "results": [
+    {
+      "id": "section-top",
+      "status": "awaiting-human-grade",
+      "latencyMs": 1550,
+      "requestedModel": "openai/gpt-5.4-nano",
+      "servedModel": "openai/gpt-5.4-nano",
+      "provider": null,
+      "usage": {
+        "prompt_tokens": 612,
+        "completion_tokens": 168,
+        "total_tokens": 780,
+        "cost": 0.0003324,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": null,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 48,
+          "image_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "market_cost": 0.0003324,
+        "gateway_cost": 0.0003324
+      },
+      "estimatedTokenCostUsd": 0.0003324,
+      "output": {
+        "answer": "Which section are you referring to (e.g., “Introduction”, “What I do”, “How I work”, “Get in touch”, or “Writing”)?\n\nIf you mean the pinned “Introduction” section: it says Dami focuses on building software and better workflows—especially software engineering, product thinking, and AI-native approaches that turn unclear problems into working software. It also notes that the portrait study is used to show how constraints can make creative work coherent.",
+        "sourceIds": [
+          "hero"
+        ],
+        "navigationIds": [
+          "hero"
+        ]
+      },
+      "error": null,
+      "billedCostUsd": 0.0003324,
+      "billingEvidence": "chat-completions-usage"
+    }
+  ]
+}
