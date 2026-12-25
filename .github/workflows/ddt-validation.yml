@@ -1,0 +1,42 @@
+name: DDT one-off fresh candidate validation
+on:
+  push:
+    branches: [eval/ddt-validation-20261225]
+permissions:
+  contents: read
+concurrency:
+  group: ddt-validation-one-off-20261225
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Deterministic tests and fresh-suite dry run
+        run: |
+          npm run test:ddt
+          npm run eval:ddt:tools -- --suite validation
+      - name: Run approved frozen candidate on fresh suite
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_VALIDATION_GATEWAY_KEY_20261225 }}
+          DDT_PREPAID_CREDITS_VERIFIED: 'yes'
+          DDT_EVAL_MAX_USD: '0.40'
+        run: npm run eval:ddt:tools -- --suite validation --live --model openai/gpt-5.4-nano
+      - name: Print only synthetic validation evidence
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readdirSync,readFileSync} from 'node:fs';
+          if(!existsSync('.ddt-evals')) process.exit(0);
+          for(const file of readdirSync('.ddt-evals').filter(x=>x.startsWith('tools-validation-')&&x.endsWith('.json'))){
+            const report=JSON.parse(readFileSync('.ddt-evals/'+file,'utf8'));
+            console.log(JSON.stringify(report,null,2).replace(/::/g,'∷'));
+          }
+          NODE
