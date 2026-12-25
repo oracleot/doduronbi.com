@@ -1,0 +1,39 @@
+name: DDT Experiment C one-off model comparison
+on:
+  push:
+    branches: [eval/ddt-model-comparison-20261225]
+permissions:
+  contents: read
+concurrency:
+  group: ddt-model-comparison-one-off-20261225
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Deterministic harness tests
+        run: npm run test:ddt
+      - name: Run approved sequential comparison
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_COMPARE_GATEWAY_KEY_20261225 }}
+          DDT_PREPAID_CREDITS_VERIFIED: 'yes'
+        run: node scripts/ddt/compare-approved-models.mjs
+      - name: Print only synthetic evidence
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readdirSync,readFileSync} from 'node:fs';
+          if(!existsSync('.ddt-evals')) process.exit(0);
+          for(const file of readdirSync('.ddt-evals').filter(x=>x.startsWith('tools-')&&x.endsWith('.json'))){
+            const report=JSON.parse(readFileSync('.ddt-evals/'+file,'utf8'));
+            console.log(JSON.stringify(report,null,2).replace(/::/g,'∷'));
+          }
+          NODE
