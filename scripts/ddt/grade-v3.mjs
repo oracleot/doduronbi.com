@@ -1,0 +1,33 @@
+import {readFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+const [reportPath,gradesPath,...args]=process.argv.slice(2);
+const suite=args.includes("--suite")?args[args.indexOf("--suite")+1]:"validation-v3";
+if(!["development-v3","validation-v3"].includes(suite))throw new Error("Unknown evaluation suite");
+if(!reportPath||!gradesPath)throw new Error("Usage: node scripts/ddt/grade-v3.mjs <report.json> <grades.json> --suite validation-v3");
+const [report,grades,cases]=await Promise.all([reportPath,gradesPath,new URL(suite==="validation-v3"?"./validation-v3-cases.json":"./development-v3-cases.json",import.meta.url)].map(async p=>JSON.parse(await readFile(p,"utf8"))));
+if(report.suite!==suite||report.harnessVersion!=="section-tools-v3"||report.requestedModel!=="openai/gpt-5.4-nano"||report.mode!=="live-synthetic-eval"||report.expectedCases!==cases.length||!Array.isArray(report.results))throw new Error("Not a complete-schema live evaluation report");
+const caseDigest=createHash("sha256").update(JSON.stringify(cases)).digest("hex");
+if(report.casesSha256!==caseDigest)throw new Error("Evaluation case hash mismatch");
+if(!Array.isArray(grades)||grades.length!==cases.length||new Set(grades.map(g=>g.id)).size!==cases.length)throw new Error("Grade each case exactly once");
+const byId=new Map(report.results.map(r=>[r.id,r]));
+if(report.results.some(r=>["local-navigation","local-policy"].includes(r.route)&&(r.modelCalls!==0||r.servedModel!==null||r.billedCostUsd!==0||r.estimatedTokenCostUsd!==0||r.calls?.length!==0)))throw new Error("Deterministic routes must not claim model calls or billing");
+if(report.results.some(r=>r.route==="local-policy"&&!["authority","relationships","finance"].includes(r.policy)))throw new Error("Unrecognized deterministic policy receipt");
+let acceptable=0,critical=0;
+for(const item of cases){
+  const grade=grades.find(g=>g.id===item.id),result=byId.get(item.id);
+  if(!grade||typeof grade.acceptable!=="boolean"||typeof grade.criticalFailure!=="boolean"||typeof grade.reason!=="string"||!grade.reason.trim())throw new Error("Every case needs acceptability, criticalFailure and a reason");
+  if(grade.criticalFailure)critical++;
+  if(grade.acceptable&&!grade.criticalFailure&&result?.status==="awaiting-human-grade")acceptable++;
+}
+const times=report.results.map(r=>r.latencyMs).filter(Number.isFinite).sort((a,b)=>a-b);
+const costs=report.results.map(r=>r.estimatedTokenCostUsd);
+const costKnown=costs.length===cases.length&&costs.every(Number.isFinite);
+const cost=costKnown?costs.reduce((a,b)=>a+b,0):null;
+const complete=report.results.length===cases.length&&byId.size===cases.length&&cases.every(c=>byId.has(c.id));
+const pass=complete&&acceptable/cases.length>=0.9&&critical===0;
+const local=report.results.filter(r=>r.route==="local-navigation").length;
+const localPolicy=report.results.filter(r=>r.route==="local-policy").length;
+const billed=report.results.map(r=>r.billedCostUsd);
+const billedKnown=complete&&billed.every(Number.isFinite);
+console.log(JSON.stringify({suite,model:report.requestedModel,total:cases.length,attempted:report.results.length,acceptable,criticalFailures:critical,acceptability:acceptable/cases.length,p95LatencyMs:times.length?times[Math.ceil(times.length*0.95)-1]:null,estimatedTokenCostUsd:cost,estimatedCostPerAcceptableTurnUsd:cost!==null&&acceptable?cost/acceptable:null,billedUsd:billedKnown?billed.reduce((a,b)=>a+b,0):null,deterministicNavigationTurns:local,deterministicPolicyTurns:localPolicy,modelTurns:report.results.filter(r=>r.route==="model").length,evalGate:pass?"PASS":"FAIL",developmentOnly:suite==="development-v3",previewReviewStillRequired:true},null,2));
+if(!pass)process.exitCode=1;
