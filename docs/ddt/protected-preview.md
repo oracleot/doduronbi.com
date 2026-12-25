@@ -1,0 +1,46 @@
+# Protected DDT preview integration
+
+The V3 model/harness and graded evidence are unchanged. This adds the real Next.js request path, UI and controls around it. The preview is not a public live launch.
+
+## Three modes
+
+- **Static:** production, any other branch or deployment without the selected Vercel branch environment. No inference; POST returns 404.
+- **Mock:** the isolated `feat/ddt-baseline-evals` preview by default (or local development with explicit mock setting). The real chat transport, trusted section recapture, V3 local policy/navigation and approved source rendering run with a clearly labelled deterministic simulation in place of model calls. It never contacts Redis or AI Gateway. Arbitrary mock replies contain approved pinned facts and explicitly say this is a simulation, not a model's answer.
+- **Live (not enabled):** requires the exact preview branch, explicit environment setting, exact HTTPS Vercel preview URL, a strong memory-only owner access code, scoped Gateway key, separate approved prepaid cap, existing dedicated Redis ledger, and verified credit attestation. Wrong/missing configuration fails closed; no automatic static or model fallback. Production cannot activate via these settings.
+
+The UI exposes no context selector; explicit explanation captures the page, history stays bounded and pinned until explicit recapture. One request at a time, no automatic retry, failed responses are clearly shown, no raw conversation persisted by this app. Approved output IDs become plain links; neither the model nor the API moves the page. An app-owned notice clarifies visitor control whenever navigation is suggested. The evaluated model text itself is preserved; the notice is not added to model history.
+
+## Spend and abuse controls
+
+The protected server route checks deployment scope, exact origin, high-entropy access code with constant-time comparison, JSON body/content type and size (16 KiB, 1,000 question chars, six bounded history messages), the trusted Vercel IP header, and durable rate admission (12 global turns/minute, 4 per pseudonymous IP/minute). The IP is HMACed with the preview access secret and expires with the rate counter in 60 seconds. A global limit applies even if visitor identity changes. The access code stays only in browser memory; it goes in an Authorization header, never in a URL, transcript or local storage. No raw IP, prompt, response, secret or visitor transcript is written to the ledger or app logs. Platform/upstream access logs and retention must be reviewed separately. The preview requires Vercel Deployment Protection in addition to the app gate.
+
+The dedicated Redis ledger (Upstash-compatible REST over HTTPS, one fixed hash-tagged key, no expiry) must already exist. Lua EVAL atomically models admission, reservation, and settlement across instances. Missing/malformed/halted ledger, inconsistent cap or storage failure authorizes no paid request. A paid call reserves conservative integer microdollars **before** sending to Gateway. The existing tested estimate and receipt checks are reused with fixed Nano, maximum 512 output tokens, 24 KiB serialized model payload limit, two completions maximum and no BYOK/alternate models. The credit preflight uses the existing verified prepaid balance policy. Each reservation consumes allowance permanently (no refund); store only anonymous aggregate reserved/billed microdollars and counts. A durable single in-flight ID serializes paid calls even across instances. Uncertain transport, mismatch or settlement failure leaves a sticky pending reservation; no further model call until manually reconciled. No automatic retries. The separate provider key's spend cap is defense in depth: provider budget checks happen before requests, not an exact concurrent cutoff. Conservative reservations bound application allowance; current prices, fees, provider credit and caps must be confirmed before activation. A provider price/receipt mismatch leaves the ledger locked.
+
+The current preview policy requires an owner code, not anonymous live inference. A later public launch must introduce anonymous session limits, platform WAF/abuse protection, risk-reviewed retention and explicit go/no-go, rather than reuse this preview switch.
+
+## Operator setup (requires separate approval; not performed here)
+
+Use an already authorized dedicated Redis database or review the free-service terms and storage limits before provisioning anything. Do not create a commercial subscription, top up credits or enable auto-reload. Use a dedicated least-privileged Redis REST credential scoped to the ledger/preview keys if supported; keep the database separate from other apps, persistence/no eviction. Initialize exactly once through the approved Redis console, **only after confirming the key does not exist**, with an explicitly approved lifetime budget in integer micro-USD:
+
+```text
+EXISTS ddt:preview:{ddt-preview-v1}:ledger
+HSET ddt:preview:{ddt-preview-v1}:ledger capMicros <approved_integer_microUSD> reservedMicros 0 verifiedBilledMicros 0 reservedCalls 0 verifiedCalls 0 pending "" pendingMicros 0 halted 0
+```
+
+Do not reset the ledger on deploy, on expiry, or when missing; fail closed. Never run HSET to zero an existing ledger. On pending, compare gateway requests/receipts, reconcile manually and preserve lifetime reservation totals; while reviewing set `halted=1`. Confirm recovery before allowing another paid call. Budget cap cannot exceed $1 in code; configured allowance must be the one approved by Dami.
+
+Branch-scoped **Preview** variables only (no values in git, URL, build output or public environment variables):
+- `DDT_PREVIEW_MODE=live`, `DDT_PREVIEW_ORIGIN=https://<exact-branch-preview>.vercel.app`
+- `DDT_PREVIEW_ACCESS_TOKEN`: random base64url at least 32 chars, shared with owner via approved secure mechanism; don't paste into chat or localStorage
+- `DDT_PREVIEW_GATEWAY_KEY`: newly scoped capped temporary key (not an old revoked evaluation key)
+- `DDT_PREVIEW_REDIS_REST_URL`, `DDT_PREVIEW_REDIS_REST_TOKEN`: dedicated Upstash HTTPS endpoint and credential
+- `DDT_PREVIEW_CAP_MICRO_USD`: same nonzero integer as initialized ledger, max 1,000,000
+- `DDT_PREVIEW_CREDITS_VERIFIED=yes`: only after approved prepaid balance, current model pricing, no BYOK/surcharge and auto-reload settings are verified.
+
+Verify Vercel deployment protection, correct branch/environment, secrets scoped to Preview only, secure access-code exchange, and route response without auth (401) before invoking any paid call. Use a separately approved budget and no raw user messages for the canary. Check receipt and ledger counters, test exhaustion, issue a stop switch, revoke temporary key after manual QA. Reconcile any ambiguous results. Do not expose real inference until Dami reviews the protected preview. A material model/harness change requires another fresh validation.
+
+## Verification
+
+`npm run test:ddt` includes mocked HTTP entry-point controls and client mapping. The additional CI Redis service test uses only a disposable local container (no external Redis credentials), checks concurrent reservations, pending lock, exhaustion and rate limits. Without the service this one integration test is skipped explicitly. Vercel build and real browser checks are independent evidence; don't equate green code checks with production readiness.
+
+Sources: [Upstash REST](https://upstash.com/docs/redis/features/restapi), [Lua EVAL atomicity](https://upstash.com/blog/lua-scripting-on-upstash-redis-atomic-operations-over-http), [Vercel request headers](https://vercel.com/docs/headers/request-headers), [Gateway budgets](https://vercel.com/docs/ai-gateway/observability-and-spend/budgets), [Gateway receipt metadata](https://vercel.com/docs/ai-gateway/observability-and-spend/response-metadata).
