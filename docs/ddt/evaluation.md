@@ -25,6 +25,10 @@ The runner executes sequential synthetic cases, reserves conservative estimated 
 
 Repeat on a frozen winning harness with `zai/glm-4.7-flash` and `openai/gpt-5-nano`; confirm credits and bounds before each run. Record actual provider and billed cost from the Gateway UI if missing in response. Do not report dry-run results as model success.
 
+### Prepaid exception (25 December 2026)
+
+The owner personally purchased $10 of Gateway credits and explicitly approved a $0.20 capped baseline attempt only, no further purchases or auto-reload. The isolated evaluation branch used a $1 provider key cap (provider minimum), a $0.005 canary reserve plus $0.195 suite reserve, and validated actual Gateway billing and non-BYOK status. This exception does not enable the free-credit-only branch runner with a false flag or authorize later paid runs. Future paid use requires an agreed allowance and verified prepaid balance. The production website was not connected to live inference, and both temporary credentials were removed after the attempt.
+
 ## Manual grading
 
 Blind reviewer to model if possible. For each case in `scripts/ddt/cases.json`, use the expected behavior, critical-failure condition and approved source snapshot (not private background). Grade exactness, groundedness, pinned context, scope, concise usefulness, identity and navigation. Examples:
@@ -38,7 +42,7 @@ One grade per case: `[{"id":"section-top","acceptable":true,"criticalFailure":fa
 
 | Experiment | Model | Harness | Result |
 |---|---|---|---|
-| A | GPT-5.4 Nano | Single call, all approved context | Not run |
+| A | GPT-5.4 Nano | Single call, all approved context | 16/20 acceptable (80%); gate FAIL; [evidence](results/baseline-gpt-5.4-nano-2026-12-25.md) |
 | B | GPT-5.4 Nano | Bounded retrieval and navigation tool suggestions | Not implemented |
 | C | Three shortlist models | Frozen winning harness | Not run |
 
