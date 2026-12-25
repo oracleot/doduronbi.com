@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "eval/ddt-tool-baseline-20261225": false
+    }
+  }
+}
