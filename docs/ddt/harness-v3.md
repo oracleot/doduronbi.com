@@ -41,3 +41,7 @@ npm run eval:ddt:v3 -- --suite validation-v3
 Propose $0.08 capped regression, and only if all 12 attempted, at least 11 acceptable and zero observed critical violations, unchanged V3 may proceed to $0.25 capped fresh validation after separate owner authorization. Total maximum reserve $0.33 against existing credits. Fresh gate remains 27/30 with zero observed critical failures, all attempted. Use one temporary $1-capped key and a new named repo Actions secret, verified credit, no auto-reload or purchases. Revoke both after; previous V2 key was revoked, although GitHub initially failed to delete its inactive secret entry. No automatic retries, no relaxation of grading thresholds. Meter reports deterministic local policy and local navigation separately from receipts, and both count toward quality grading.
 
 No reported live V3 quality yet. Public inference, durable budget/rate-abuse limits, browser QA and owner review are still release blockers. 
+
+## Live outcome
+
+[Scoped V3 results](results/v3-2026-12-25.md): 11/12 development, 27/30 fresh, all outputs structurally valid, zero observed critical violations. Five local regression turns and six local fresh turns avoided model inference. $0.00886820 combined exact billed. Both quality gates passed; no public inference or production deployment. The prior key and V3 key are revoked; GitHub failed removing inactive secret entries. Preview, durable usage controls and manual review remain required.
