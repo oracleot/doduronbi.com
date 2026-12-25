@@ -1,0 +1,45 @@
+name: DDT v3 one-off validation-v3
+on:
+  push:
+    branches: [eval/ddt-v3-validation-20261225]
+permissions:
+  contents: read
+concurrency:
+  group: ddt-v3-validation-v3-one-off-20261225
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Deterministic tests and dry run
+        run: |
+          npm run test:ddt
+          npm run eval:ddt:v3 -- --suite validation-v3
+      - name: Run owner-approved frozen candidate
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVAL_V3_GATEWAY_KEY_20261225 }}
+          DDT_PREPAID_CREDITS_VERIFIED: 'yes'
+          DDT_EVAL_MAX_USD: '0.25'
+        run: npm run eval:ddt:v3 -- --suite validation-v3 --live
+      - name: Print only synthetic eval evidence
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readdirSync,readFileSync} from 'node:fs';
+          if(!existsSync('.ddt-evals')) process.exit(0);
+          for(const file of readdirSync('.ddt-evals').filter(x=>x.startsWith('tools-v3-validation-v3-')&&x.endsWith('.json'))){
+            const report=JSON.parse(readFileSync('.ddt-evals/'+file,'utf8'));
+            console.log(JSON.stringify(report,null,2).replace(/::/g,'∷'));
+            const {results,...meta}=report;
+            console.log('DDT_V3_GRADE_META '+JSON.stringify(meta).replace(/::/g,'∷'));
+            for(const {id,status,route,policy,latencyMs,servedModel,usage,estimatedTokenCostUsd,billedCostUsd,modelCalls,toolCallCount,output,error,toolsUsed,retrievedSourceIds,navigationSuggestedIds} of results) console.log('DDT_V3_GRADE_ROW '+JSON.stringify({id,status,route,policy,latencyMs,servedModel,usage,estimatedTokenCostUsd,billedCostUsd,modelCalls,toolCallCount,output,error,toolsUsed,retrievedSourceIds,navigationSuggestedIds}).replace(/::/g,'∷'));
+          }
+          NODE
