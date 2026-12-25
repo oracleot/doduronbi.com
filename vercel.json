@@ -1,0 +1,8 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "eval/ddt-v3-development-20261225": false,
+      "eval/ddt-v3-validation-20261225": false
+    }
+  }
+}
