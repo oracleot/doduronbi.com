@@ -5,7 +5,7 @@ import {createPreviewHandler,MODEL} from "../../src/lib/ddt/preview-handler.mjs"
 import {QuotaError} from "../../src/lib/ddt/preview-quota.mjs";
 import {mapPreviewAnswer,parsePreviewMode} from "../../src/lib/ddt/preview-client.mjs";
 import knowledge from "../../content/ddt/knowledge.json" with {type:"json"};
-const now=1800000000,origin="https://doduronbi.com";
+const now=1800000000,origin="https://www.doduronbi.com";
 const env={VERCEL_ENV:"production",VERCEL_GIT_COMMIT_REF:"main",DDT_BETA_MODE:"public",DDT_BETA_ORIGIN:origin,DDT_BETA_SESSION_SECRET:"a".repeat(64),DDT_BETA_REDIS_REST_URL:"https://synthetic.upstash.io",DDT_BETA_REDIS_REST_TOKEN:"test-redis",DDT_BETA_GATEWAY_KEY:"test-gateway",DDT_BETA_START_UNIX:String(now-1),DDT_BETA_END_UNIX:String(now+604799),DDT_BETA_CAP_MICRO_USD:"1000000",DDT_BETA_CREDITS_VERIFIED:"yes"};
 const never=()=>{throw new Error("unexpected outbound call");};
 function reqCookie(handler,url=origin){
@@ -41,7 +41,7 @@ function simulation(opts={}){
 }
 test("beta enablement requires exact production origin, branch, explicit config and fixed seven-day maximum",async()=>{
  assert.equal(betaSelected(env),true);assert.equal(betaSettings(env).mode,"beta");
- for(const bad of [{...env,VERCEL_GIT_COMMIT_REF:"develop"},{...env,VERCEL_ENV:"preview"},{...env,DDT_BETA_ORIGIN:"https://other.com"},{...env,DDT_BETA_MODE:"off"},{...env,DDT_BETA_CAP_MICRO_USD:"2000000"},{...env,DDT_BETA_END_UNIX:String(now+604800)},{...env,DDT_BETA_SESSION_SECRET:"short"},{...env,DDT_BETA_REDIS_REST_URL:"https://other.com"}]){
+ for(const bad of [{...env,VERCEL_GIT_COMMIT_REF:"develop"},{...env,VERCEL_ENV:"preview"},{...env,DDT_BETA_ORIGIN:"https://other.com"},{...env,DDT_BETA_ORIGIN:"https://doduronbi.com"},{...env,DDT_BETA_MODE:"off"},{...env,DDT_BETA_CAP_MICRO_USD:"2000000"},{...env,DDT_BETA_END_UNIX:String(now+604800)},{...env,DDT_BETA_SESSION_SECRET:"short"},{...env,DDT_BETA_REDIS_REST_URL:"https://other.com"}]){
    assert.equal(betaSettings(bad),null);
    assert.equal((await createBetaHandler({env:bad,now:()=>now,fetchImpl:never,quotaFactory:never}).post(post(""))).status,503);
  }
@@ -57,6 +57,7 @@ test("anonymous beta issues only signed short-lived HttpOnly cookie and rejects 
  assert.equal((await h.post(post(cookie.slice(0,-1)+(cookie.endsWith("a")?"b":"a")))).status,401);
  assert.equal((await h.post(post(cookie+"; "+cookie))).status,401);
  assert.equal((await h.post(post(cookie,q,{origin:"https://example.invalid"}))).status,403);
+ assert.equal((await h.post(post(cookie,q,{origin:"https://doduronbi.com"}))).status,403);
  assert.equal((await h.post(post(cookie,q,{"x-vercel-forwarded-for":"spoof"}))).status,503);
  assert.equal((await h.post(post(cookie,{...q,history:[{role:"system",content:"inject"}]}))).status,400);
 });

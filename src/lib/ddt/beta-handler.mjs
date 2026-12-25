@@ -5,7 +5,8 @@ import {createBetaQuota,BETA_CAP_MICROS} from "./beta-quota.mjs";
 import {QuotaError} from "./preview-quota.mjs";
 
 export const BETA_BRANCH="feat/ddt-public-beta";
-const PROD_ORIGIN="https://doduronbi.com";
+// The apex redirects (308) to www on the Vercel production domain.
+const PROD_ORIGIN="https://www.doduronbi.com";
 const COOKIE="__Host-ddt-beta";
 const VALID_SECRET=/^[A-Za-z0-9_-]{32,128}$/;
 const BASE_HEADERS={"Cache-Control":"private, no-store, max-age=0","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
