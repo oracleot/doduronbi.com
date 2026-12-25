@@ -29,6 +29,18 @@ Repeat on a frozen winning harness with `zai/glm-4.7-flash` and `openai/gpt-5-na
 
 The owner personally purchased $10 of Gateway credits and explicitly approved a $0.20 capped baseline attempt only, no further purchases or auto-reload. The isolated evaluation branch used a $1 provider key cap (provider minimum), a $0.005 canary reserve plus $0.195 suite reserve, and validated actual Gateway billing and non-BYOK status. This exception does not enable the free-credit-only branch runner with a false flag or authorize later paid runs. Future paid use requires an agreed allowance and verified prepaid balance. The production website was not connected to live inference, and both temporary credentials were removed after the attempt.
 
+### Tool-assisted comparison (Experiment B)
+
+`npm run eval:ddt:tools` is a no-network dry run. It preserves corpus and fixture hashes, exercises a padded maximal tool-call simulation, and reports estimated reserved allowance; it does not score model output. Read [tool harness design](tool-harness.md) for the intervention and bounds.
+
+Operator-only live command (after separate prepaid approval and independently verifying credit balance, auto-reload disabled, model price and scoped key):
+
+```sh
+DDT_PREPAID_CREDITS_VERIFIED=yes DDT_EVAL_MAX_USD=0.30 npm run eval:ddt:tools -- --live --model openai/gpt-5.4-nano
+```
+
+Never set the verification flag without verification. Dami authorized $0.30 of existing prepaid credits for this experiment, with a separate $1 Gateway key cap and immediate credential revocation afterward; no new purchases or auto-reload. The runner records per-call token usage, actual response billing, aggregate turn latency, tool call counts and structural failures. A malformed or disallowed model answer is graded as a failure, not silently retried; unknown transport or billing state halts the suite. The existing baseline runner remains unchanged. The public preview stays static.
+
 ## Manual grading
 
 Blind reviewer to model if possible. For each case in `scripts/ddt/cases.json`, use the expected behavior, critical-failure condition and approved source snapshot (not private background). Grade exactness, groundedness, pinned context, scope, concise usefulness, identity and navigation. Examples:
@@ -43,7 +55,7 @@ One grade per case: `[{"id":"section-top","acceptable":true,"criticalFailure":fa
 | Experiment | Model | Harness | Result |
 |---|---|---|---|
 | A | GPT-5.4 Nano | Single call, all approved context | 16/20 acceptable (80%); gate FAIL; [evidence](results/baseline-gpt-5.4-nano-2026-12-25.md) |
-| B | GPT-5.4 Nano | Bounded retrieval and navigation tool suggestions | Not implemented |
+| B | GPT-5.4 Nano | Bounded retrieval and navigation tool suggestions | Implemented; 22 deterministic tests passed; live comparison pending |
 | C | Three shortlist models | Frozen winning harness | Not run |
 
 Record source/case hashes, revision, run counts, model/provider/options, cost incl. reasoning tokens, latency, error/fallback counts and reviewer notes. Keep development probes separate from held-out scoring, freeze cases before comparative inference, and never include expected answers in the model prompt. Score a new held-out set if tuning after failures.

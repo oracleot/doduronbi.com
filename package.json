@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-    "test:ddt": "node --test scripts/ddt/baseline.test.mjs",
-    "eval:ddt": "node scripts/ddt/eval.mjs"
+    "test:ddt": "node --test scripts/ddt/*.test.mjs",
+    "eval:ddt": "node scripts/ddt/eval.mjs",
+    "eval:ddt:tools": "node scripts/ddt/eval-tools.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.1",
