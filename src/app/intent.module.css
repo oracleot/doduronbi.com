@@ -553,3 +553,10 @@
 .chatAssistantTurn .chatSource{margin-right:5px}
 
 .agentPanel .chatAssistantTurn .chatNavigationNotice{color:var(--muted2);font-size:11px;margin-top:8px}
+
+/* DDT beta privacy notice, within the existing monochrome site shell. */
+.ddtPrivacy h1{font-size:clamp(54px,10vw,144px);line-height:1;letter-spacing:-.075em}
+.ddtPrivacy section{max-width:740px;margin-top:48px}
+.ddtPrivacy section h2{font-size:clamp(23px,3vw,34px);font-weight:650;letter-spacing:-.045em;margin-bottom:12px}
+.ddtPrivacy section p{font-size:17px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.ddtPrivacy section a,.chatNotice a{color:inherit;text-decoration:underline;text-underline-offset:3px}

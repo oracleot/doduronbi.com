@@ -14,7 +14,7 @@ const MAX_MODEL_BYTES=24576;
 const GATEWAY="https://ai-gateway.vercel.sh/v1/chat/completions";
 const headers={"Cache-Control":"private, no-store, max-age=0","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const send=(status,body)=>new Response(JSON.stringify(body),{status,headers});
-class RequestError extends Error{constructor(code,status){super(code);this.status=status;}}
+export class RequestError extends Error{constructor(code,status){super(code);this.status=status;}}
 function liveSettings(env){
   const access=env.DDT_PREVIEW_ACCESS_TOKEN, gatewayKey=env.DDT_PREVIEW_GATEWAY_KEY, token=env.DDT_PREVIEW_REDIS_REST_TOKEN;
   const cap=Number(env.DDT_PREVIEW_CAP_MICRO_USD);
@@ -34,6 +34,7 @@ export function previewMode(env){
     if(env.DDT_PREVIEW_MODE&&env.DDT_PREVIEW_MODE!=="mock")return "unavailable";
     return "mock"; // Safe synthetic preview, never calls external services.
   }
+  if(env.VERCEL_ENV==="preview"&&env.VERCEL_GIT_COMMIT_REF==="feat/ddt-public-beta")return "mock";
   if(!env.VERCEL_ENV&&env.NODE_ENV==="development"&&env.DDT_PREVIEW_MODE==="mock")return "mock";
   return "static";
 }
@@ -47,20 +48,20 @@ function allowedOrigin(request,mode,env,settings){
   // Vercel deployment/branch-host supplied by Vercel is allowed for mock.
   return env.VERCEL_ENV==="preview"&&[env.VERCEL_URL,env.VERCEL_BRANCH_URL].filter(x=>typeof x==="string"&&/^[a-z0-9.-]+\.vercel\.app$/i.test(x)).some(x=>supplied==="https://"+x);
 }
-function authorized(request,secret){
+export function authorized(request,secret){
   const header=request.headers.get("authorization")??"";
   if(!header.startsWith("Bearer ")||header.length>135)return false;
   const submitted=Buffer.from(header.slice(7)),expected=Buffer.from(secret);
   return submitted.length===expected.length&&timingSafeEqual(submitted,expected);
 }
-function visitorHash(request,secret){
+export function visitorHash(request,secret){
   // Use the Vercel-provided overwritten header, never a client session ID.
   // No address is persisted or included in a response.
   const address=(request.headers.get("x-vercel-forwarded-for")??"").trim();
   if(!isIP(address))throw new RequestError("unavailable",503);
   return createHmac("sha256",secret).update(address).digest("hex");
 }
-async function bodyInput(request){
+export async function bodyInput(request){
   const contentType=request.headers.get("content-type")??"";
   if(contentType.split(";")[0].trim().toLowerCase()!=="application/json")throw new RequestError("invalid-request",415);
   const n=request.headers.get("content-length");
@@ -79,7 +80,7 @@ async function bodyInput(request){
 }
 // Preserve the evaluated answer shape. The client renders validated IDs as
 // explicit visitor-controlled links, never as executable navigation.
-function present(output){return parseAnswer(JSON.stringify(output));}
+export function present(output){return parseAnswer(JSON.stringify(output));}
 function mockModel(input){
   return async()=>{
     const pinned=sectionEntry(input.section);
@@ -89,10 +90,11 @@ function mockModel(input){
     return {choices:[{message:{content:JSON.stringify({answer:"Preview simulation (no model call). "+selected.text,sourceIds:[selected.id],navigationIds:[]})}}]};
   };
 }
-function liveCompletion({settings,quota,fetchImpl}){
+export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={}}){
   let calls=0;
   const guardedFetch=(...args)=>fetchImpl(args[0],{...args[1],redirect:"error",cache:"no-store"});
-  return async payload=>{
+  return async original=>{
+    const payload={...original,...gatewayOptions};
     if(calls>=MAX_MODEL_CALLS||payload.model!==MODEL||Buffer.byteLength(JSON.stringify(payload))>MAX_MODEL_BYTES)throw new RequestError("unavailable",503);
     const estimate=Math.ceil(estimateRequest(payload,MODEL)*1e6);
     if(!calls)await verifyCredits({key:settings.gatewayKey,ceiling:settings.capMicros/1e6,fetchImpl:guardedFetch});

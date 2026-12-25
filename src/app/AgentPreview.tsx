@@ -100,7 +100,7 @@ function useMouseCompanion(
 import { guideReply, guidePrompts } from "../lib/ddt/guide.mjs";
 import {mapPreviewAnswer,parsePreviewMode,previewErrorMessage} from "../lib/ddt/preview-client.mjs";
 
-type PreviewMode = "static"|"mock"|"live"|"unavailable";
+type PreviewMode = "static"|"mock"|"live"|"beta"|"unavailable";
 type History = {role:"user"|"assistant";content:string};
 type ChatLink = {href:string;title:string;kind:string};
 type ChatTurn = { id:number; role:"user"|"assistant"; text:string; links?:ChatLink[]; navigationNotice?:string };
@@ -164,8 +164,12 @@ export default function AgentPreview(){
         const response=await fetch("/api/ddt",{method:"POST",headers:{"Content-Type":"application/json",...(currentMode==="live"?{Authorization:"Bearer "+accessToken}:{} )},body:JSON.stringify({section,engagement,question:clean,history:prior}),cache:"no-store",signal:AbortSignal.timeout(55000)});
         const value=await response.json();
         if(generation.current!==current)return;
-        if(!response.ok)throw new Error(previewErrorMessage(response.status,value?.error));
-        answer=mapPreviewAnswer(value,knowledge,currentMode);
+        if(!response.ok){
+          if(currentMode==="beta"&&(value?.error==="budget-exhausted"||value?.error==="beta-ended"||response.status===503)){
+            const guide=guideReply(clean,section,knowledge);
+            answer={text:"Live beta is paused. Static guide: "+guide.text,links:guide.link?[{...guide.link,kind:"source"}]:[]};
+          }else throw new Error(previewErrorMessage(response.status,value?.error));
+        }else answer=mapPreviewAnswer(value,knowledge,currentMode);
       }
       if(generation.current!==current)return;
       setTurns(previous=>[...previous,{id:first+1,role:"assistant",...answer}]);
@@ -352,6 +356,7 @@ export default function AgentPreview(){
       </div>
       <div className={s.chatBottom}>
         {mode==="live"&&<label className={s.chatAccess}>Protected preview access code<input type="password" autoComplete="off" spellCheck={false} maxLength={128} value={accessToken} onChange={event=>setAccessToken(event.target.value)} placeholder="Enter access code" disabled={pending}/></label>}
+        {mode==="beta"&&<p className={s.chatNotice}>DDT beta · Questions are sent to an AI provider. DDT does not save chats; don’t share personal or confidential information. <Link href="/ddt-privacy" onClick={contact}>Privacy</Link></p>}
         {notice&&<p className={s.chatNotice} role="status">{notice}</p>}
         <div className={s.chatSuggestions} aria-label="Suggested questions">
           {guidePrompts.map(prompt=><button type="button" key={prompt} disabled={pending} onClick={()=>sendQuestion(prompt)}>{prompt}</button>)}
@@ -360,7 +365,7 @@ export default function AgentPreview(){
           <textarea ref={composer} aria-label="Message DDT" value={draft} maxLength={1000} rows={2} disabled={pending} placeholder="Ask DDT about Dami…" onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();event.currentTarget.form?.requestSubmit();}}}/>
           <button type="submit" className={s.chatSend} disabled={pending||!draft.trim()} aria-label="Send message" title="Send message"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
         </form>
-        <div className={s.chatFineprint}><span>{mode==="live"?"Protected preview · Live AI":mode==="mock"?"Preview simulation · No model calls":mode==="unavailable"?"Preview unavailable":mode===null?"Checking preview status…":"Static responses · Live AI not connected"}</span><button className={s.agentPanelFollow} type="button" onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following":"Resume following"}</button></div>
+        <div className={s.chatFineprint}><span>{mode==="live"?"Protected preview · Live AI":mode==="beta"?"Public beta · Live AI":mode==="mock"?"Preview simulation · No model calls":mode==="unavailable"?"Preview unavailable":mode===null?"Checking preview status…":"Static responses · Live AI not connected"}</span><button className={s.agentPanelFollow} type="button" onClick={()=>changeFollowing(!followEnabled)}>{followEnabled?"Stop following":"Resume following"}</button></div>
       </div>
     </div>}
     <button ref={launcher} type="button" className={s.agentLauncher} aria-label={open?"Close Dami's Digital Twin preview":"Engage DDT, Dami's Digital Twin"} aria-expanded={open} aria-controls={open?"agent-preview":undefined} onClick={togglePreview}>
