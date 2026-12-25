@@ -37,8 +37,8 @@ User question + trusted section pin
             │            │
             │      Final completion
             └────┬───────┘
-         Validate response,
-         evidence and navigation
+         Validate response shape,
+         cited IDs and navigation
                  │
           Reply to visitor
 ```
@@ -51,7 +51,7 @@ The model has three local, read-only functions:
 | `search_approved_knowledge` | Return up to three matching entries from the small corpus |
 | `suggest_navigation` | Offer a known destination and its supporting facts |
 
-Search is deterministic lexical matching over a handful of records; no vector database is required. The application validates the arguments, limits tool results and rejects unsupported source IDs or navigation suggestions.
+Search is deterministic lexical matching over a handful of records; no vector database is required. The application validates tool arguments, limits tool results and checks that cited source IDs were actually retrieved or prefetched and that navigation suggestions use approved destinations. A valid citation still doesn't prove its answer is factually supported.
 
 There can be at most two model completions, with a batch of up to three tools in between. The final completion gets the tool results but no more tool definitions. A straightforward question doesn't have to pay for a second call.
 
@@ -70,7 +70,7 @@ The paired comparison produced the following results:
 | Billed model cost | $0.005900 | $0.006042 |
 | Cost per acceptable turn | $0.000369 | $0.000336 |
 
-Five of the 20 turns used a second model call. Total billed cost increased by about 2.4%, while cost per acceptable turn fell by about 9%. The difference in latency is an observation from one small run, not proof that the extra hop is intrinsically faster.
+The baseline also incurred $0.0000095 for a separate billing-verification canary, excluded from the table. Five of the 20 harness turns used a second model call. Total billed cost increased by about 2.4%, while cost per acceptable turn fell by about 9%. The difference in latency is an observation from one small run, not proof that the extra hop is intrinsically faster.
 
 The harness passed our comparative 90% quality threshold. But the result does not establish that tools caused the improvement by themselves. We also changed context construction and evidence exposure, in response to the baseline results. To isolate those effects would require further ablations.
 

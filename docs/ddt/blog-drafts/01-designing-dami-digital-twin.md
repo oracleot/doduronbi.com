@@ -27,7 +27,7 @@ Capture the active section
         ↓
 Hold that context for follow-ups
         ↓
-Visitor explicitly explains another section
+Visitor asks to explain another section
         ↓
 Capture the new section
 ```
@@ -47,7 +47,7 @@ That boundary determined the first version of the product:
 - Answer questions from a version-controlled, approved professional knowledge base.
 - Explain sections and offer visitor-controlled navigation.
 - Don't impersonate me, promise work, send messages or access private projects.
-- Keep the public interaction anonymous and avoid retaining raw visitor conversations in the application.
+- Design for anonymous public access, with no raw visitor conversations retained by the application.
 
 The initial knowledge base is deliberately small. It contains approved facts from the website itself. Giving the system access to my wider work would create a much greater responsibility to protect client confidentiality. It doesn't need that access to be useful today.
 
@@ -57,7 +57,7 @@ Before wiring in a model, I worked through the product decisions with my AI assi
 
 I also asked for visible previews along the way. I prefer seeing something I can challenge to spending too long discussing it in the abstract. That is how we arrived at the normal chat interface.
 
-The preview currently uses labelled, deterministic responses; live model inference is not connected to the public interaction. That distinction matters. A working interface isn't proof that the agent behind it is reliable.
+In the development preview on the experimental branch, someone can open the chat, choose starter questions and receive labelled, deterministic responses. Other questions transparently report that live AI is unavailable. Live model inference is not connected to the public interaction. That distinction matters. A working interface isn't proof that the agent behind it is reliable.
 
 I didn't want this project to end at a convincing demo. I wanted to be able to point at the decisions, the code, the measurements and the changes we made when something didn't behave as expected.
 

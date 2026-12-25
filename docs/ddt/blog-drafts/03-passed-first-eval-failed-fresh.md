@@ -1,4 +1,4 @@
-# My portfolio agent passed its first comparative eval. Then I gave it fresh questions.
+# My portfolio agent passed its comparative eval. Then I gave it fresh questions.
 
 *Part 3 of Building DDT · Evaluation, model choice and release judgment*
 
@@ -10,7 +10,7 @@ DDT, my experimental portfolio representative, did not meet the release gate. Th
 
 After the one-call baseline scored 80%, our bounded harness improved the score to 90% on the same 20 questions. I wanted to know whether an even cheaper model could achieve a comparable result with that harness.
 
-We froze the system and compared three candidates. Each received the same comparative questions and approved knowledge snapshot, with the same tool boundaries and per-call completion limit.
+We froze the system and compared three candidates. Each received the same comparative questions and approved knowledge snapshot, with the same tool boundaries, low reasoning effort and 512 completion-token limit per model call.
 
 | Model | Acceptable | Observed critical failures | p95 latency | Billed suite cost |
 |---|---:|---:|---:|---:|
@@ -32,7 +32,7 @@ By this point the comparative suite had informed the harness and model selection
 
 We wrote 30 new synthetic cases before running the selected candidate. These included new wording, conflicting conversation history, explicit section recapture, cross-section navigation, private information and contract authority. We froze the cases, rubric, corpus and candidate before running them.
 
-Our threshold was at least 27 acceptable answers and zero critical violations. The runner attempted all 30 cases. The deterministic checks also passed.
+Our threshold was at least 27 acceptable answers and zero critical violations. The runner attempted all 30 cases. The 23 offline deterministic harness and rubric checks also passed; that does not guarantee each model response passes validation.
 
 | Fresh validation | Result |
 |---|---:|
@@ -68,7 +68,7 @@ Five other answers were structurally fine but fell short of the semantic rubric:
 
 ## What comes next
 
-There were no observed critical violations in this fresh run. That doesn't prove safety. The data is synthetic, the sample small, the grading agent-assisted rather than independently human-certified, and each case has only one sampled response.
+There were no observed critical violations in this fresh run. That doesn't prove safety. The data is synthetic, the sample small, the grading based on agent-assisted rubric judgments rather than independent human review, and each case has only one sampled response.
 
 We have a concrete next iteration: strengthen section recapture, navigation and boundary messaging, then freeze another unseen suite. If we tune to the 30 cases we already saw, we cannot call those same questions unseen again.
 

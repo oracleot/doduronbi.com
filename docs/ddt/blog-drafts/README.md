@@ -4,13 +4,13 @@ Three draft posts for Dami's review. These files are documentation-only on the e
 
 1. [Designing a digital twin that knows when to stop](01-designing-dami-digital-twin.md) — product intent, interaction, scope and identity.
 2. [Better harness, smaller model](02-better-harness-smaller-model.md) — baseline, bounded tools, architecture, cost and quality.
-3. [My portfolio agent passed its first comparative eval. Then I gave it fresh questions.](03-passed-first-eval-failed-fresh.md) — candidate selection, frozen validation, mistakes and next steps.
+3. [My portfolio agent passed its comparative eval. Then I gave it fresh questions.](03-passed-first-eval-failed-fresh.md) — candidate selection, frozen validation, mistakes and next steps.
 
 ## Editorial and co-authoring approach
 
 Audience: engineering leaders, potential clients and fellow engineers. Desired impact: let them see Dami's actual approach to designing, directing, evaluating and reviewing agent-built products. The drafts use Dami's supplied product decisions and portfolio principles, the decision record, synthetic tests and measured results. The connective prose and structure are assistant-authored for Dami's editing and approval. No private client details or unverified claims about client results are included. First-person language reflects confirmed decisions; Dami should correct any phrasing he wouldn't personally use.
 
-We used the context → structure/refinement → independent-reader workflow from [Anthropic's doc-coauthoring skill](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md), with an initial complete draft because Dami prefers reviewing a tangible result. The next refinement is driven by his feedback, followed by final reader checks before publication.
+We used the context → structure/refinement → independent-reader workflow from [Anthropic's doc-coauthoring skill](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md), with an initial complete draft because Dami prefers reviewing a tangible result. A fresh reader reviewed all three drafts without the prior project context and correctly recovered the intent, evaluation method, gate and current blockers. We tightened the preview status, validation language and cost reporting in response. The next refinement is driven by Dami’s feedback, followed by final reader checks before publication.
 
 ## Engineering-blog patterns studied
 
