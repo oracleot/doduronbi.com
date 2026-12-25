@@ -45,3 +45,8 @@ Do not run inference without distinct owner approval, verified available prepaid
 Validation-v2 requires at least 27/30 acceptable, all attempted and zero observed critical violations; report local-navigation and model-turn breakdown, actual receipt costs and p95 measured end-to-end. Grade via `node scripts/ddt/grade-v2.mjs <report.json> <grades.json> --suite validation-v2`. Passing development is not release evidence. The v2 runner and grader reject mismatched suite/hash/model; deterministic route data is reported separately. Tuning after fresh results invalidates this set as independent validation.
 
 The public preview is static, and this candidate has not been wired to the frontend. Durable atomic server budget, strict anonymous abuse/rate limits, real browser verification and Dami's manual preview approval remain release blockers.
+
+
+## Live outcome
+
+[Regression and fresh validation results](results/v2-2026-12-25.md): 9/10 development (pass), 25/30 fresh (fail), zero observed critical failures, six deterministic navigation turns and $0.01351945 combined exact billed. No release or further inference authorized. See evidence for credential cleanup and remaining misses.
