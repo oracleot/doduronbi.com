@@ -24,4 +24,4 @@ The operator-only live runner independently reads available credits, reserves a 
 
 `npm run test:ddt` passed 22 deterministic tests (seven existing plus 15 tool and metering tests), including invalid tool names/arguments, fake source citations, arbitrary links, extra tool rounds, navigation permission, unknown billing, HTTP failure and reserve exhaustion. `npm run eval:ddt:tools` dry-run completed all 20 fixtures with no live calls.
 
-Live result remains pending.
+Live result: 18/20 acceptable (90%), 20/20 structurally valid and zero observed critical failures across the 20 comparative cases. See [full measured comparison](results/tool-gpt-5.4-nano-2026-12-25.md). A separate independent validation set remains required before launch.
