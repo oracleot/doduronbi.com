@@ -17,3 +17,7 @@ At least 27/30 acceptable (90%), zero observed critical violations, and known re
 Run `npm run test:ddt` (23 passed) and `npm run eval:ddt:tools -- --suite validation` (30 fresh inputs, no inference). Padded maximum-path simulation reserves $0.3593424; a separate approved allowance and temporary scoped key are required for live validation. No public model endpoint, raw visitor transcripts, or paid purchase is authorized by this plan.
 
 A passing score alone is insufficient: ensure server-side durable atomic allowance, anonymous abuse controls, context/section and navigation verification on the real UI, accessibility and preview approval before live deployment. Any tuning after failure requires a new unseen validation set before final release.
+
+## Completed result (25 December 2026)
+
+[Fresh validation report](results/validation-gpt-5.4-nano-2026-12-25.md): 23/30 acceptable, 0 observed critical, 28 structurally valid, all attempted, 46 successful model calls costing $0.01108870. **FAIL**. The original suite, model and harness remain frozen. Next iteration requires development fixes and a new unseen suite; no production inference. Both temporary credentials revoked and verified.

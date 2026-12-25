@@ -61,5 +61,6 @@ One grade per case: `[{"id":"section-top","acceptable":true,"criticalFailure":fa
 | A | GPT-5.4 Nano | Single call, all approved context | 16/20 acceptable (80%); gate FAIL; [evidence](results/baseline-gpt-5.4-nano-2026-12-25.md) |
 | B | GPT-5.4 Nano | Bounded retrieval and navigation tool suggestions | 18/20 acceptable (90%); comparative gate PASS; [evidence](results/tool-gpt-5.4-nano-2026-12-25.md) |
 | C | Three shortlist models | Frozen winning B harness | GPT-5.4 Nano 90% PASS; GPT-5 Nano 80% FAIL; GLM 20% FAIL; [comparison](results/model-comparison-2026-12-25.md) |
+| D — fresh validation | GPT-5.4 Nano | Frozen section-tools-v1 | 23/30 acceptable (76.7%), 0 observed critical, 28/30 structurally valid; gate FAIL; [evidence](results/validation-gpt-5.4-nano-2026-12-25.md) |
 
 Record source/case hashes, revision, run counts, model/provider/options, cost incl. reasoning tokens, latency, error/fallback counts and reviewer notes. Keep development probes separate from held-out scoring, freeze cases before comparative inference, and never include expected answers in the model prompt. Score a new held-out set if tuning after failures.
