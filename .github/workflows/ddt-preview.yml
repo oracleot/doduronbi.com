@@ -1,0 +1,37 @@
+name: DDT protected preview checks
+on:
+  pull_request:
+    paths:
+      - 'src/app/AgentPreview.tsx'
+      - 'src/app/api/ddt/**'
+      - 'src/lib/ddt/**'
+      - 'scripts/ddt/**'
+      - 'content/ddt/**'
+      - '.github/workflows/ddt-preview.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7.4-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run offline tests and disposable local Redis concurrency test
+        env:
+          DDT_TEST_REDIS_CONTAINER: ${{ job.services.redis.id }}
+        run: |
+          test -n "$DDT_TEST_REDIS_CONTAINER"
+          npm run test:ddt

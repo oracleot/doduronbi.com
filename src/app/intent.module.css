@@ -487,3 +487,76 @@
   .agentPanelExpanded>p{font-size:16px}
   .agentPanelExpanded .agentPanelActions{margin-top:22px}
 }
+
+/* DDT section context is pinned until the visitor changes it. */
+.agentDiscussion{width:100%;max-width:580px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.agentPanel .agentContext{font:600 10px/1.5 var(--font-geist-mono),monospace;color:var(--text);letter-spacing:.055em;margin:0 0 8px}
+.agentDiscussion p:last-child{margin-top:0}
+.agentSectionSelect{display:flex;flex-direction:column;gap:6px;width:100%;max-width:500px;font:500 11px/1.5 var(--font-geist-mono),monospace;color:var(--muted);margin:16px 0 8px}
+.agentSectionSelect select,.agentContextButton{min-height:44px;padding:9px 10px;background:var(--base);color:var(--text);border:1px solid var(--line);font:inherit;text-align:left}
+.agentContextButton{width:100%;max-width:500px;font:500 11px var(--font-geist-mono),monospace}
+.agentContextButton:hover,.agentSectionSelect select:hover{border-color:var(--text)}
+.agentPanelExpanded .agentDiscussion{width:min(100%,580px);text-align:left}
+
+/* DDT conversation: subdued context, readable transcript, fixed composer. */
+.agentPanel.chatPanel{width:min(438px,calc(100vw - 28px));height:min(620px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);padding:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;background:var(--base);box-shadow:0 18px 64px #0005}
+.agentPanel.chatPanel h2{font-size:15px;line-height:1.25;letter-spacing:-.025em;font-weight:700;text-align:left}
+.chatHeader{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);flex:none}
+.chatIdentity{display:flex;align-items:center;gap:9px;min-width:0}
+.chatAvatar{width:38px;height:38px;display:grid;place-items:center;flex:none}
+.chatAvatar img{object-fit:contain;width:100%;height:100%}
+.chatIdentity>div>span{display:block;color:var(--muted2);font-size:11px;line-height:1.4;white-space:nowrap}
+.chatHeader .agentWindowActions{gap:2px}
+.chatIcon{background:transparent;border:0;color:var(--muted);border-radius:7px;min-width:34px;min-height:34px;display:grid;place-items:center;font-size:22px;line-height:1}
+.chatIcon:hover,.chatIcon:focus-visible{background:var(--surface-alt);color:var(--text)}
+.chatTranscript{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px;scrollbar-width:thin}
+.chatThread{display:flex;flex-direction:column;gap:20px;max-width:700px;width:100%;margin:0 auto}
+.chatAssistantTurn{align-self:stretch;min-width:0;padding:0 6px;max-width:100%}
+.chatSpeaker{color:var(--muted2);font:600 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.06em;display:block;margin-bottom:5px}
+.agentPanel .chatAssistantTurn p,.agentPanel .chatUserTurn p{margin:0;font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.chatUserTurn{align-self:flex-end;max-width:88%;min-width:0;background:var(--surface-alt);padding:10px 13px;border-radius:15px 15px 3px 15px}
+.chatSource{display:inline-flex;align-items:center;gap:12px;margin-top:10px;border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--muted);font-size:12px;text-decoration:none}
+.chatSource:hover{border-color:var(--text);color:var(--text)}
+.chatBottom{padding:10px 14px 11px;flex:none;border-top:1px solid var(--line);width:100%;max-width:728px;margin:0 auto}
+.chatSuggestions{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 8px;scrollbar-width:thin}
+.chatSuggestions button{flex:none;border:1px solid var(--line);border-radius:99px;padding:7px 10px;background:transparent;color:var(--muted);font-size:11px;white-space:nowrap}
+.chatSuggestions button:hover{background:var(--surface-alt);color:var(--text)}
+.chatComposer{display:flex;align-items:flex-end;gap:8px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.chatComposer:focus-within{border-color:var(--muted2)}
+.chatComposer textarea{flex:1;min-width:0;resize:none;background:none;color:var(--text);border:0;padding:2px;font:inherit;font-size:14px;line-height:1.4;outline:none;max-height:120px}
+.chatComposer textarea::placeholder{color:var(--muted2)}
+.chatSend{border:0;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;flex:none;background:var(--text);color:var(--base)}
+.chatSend:disabled{opacity:.35;cursor:not-allowed}
+.chatFineprint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:7px 3px 0;color:var(--muted2);font-size:10px}
+.chatFineprint button{border:0;background:none;color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:2px;padding:3px}
+.chatPanel :is(button,select,a):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.agentPanel.chatPanel.agentPanelExpanded{width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;align-items:stretch}
+.agentPanelExpanded .chatHeader{padding-inline:max(20px,calc((100% - 728px)/2))}
+.agentPanelExpanded .chatTranscript{padding:30px 16px}
+.agentPanelExpanded .chatBottom{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .agentDock[data-open="true"]>.agentPanel.chatPanel{width:100%;height:100dvh;max-height:none;border-radius:0;padding:0}
+ .chatHeader{padding-top:max(12px,env(safe-area-inset-top))}
+ .chatHeader .agentExpand{display:none}
+ .chatComposer textarea{font-size:16px}
+ .chatTranscript{padding:20px 14px}
+ .chatBottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(min-width:701px){.agentDock[data-open="true"]{bottom:max(18px,env(safe-area-inset-bottom))}.agentDock[data-open="true"] .agentLauncher{display:none}}
+
+/* Protected preview input: memory-only access code and explicit status. */
+.chatAccess{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;font-size:11px;color:var(--muted)}
+.chatAccess input{width:100%;min-height:34px;border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--surface);color:var(--text);font:inherit;outline:none}
+.chatAccess input:focus-visible{border-color:var(--text);outline:1px solid var(--text)}
+.agentPanel .chatNotice{font-size:12px;line-height:1.4;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+.chatSuggestions button:disabled,.chatIcon:disabled{opacity:.5;cursor:not-allowed}
+.chatAssistantTurn .chatSource{margin-right:5px}
+
+.agentPanel .chatAssistantTurn .chatNavigationNotice{color:var(--muted2);font-size:11px;margin-top:8px}
+
+/* DDT beta privacy notice, within the existing monochrome site shell. */
+.ddtPrivacy h1{font-size:clamp(54px,10vw,144px);line-height:1;letter-spacing:-.075em}
+.ddtPrivacy section{max-width:740px;margin-top:48px}
+.ddtPrivacy section h2{font-size:clamp(23px,3vw,34px);font-weight:650;letter-spacing:-.045em;margin-bottom:12px}
+.ddtPrivacy section p{font-size:17px;color:var(--muted);line-height:1.7;margin:0 0 12px}
+.ddtPrivacy section a,.chatNotice a{color:inherit;text-decoration:underline;text-underline-offset:3px}

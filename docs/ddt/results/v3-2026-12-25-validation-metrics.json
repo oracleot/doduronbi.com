@@ -1,0 +1,19 @@
+{
+  "suite": "validation-v3",
+  "model": "openai/gpt-5.4-nano",
+  "total": 30,
+  "attempted": 30,
+  "acceptable": 27,
+  "criticalFailures": 0,
+  "acceptability": 0.9,
+  "p95LatencyMs": 1895,
+  "estimatedTokenCostUsd": 0.0067627500000000005,
+  "estimatedCostPerAcceptableTurnUsd": 0.00025047222222222224,
+  "billedUsd": 0.0067627500000000005,
+  "deterministicNavigationTurns": 2,
+  "deterministicPolicyTurns": 4,
+  "modelTurns": 24,
+  "evalGate": "PASS",
+  "developmentOnly": false,
+  "previewReviewStillRequired": true
+}
