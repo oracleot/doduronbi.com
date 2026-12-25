@@ -40,3 +40,6 @@ yarn-error.log*
 next-env.d.ts
 
 TODO.md
+
+# DDT synthetic eval reports (local; inspect before publishing)
+.ddt-evals/

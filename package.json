@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "test:ddt": "node --test scripts/ddt/*.test.mjs",
+    "eval:ddt": "node scripts/ddt/eval.mjs",
+    "eval:ddt:tools": "node scripts/ddt/eval-tools.mjs",
+    "eval:ddt:v2": "node scripts/ddt/eval-v2.mjs",
+    "eval:ddt:v3": "node scripts/ddt/eval-v3.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.1",

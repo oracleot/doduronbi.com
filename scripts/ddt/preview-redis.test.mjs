@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+import {randomUUID} from "node:crypto";
+import {quotaFromCommand,LEDGER_KEY,RATE_GLOBAL_KEY,GLOBAL_RATE} from "../../src/lib/ddt/preview-quota.mjs";
+const container=process.env.DDT_TEST_REDIS_CONTAINER;
+const run=promisify(execFile);
+test("real Redis Lua atomically bounds concurrent reservations and refuses unknown receipts",{skip:!container},async()=>{
+ assert.match(container,/^[a-f0-9]{64}$/); // only CI-created local service
+ const command=async args=>(await run("docker",["exec",container,"redis-cli","--raw",...args])).stdout.trim();
+ await command(["DEL",LEDGER_KEY]);
+ const quota=quotaFromCommand({capMicros:100,command});
+ await assert.rejects(quota.reserve(10,randomUUID()),/ledger-unavailable/);
+ await command(["HSET",LEDGER_KEY,"capMicros","100","reservedMicros","0","verifiedBilledMicros","0","reservedCalls","0","verifiedCalls","0","halted","0","pending","","pendingMicros","0"]);
+ const owner=Array.from({length:20},()=>randomUUID());
+ const results=await Promise.allSettled(owner.map(id=>quota.reserve(60,id)));
+ assert.equal(results.filter(r=>r.status==="fulfilled").length,1);
+ const selected=owner[results.findIndex(r=>r.status==="fulfilled")];
+ assert.equal(await command(["HGET",LEDGER_KEY,"reservedMicros"]),"60");
+ await assert.rejects(quota.settle(10,randomUUID()),/receipt-unverified/);
+ await assert.rejects(quota.reserve(10,randomUUID()),/pending-reconciliation/);
+ await quota.settle(5,selected);
+ await assert.rejects(quota.reserve(41,randomUUID()),/budget-exhausted/);
+ const second=randomUUID();await quota.reserve(40,second);
+ await assert.rejects(quota.settle(41,second),/receipt-unverified/);
+ await assert.rejects(quota.reserve(1,randomUUID()),/pending-reconciliation/);
+ assert.equal(await command(["HGET",LEDGER_KEY,"reservedMicros"]),"100");
+ await quota.settle(4,second);
+ assert.equal(await command(["HGET",LEDGER_KEY,"verifiedBilledMicros"]),"9");
+ assert.equal(await command(["TTL",LEDGER_KEY]),"-1");
+ const same="f".repeat(64);const per=await Promise.allSettled(Array.from({length:10},()=>quota.admit(same)));
+ assert.equal(per.filter(r=>r.status==="fulfilled").length,4);
+ const global=await Promise.allSettled(Array.from({length:30},(_,i)=>quota.admit(i.toString(16).padStart(64,"0"))));
+ assert.equal(global.filter(r=>r.status==="fulfilled").length,GLOBAL_RATE-4);
+ assert.ok(Number(await command(["TTL",RATE_GLOBAL_KEY]))>0);
+ await command(["HSET",LEDGER_KEY,"halted","1"]);
+ await assert.rejects(quota.admit("a".repeat(64)),/ledger-unavailable/);
+ // No FLUSH; dedicated service is destroyed by CI after test.
+});
