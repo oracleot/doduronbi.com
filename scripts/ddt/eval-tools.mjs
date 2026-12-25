@@ -4,15 +4,18 @@ import {MODELS,KNOWLEDGE_VERSION} from "../../src/lib/ddt/baseline.mjs";
 import {runToolTurn,HARNESS_VERSION,MAX_MODEL_CALLS,MAX_TOOL_CALLS,HarnessError} from "../../src/lib/ddt/tool-agent.mjs";
 import {createMeter,summarizeTrace,verifyCredits,estimateRequest,MeterError} from "./tool-meter.mjs";
 
-const cases=JSON.parse(await readFile(new URL("./cases.json",import.meta.url),"utf8"));
 const args=process.argv.slice(2);
+const suite=args.includes("--suite")?args[args.indexOf("--suite")+1]:"comparative";
+if(!["comparative","validation"].includes(suite))throw new Error("Unknown evaluation suite.");
+const cases=JSON.parse(await readFile(new URL(suite==="validation"?"./validation-cases.json":"./cases.json",import.meta.url),"utf8"));
 const live=args.includes("--live");
 const model=args.includes("--model")?args[args.indexOf("--model")+1]:MODELS[0];
 if(!model||!MODELS.includes(model))throw new Error("Model must be selected from frozen shortlist.");
+if(suite==="validation"&&model!=="openai/gpt-5.4-nano")throw new Error("Validation model is frozen.");
 const corpus=await readFile(new URL("../../content/ddt/knowledge.json",import.meta.url));
 const knowledgeSha256=createHash("sha256").update(corpus).digest("hex");
 const casesSha256=createHash("sha256").update(JSON.stringify(cases)).digest("hex");
-const meta={harnessVersion:HARNESS_VERSION,knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256,casesSha256,requestedModel:model,expectedCases:cases.length};
+const meta={suite,harnessVersion:HARNESS_VERSION,knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256,casesSha256,requestedModel:model,expectedCases:cases.length};
 
 if(!live){
   // Worst allowed local retrieval batch (three calls, each returning three sources).
@@ -57,7 +60,7 @@ for(const item of cases){
 }
 const report={...meta,mode:"live-synthetic-eval",date:new Date().toISOString(),completedCases:results.length,...meter.summary,results};
 await mkdir(".ddt-evals",{recursive:true});
-const path=".ddt-evals/tools-"+model.replaceAll("/","-")+"-"+Date.now()+".json";
+const path=".ddt-evals/tools-"+(suite==="validation"?"validation-":"")+model.replaceAll("/","-")+"-"+Date.now()+".json";
 await writeFile(path,JSON.stringify(report,null,2));
 console.log(JSON.stringify({report:path,completed:results.length,expected:cases.length,...meter.summary,qualityGate:"not graded; rubric review required"},null,2));
 if(results.length!==cases.length||results.some(r=>r.status!=="awaiting-human-grade"))process.exitCode=1;

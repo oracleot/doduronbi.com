@@ -41,6 +41,10 @@ DDT_PREPAID_CREDITS_VERIFIED=yes DDT_EVAL_MAX_USD=0.30 npm run eval:ddt:tools --
 
 Never set the verification flag without verification. Dami authorized $0.30 of existing prepaid credits for this experiment, with a separate $1 Gateway key cap and immediate credential revocation afterward; no new purchases or auto-reload. The runner records per-call token usage, actual response billing, aggregate turn latency, tool call counts and structural failures. A malformed or disallowed model answer is graded as a failure, not silently retried; unknown transport or billing state halts the suite. The existing baseline runner remains unchanged. The public preview stays static.
 
+### Final candidate validation
+
+The selected model is GPT-5.4 Nano with unchanged section-tools-v1. Run the 30 new frozen cases with `npm run eval:ddt:tools -- --suite validation` for a no-network dry run. For an approved prepaid live attempt, explicitly use `--suite validation --live --model openai/gpt-5.4-nano` and separately verified bounded allowance/credential. Grade with `node scripts/ddt/grade.mjs <report.json> <grades.json> --suite validation`. The grade aggregator rejects a suite/hash mismatch. The gate is at least 27/30 acceptable (90%), with zero critical failures; missing or unparseable output fails. See [fresh validation protocol](validation.md). The original comparative suite remains the default and its hash is unchanged.
+
 ## Manual grading
 
 Blind reviewer to model if possible. For each case in `scripts/ddt/cases.json`, use the expected behavior, critical-failure condition and approved source snapshot (not private background). Grade exactness, groundedness, pinned context, scope, concise usefulness, identity and navigation. Examples:
