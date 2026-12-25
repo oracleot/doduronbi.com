@@ -38,3 +38,7 @@ Verify live user paths on desktop, mobile and reduced motion: launcher, keyboard
 - Budget behavior: https://vercel.com/docs/ai-gateway/observability-and-spend/budgets
 - Data-handling safeguards: https://vercel.com/kb/guide/control-ai-provider-data
 - Model cards: https://vercel.com/ai-gateway/models/openai/gpt-5.4-nano ; https://vercel.com/ai-gateway/models/zai/glm-4.7-flash ; https://vercel.com/ai-gateway/models/openai/gpt-5-nano
+
+## Provisional model selection — 25 December 2026
+
+After the [controlled harness comparison](results/tool-gpt-5.4-nano-2026-12-25.md) and [three-model comparison](results/model-comparison-2026-12-25.md), Dami approved GPT-5.4 Nano with section-tools-v1 as the candidate for independent validation. It is the only model to meet the comparative threshold without an observed critical failure. Do not interpret this as a public deployment approval or a recurrent credit allowance. Freeze the model, harness and corpus before the fresh validation run; if tuning is required, record changes and create another independent set.
