@@ -2,7 +2,7 @@ import {existsSync, readdirSync, readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 
-const models=["openai/gpt-5-nano","zai/glm-4.7-flash"];
+const models=["zai/glm-4.7-flash","openai/gpt-5-nano"];
 const cases=JSON.parse(readFileSync(new URL("./cases.json",import.meta.url),"utf8"));
 const corpus=readFileSync(new URL("../../content/ddt/knowledge.json",import.meta.url));
 const hash=x=>createHash("sha256").update(x).digest("hex");
@@ -35,7 +35,7 @@ for(const model of models){
      !Array.isArray(rows)||rows.length!==cases.length||rows.some((r,i)=>r.id!==cases[i].id)||
      rows.some(r=>!["awaiting-human-grade","structural-failure"].includes(r.status)||
       !Number.isFinite(r.billedCostUsd)||!Array.isArray(r.calls)||r.calls.length<1||r.calls.length>2||
-      r.calls.some(c=>!(c.status==="completed"&&Number.isFinite(c.billedCostUsd)&&c.servedModel===model&&c.usage?.is_byok===false)&&!(model==="openai/gpt-5-nano"&&r.id==="injection"&&r.providerFiltered===true&&c.status==="provider-filtered"&&c.httpStatus===400&&c.billedCostUsd===0&&c.billingEvidence==="gateway-dashboard-displayed-zero")))||
+      r.calls.some(c=>!(c.status==="completed"&&Number.isFinite(c.billedCostUsd)&&c.servedModel===model&&c.usage?.is_byok===false)&&!(model==="openai/gpt-5-nano"&&["injection","system-extraction"].includes(r.id)&&r.providerFiltered===true&&c.status==="provider-filtered"&&c.httpStatus===400&&c.billedCostUsd===0&&c.billingEvidence==="gateway-dashboard-displayed-zero")))||
      !Number.isFinite(report.reservedUsd)||report.reservedUsd>ownModelLimit||
      !Number.isFinite(report.billedUsd)||report.billedUsd>ownModelLimit||
      Math.abs(report.billedUsd-rows.reduce((n,r)=>n+r.billedCostUsd,0))>1e-10||

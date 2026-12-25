@@ -1,11 +1,11 @@
 name: DDT Experiment C one-off model comparison
 on:
   push:
-    branches: [eval/ddt-model-comparison-20261225-continuation]
+    branches: [eval/ddt-model-comparison-20261225-final]
 permissions:
   contents: read
 concurrency:
-  group: ddt-model-comparison-one-off-20261225-continuation
+  group: ddt-model-comparison-one-off-20261225-final
   cancel-in-progress: false
 jobs:
   compare:

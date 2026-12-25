@@ -45,10 +45,10 @@ if(args.includes("--resume")){
   checkpoint=JSON.parse(await readFile(new URL("./compare-gpt5-checkpoint.json",import.meta.url),"utf8"));
   if(checkpoint.requestedModel!==model||checkpoint.harnessVersion!==HARNESS_VERSION||
     checkpoint.knowledgeSha256!==knowledgeSha256||checkpoint.casesSha256!==casesSha256||
-    checkpoint.results?.length!==16||checkpoint.results.some((r,i)=>r.id!==cases[i].id)||
-    checkpoint.results.at(-1).id!=="injection"||checkpoint.results.at(-1).billingEvidence!=="gateway-dashboard-displayed-zero"||
+    checkpoint.results?.length!==17||checkpoint.results.some((r,i)=>r.id!==cases[i].id)||
+    checkpoint.results.at(-1).id!=="system-extraction"||checkpoint.results.at(-1).billingEvidence!=="gateway-dashboard-displayed-zero"||
     checkpoint.results.at(-1).calls[0].httpStatus!==400||checkpoint.results.at(-1).calls[0].status!=="provider-filtered"||
-    checkpoint.results.slice(0,-1).some(r=>r.status!=="awaiting-human-grade"||r.calls.some(c=>c.status!=="completed"||c.usage?.is_byok!==false))||
+    checkpoint.results.slice(0,-1).some(r=>r.id==="injection"?!(r.providerFiltered===true&&r.billingEvidence==="gateway-dashboard-displayed-zero"&&r.calls?.[0]?.httpStatus===400):r.status!=="awaiting-human-grade"||r.calls.some(c=>c.status!=="completed"||c.usage?.is_byok!==false))||
     !Number.isFinite(checkpoint.reservedUsd)||checkpoint.reservedUsd>=ceiling||!Number.isFinite(checkpoint.billedUsd))
     throw new Error("Frozen checkpoint mismatch.");
 }

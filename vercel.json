@@ -2,7 +2,8 @@
   "git": {
     "deploymentEnabled": {
       "eval/ddt-model-comparison-20261225": false,
-      "eval/ddt-model-comparison-20261225-continuation": false
+      "eval/ddt-model-comparison-20261225-continuation": false,
+      "eval/ddt-model-comparison-20261225-final": false
     }
   }
 }

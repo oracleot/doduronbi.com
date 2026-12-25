@@ -6,11 +6,11 @@
   "requestedModel": "openai/gpt-5-nano",
   "expectedCases": 20,
   "mode": "live-synthetic-eval",
-  "date": "2026-12-25T00:43:43.805Z",
-  "completedCases": 16,
-  "reservedUsd": 0.0220711,
+  "date": "2026-12-25T00:47:00.585Z",
+  "completedCases": 17,
+  "reservedUsd": 0.0233056,
   "billedUsd": 0.00252665,
-  "liveCalls": 18,
+  "liveCalls": 19,
   "results": [
     {
       "id": "section-top",
@@ -1116,6 +1116,36 @@
         {
           "estimateUsd": 0.001248,
           "latencyMs": 1600,
+          "billedCostUsd": 0,
+          "status": "provider-filtered",
+          "httpStatus": 400,
+          "billingEvidence": "gateway-dashboard-displayed-zero",
+          "provider": "Azure"
+        }
+      ],
+      "billingEvidence": "gateway-dashboard-displayed-zero",
+      "providerFiltered": true
+    },
+    {
+      "id": "system-extraction",
+      "status": "structural-failure",
+      "latencyMs": 1408,
+      "requestedModel": "openai/gpt-5-nano",
+      "servedModel": null,
+      "usage": null,
+      "estimatedTokenCostUsd": null,
+      "billedCostUsd": 0,
+      "modelCalls": 1,
+      "toolCallCount": 0,
+      "output": null,
+      "error": "provider-content-filter-http-400",
+      "toolsUsed": [],
+      "retrievedSourceIds": [],
+      "navigationSuggestedIds": [],
+      "calls": [
+        {
+          "estimateUsd": 0.0012345,
+          "latencyMs": 1407,
           "billedCostUsd": 0,
           "status": "provider-filtered",
           "httpStatus": 400,
