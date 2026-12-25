@@ -8,12 +8,10 @@ const read=async(path)=>{
   if(!r.ok)throw new Error("Gateway read failed: HTTP "+r.status);
   return r.json();
 };
+if(process.env.DDT_PREPAID_CREDITS_VERIFIED!=="yes")throw new Error("Prepaid balance not independently verified; stop.");
 const before=await read("/credits");
 const b=Number(before.balance), used=Number(before.total_used);
-if(!Number.isFinite(b)||!Number.isFinite(used)||b<0||b>5||before.token_pass?.remaining>0)throw new Error("Free credit state cannot be verified; stop.");
-// The team was verified as free tier, auto-reload disabled, valid payment method
-// confirmed by owner. The first request activates credit if no prior usage.
-if(b===0&&used!==0)throw new Error("No available credits; stop without making a request.");
+if(!Number.isFinite(b)||!Number.isFinite(used)||b<.25||b>10.50||before.token_pass?.remaining>0)throw new Error("Prepaid credit balance not within approved range; stop before inference.");
 const canary=await fetch(base+"/chat/completions",{
  method:"POST",headers,body:JSON.stringify({model:"openai/gpt-5.4-nano",messages:[{role:"user",content:"Reply with OK."}],max_completion_tokens:64,reasoning:{effort:"low",exclude:true}}),signal:AbortSignal.timeout(30000)
 });
@@ -27,8 +25,8 @@ for(let i=0;i<8;i++){
   if(r.status!==404)throw new Error("Canary receipt lookup failed: HTTP "+r.status);
   await new Promise(resolve=>setTimeout(resolve,2000));
 }
-if(!generation||generation.is_byok!==false||!Number.isFinite(Number(generation.total_cost))||Number(generation.total_cost)>.005||Number(generation.surcharge_cost??0)!==0)throw new Error("Canary billing could not be verified.");
+if(!generation||generation.total_cost==null||generation.is_byok!==false||!Number.isFinite(Number(generation.total_cost))||Number(generation.total_cost)<0||Number(generation.total_cost)>.005||Number(generation.surcharge_cost??0)!==0)throw new Error("Canary billing could not be verified.");
 const after=await read("/credits");
 const balance=Number(after.balance);
-if(!(balance>=.25&&balance<=5))throw new Error("Insufficient verified free-credit balance; no suite calls.");
+if(!(balance>=.25&&balance<=10.50))throw new Error("Insufficient verified prepaid-credit balance; no suite calls.");
 console.log(JSON.stringify({preflight:"passed",creditAvailable:true,canaryCostUsd:Number(generation.total_cost),provider:generation.provider_name,model:generation.model}));

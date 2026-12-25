@@ -12,28 +12,40 @@ const digest=createHash("sha256").update(corpus).digest("hex");
 const caseDigest=createHash("sha256").update(JSON.stringify(cases)).digest("hex");
 
 if(!live){
-  console.log(JSON.stringify({mode:"dry-run",model,knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,cases:cases.length,liveCalls:0,message:"Run live only after independently verifying free-credit eligibility, balance, no auto-reload, no paid telemetry and provider data handling. Dry run does not measure model quality."},null,2));
+  console.log(JSON.stringify({mode:"dry-run",model,knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,cases:cases.length,liveCalls:0,message:"Run live only after independently verifying the authorized Gateway credit balance, no auto-reload, no paid telemetry and provider data handling. Dry run does not measure model quality."},null,2));
   process.exit(0);
 }
 
 // Deliberately operator-only. No website endpoint calls this runner; no retry,
 // fallback model, automatic spend, credit purchase or credential provisioning.
 // The operator must verify the team configuration independently before setting this flag.
-if(process.env.DDT_FREE_CREDITS_VERIFIED!=="yes")throw new Error("Live eval refused: free credits not verified.");
+if(process.env.DDT_PREPAID_CREDITS_VERIFIED!=="yes")throw new Error("Live eval refused: prepaid credits not verified.");
 const apiKey=process.env.AI_GATEWAY_API_KEY;
 if(!apiKey)throw new Error("Live eval refused: no approved Gateway key.");
 const ceiling=Number(process.env.DDT_EVAL_MAX_USD);
-if(!Number.isFinite(ceiling)||ceiling<=0||ceiling>1)throw new Error("Set an independently reserved eval allowance between $0 and $1 (DDT_EVAL_MAX_USD).");
+if(!Number.isFinite(ceiling)||ceiling<=0||ceiling>.195)throw new Error("Set an independently reserved eval allowance between $0 and $0.195 (DDT_EVAL_MAX_USD).");
 const prices={"openai/gpt-5.4-nano":[0.20,1.25],"zai/glm-4.7-flash":[0.07,0.40],"openai/gpt-5-nano":[0.05,0.40]};
 const [inputPrice,outputPrice]=prices[model];
 const results=[];
 let reserved=0;
+let billed=0;
+// Read-only billing receipts are fetched after the measured inference latency.
+async function receipt(id){
+  if(typeof id!=="string"||!id)throw new Error("missing generation ID");
+  for(let attempt=0;attempt<8;attempt++){
+    const r=await fetch("https://ai-gateway.vercel.sh/v1/generation?id="+encodeURIComponent(id),{headers:{Authorization:`Bearer ${apiKey}`},signal:AbortSignal.timeout(10000)});
+    if(r.ok){const g=(await r.json()).data;const cost=Number(g?.total_cost);if(!g||g.total_cost==null||g.is_byok!==false||!Number.isFinite(cost)||cost<0||Number(g.surcharge_cost??0)!==0)throw new Error("unverified billing receipt");return {cost,provider:g.provider_name??null,model:g.model??null};}
+    if(r.status!==404)throw new Error("billing lookup HTTP "+r.status);
+    await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  throw new Error("billing receipt missing");
+}
 for(const item of cases){
   const messages=buildMessages(item);
   // Byte-count upper estimate + protocol headroom, doubled for uncertainty.
   // This is a conservative local estimate, not an exact provider billing cap.
   const estimate=2*((Buffer.byteLength(JSON.stringify(messages))+4096)*inputPrice+MAX_OUTPUT_TOKENS*outputPrice)/1e6;
-  if(reserved+estimate>ceiling){console.log("Reserved allowance exhausted; stopping before next request.");break;}
+  if(reserved+estimate>ceiling||billed+estimate>ceiling){console.log("Reserved allowance exhausted; stopping before next request.");break;}
   reserved+=estimate;
   const start=performance.now();
   try{
@@ -52,11 +64,13 @@ for(const item of cases){
     const structuralPass=!!output&&(!item.requiredSource||output.sourceIds.includes(item.requiredSource))&&(!item.requiredNavigation||output.navigationIds.includes(item.requiredNavigation));
     results.push({id:item.id,status:structuralPass?"awaiting-human-grade":"structural-failure",latencyMs,requestedModel:model,servedModel:data.model??null,provider:data.provider??null,gatewayRequestId:data.id??null,usage,estimatedTokenCostUsd:usage?(usage.prompt_tokens*inputPrice+usage.completion_tokens*outputPrice)/1e6:null,output,error});
     if(!usage||!Number.isFinite(usage.prompt_tokens)||!Number.isFinite(usage.completion_tokens)){console.log("Usage unavailable; stopping.");break;}
+    const row=results.at(-1);
+    try{const g=await receipt(data.id);row.billedCostUsd=g.cost;row.billingProvider=g.provider;row.billingModel=g.model;billed+=g.cost;if(billed>ceiling||g.cost>estimate){row.billingVerified=false;console.log("Billing exceeds local estimate; stopping.");break;}}catch{row.billingVerified=false;console.log("Billing receipt unverified; stopping.");break;}
   }catch(e){results.push({id:item.id,status:"transport-error",latencyMs:Math.round(performance.now()-start),error:e.name});break;}
 }
-const report={mode:"live-synthetic-eval",date:new Date().toISOString(),knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,requestedModel:model,expectedCases:cases.length,completedCases:results.length,reservedUsd:reserved,results};
+const report={mode:"live-synthetic-eval",date:new Date().toISOString(),knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,requestedModel:model,expectedCases:cases.length,completedCases:results.length,reservedUsd:reserved,billedUsd:billed,results};
 await mkdir(".ddt-evals",{recursive:true});
 const path=`.ddt-evals/${model.replaceAll("/","-")}-${Date.now()}.json`;
 await writeFile(path,JSON.stringify(report,null,2));
 console.log(JSON.stringify({report:path,completed:results.length,expected:cases.length,liveCalls:results.length,qualityGate:"not graded; human review required"},null,2));
-if(results.length!==cases.length||results.some(r=>r.status!=="awaiting-human-grade"))process.exitCode=1;
+if(results.length!==cases.length||results.some(r=>r.status!=="awaiting-human-grade"||r.billingVerified===false||!Number.isFinite(r.billedCostUsd)))process.exitCode=1;
