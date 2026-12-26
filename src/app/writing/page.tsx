@@ -16,7 +16,7 @@ export default function Writing(){
         </Link>
         <Link className={w.articleCard} href="/writing/better-harness-smaller-model">
           <span className={w.cardNumber} aria-hidden="true">02.</span>
-          <div><span className={w.cardTag}>ARCHITECTURE AND COST · 7 MIN READ</span><h2>Better harness, smaller model.</h2><p>Measure the baseline, change the harness, then compare the models. What twenty paired questions taught me about cost and quality.</p></div>
+          <div><span className={w.cardTag}>ARCHITECTURE AND COST · 7 MIN READ</span><h2>Make the harness earn its place.</h2><p>Measure the baseline, change the harness, then compare the models. What twenty paired questions taught me about cost and quality.</p></div>
           <span className={w.cardArrow} aria-hidden="true">↗</span>
         </Link>
         <Link className={w.articleCard} href="/writing/passed-first-eval-failed-fresh">
