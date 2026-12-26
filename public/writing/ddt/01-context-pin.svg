@@ -1,39 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 575" width="840" height="575" role="img" aria-label="Section pin at engagement, scroll keeps the original pin, explicit Explain recaptures the visible Practice section."><title>Section pin at engagement, scroll keeps the original pin, explicit Explain recaptures the visible Practice section.</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M1,1 L7,4 L1,7" fill="none" stroke="#232323" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect width="840" height="575" rx="16" fill="#fbfaf7"/><text x="32" y="38.6" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16" font-weight="700" text-anchor="start" fill="#606060"><tspan x="32" dy="0">DDT / 01</tspan></text>
-<text x="32" y="82.35" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" text-anchor="start" fill="#232323"><tspan x="32" dy="0">A pin, not a moving target</tspan></text>
-<text x="32" y="114.15" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#606060"><tspan x="32" dy="0">The browser owns the active conversation context.</tspan></text>
-<polyline points="32,135 808,135" fill="none" stroke="#b6b6b0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="32" y="171.45" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#606060"><tspan x="32" dy="0">VISITOR ACTION</tspan></text>
-<text x="342" y="171.45" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#606060"><tspan x="342" dy="0">VISIBLE SECTION</tspan></text>
-<text x="580" y="171.45" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="17" font-weight="700" text-anchor="start" fill="#606060"><tspan x="580" dy="0">PINNED SECTION</tspan></text>
-<rect x="32" y="191" width="276" height="76" rx="8" fill="#fff" stroke="#9c9c96" stroke-width="2"/>
-<text x="45" y="218" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#232323"><tspan x="45" dy="0">01  Engage DDT</tspan></text>
-<text x="45" y="244.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#606060"><tspan x="45" dy="0">Start the conversation</tspan></text>
-<polyline points="309,229 336,229" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<rect x="342" y="191" width="200" height="76" rx="8" fill="#f1f0ec" stroke="#9c9c96" stroke-width="2"/>
-<text x="442" y="233.85" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#232323"><tspan x="442" dy="0">How I work</tspan></text>
-<polyline points="542,229 573,229" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<rect x="580" y="191" width="228" height="76" rx="8" fill="#292929" stroke="#292929" stroke-width="2"/>
-<text x="694" y="221.4" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#ffffff"><tspan x="694" dy="0">Method</tspan></text>
-<text x="694" y="247.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#d2d2d2"><tspan x="694" dy="0">Captured</tspan></text>
-<rect x="32" y="291" width="276" height="76" rx="8" fill="#fff" stroke="#9c9c96" stroke-width="2"/>
-<text x="45" y="318" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#232323"><tspan x="45" dy="0">02  Scroll / follow up</tspan></text>
-<text x="45" y="344.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#606060"><tspan x="45" dy="0">Keep the conversation</tspan></text>
-<polyline points="309,329 336,329" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<rect x="342" y="291" width="200" height="76" rx="8" fill="#f1f0ec" stroke="#9c9c96" stroke-width="2"/>
-<text x="442" y="333.85" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#232323"><tspan x="442" dy="0">Get in touch</tspan></text>
-<polyline points="542,329 573,329" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
-<rect x="580" y="291" width="228" height="76" rx="8" fill="#f1f0ec" stroke="#9c9c96" stroke-width="2"/>
-<text x="694" y="321.4" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#232323"><tspan x="694" dy="0">Method</tspan></text>
-<text x="694" y="347.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#606060"><tspan x="694" dy="0">Unchanged</tspan></text>
-<rect x="32" y="391" width="276" height="76" rx="8" fill="#fff" stroke="#9c9c96" stroke-width="2"/>
-<text x="45" y="418" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#232323"><tspan x="45" dy="0">03  Explain again</tspan></text>
-<text x="45" y="444.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#606060"><tspan x="45" dy="0">Explicit recapture</tspan></text>
-<polyline points="309,429 336,429" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<rect x="342" y="391" width="200" height="76" rx="8" fill="#f1f0ec" stroke="#9c9c96" stroke-width="2"/>
-<text x="442" y="433.85" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#232323"><tspan x="442" dy="0">What I do</tspan></text>
-<polyline points="542,429 573,429" fill="none" stroke="#232323" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
-<rect x="580" y="391" width="228" height="76" rx="8" fill="#292929" stroke="#292929" stroke-width="2"/>
-<text x="694" y="421.4" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#ffffff"><tspan x="694" dy="0">Practice</tspan></text>
-<text x="694" y="447.6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#d2d2d2"><tspan x="694" dy="0">Replaced</tspan></text>
-<polyline points="32,503 808,503" fill="none" stroke="#b6b6b0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="32" y="538.7" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#232323"><tspan x="32" dy="0">Design invariant: scrolling alone never changes the pin.</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 956" width="620" height="956" role="img" aria-labelledby="title description"><title id="title">The page moves. The chat stays put.</title><desc id="description">The visitor opens DDT while reading How I work, so that is the pinned chat topic. They scroll to Get in touch and ask How do you test it? The chat stays on How I work. They then ask Explain this section while still at Get in touch, and only then does the chat topic change to Get in touch.</desc>
+<rect x="0" y="0" width="620" height="956" rx="16" fill="#f7f7f7" stroke="transparent" stroke-width="1"/>
+<text x="28" y="38" fill="#4b4b4b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19" font-weight="700">BUILDING DDT  /  FIG. 01</text>
+<text x="28" y="93" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="700">The page moves.</text>
+<text x="28" y="143" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="700">The chat stays put.</text>
+<path d="M28 164 L592 164" fill="none" stroke="#a3a3a3" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="30" y="184" width="25" height="19" rx="3" fill="transparent" stroke="#1a1a1a" stroke-width="2"/>
+<path d="M30 189 L55 189" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="66" y="201" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">ON SCREEN</text>
+<rect x="325" y="184" width="26" height="19" rx="4" fill="transparent" stroke="#1a1a1a" stroke-width="2"/>
+<path d="M331 203 L331 208" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+<path d="M331 208 L338 203" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+<text x="362" y="201" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700">CHAT TOPIC</text>
+<path d="M310 216 L310 854" fill="none" stroke="#a3a3a3" stroke-width="1.2" stroke-linecap="round"/>
+<text x="28" y="249" fill="#4b4b4b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">01</text>
+<text x="78" y="253" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Open DDT</text>
+<text x="78" y="281" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400">while reading How I work</text>
+<rect x="28" y="291" width="268" height="109" rx="10" fill="#ffffff" stroke="#a3a3a3" stroke-width="1.5"/>
+<rect x="40" y="303" width="62" height="7" rx="3" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<rect x="40" y="318" width="103" height="5" rx="2" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<text x="40" y="364" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700">How I work</text>
+<text x="40" y="388" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400">Visible section</text>
+<rect x="326" y="291" width="266" height="109" rx="10" fill="#282828" stroke="#282828" stroke-width="1.5"/>
+<text x="340" y="322" fill="#d9d9d9" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19" font-weight="700">START HERE</text>
+<text x="340" y="363" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">How I work</text>
+<text x="340" y="388" fill="#d9d9d9" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400">Pinned conversation</text>
+<path d="M28 411 L592 411" fill="none" stroke="#a3a3a3" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="449" fill="#4b4b4b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">02</text>
+<text x="78" y="453" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Scroll to Get in touch</text>
+<text x="78" y="481" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400">Ask “How do you test it?”</text>
+<rect x="28" y="491" width="268" height="109" rx="10" fill="#ffffff" stroke="#a3a3a3" stroke-width="1.5"/>
+<rect x="40" y="503" width="62" height="7" rx="3" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<rect x="40" y="518" width="103" height="5" rx="2" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<text x="40" y="564" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700">Get in touch</text>
+<text x="40" y="588" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400">Visible section</text>
+<rect x="326" y="491" width="266" height="109" rx="10" fill="#282828" stroke="#282828" stroke-width="1.5"/>
+<text x="340" y="522" fill="#d9d9d9" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19" font-weight="700">SAME TOPIC</text>
+<text x="340" y="563" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">How I work</text>
+<text x="340" y="588" fill="#d9d9d9" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400">Pinned conversation</text>
+<path d="M28 611 L592 611" fill="none" stroke="#a3a3a3" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="649" fill="#4b4b4b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="20" font-weight="700">03</text>
+<text x="78" y="653" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">Ask “Explain this section”</text>
+<text x="78" y="681" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400">while still on Get in touch</text>
+<rect x="28" y="691" width="268" height="109" rx="10" fill="#ffffff" stroke="#a3a3a3" stroke-width="1.5"/>
+<rect x="40" y="703" width="62" height="7" rx="3" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<rect x="40" y="718" width="103" height="5" rx="2" fill="#e5e5e5" stroke="transparent" stroke-width="1"/>
+<text x="40" y="764" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700">Get in touch</text>
+<text x="40" y="788" fill="#4b4b4b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400">Visible section</text>
+<rect x="326" y="691" width="266" height="109" rx="10" fill="#282828" stroke="#282828" stroke-width="1.5"/>
+<text x="340" y="722" fill="#d9d9d9" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="19" font-weight="700">NEW TOPIC</text>
+<text x="340" y="763" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">Get in touch</text>
+<text x="340" y="788" fill="#d9d9d9" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400">Topic changed</text>
+<path d="M28 823 L592 823" fill="none" stroke="#a3a3a3" stroke-width="1.6" stroke-linecap="round"/>
+<text x="28" y="873" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">Scroll changes the page.</text>
+<text x="28" y="909" fill="#1a1a1a" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">An explicit request changes the chat.</text>
+</svg>
