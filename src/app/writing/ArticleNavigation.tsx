@@ -10,18 +10,23 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
   const [progress,setProgress]=useState(0);
   const [active,setActive]=useState(sections[0]?.id ?? "");
   const [headerBottom,setHeaderBottom]=useState(0);
+  const [divider,setDivider]=useState({top:0,left:0,width:0});
 
   useEffect(()=>{
     const main=navRef.current?.closest("main");
     const article=main?.querySelector("article");
+    const hero=main?.querySelector("header");
     const siteHeader=document.querySelector("header");
-    if(!main || !article)return;
+    if(!main || !article || !hero)return;
     let frame=0;
     const headings=Array.from(article.querySelectorAll<HTMLElement>("h2[id]"));
     const measure=()=>{
       frame=0;
       const header=Math.max(0,siteHeader?.getBoundingClientRect().bottom ?? 0);
       setHeaderBottom(header);
+      const heroBounds=hero.getBoundingClientRect();
+      // The same hairline follows the original title divider, then stays below the site nav.
+      setDivider({top:Math.max(header,heroBounds.bottom-1),left:heroBounds.left,width:heroBounds.width});
       const start=main.getBoundingClientRect().top + window.scrollY-header;
       const finish=article.getBoundingClientRect().bottom+window.scrollY-window.innerHeight;
       const length=finish-start;
@@ -44,7 +49,7 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
     window.addEventListener("resize",schedule);
     window.addEventListener("hashchange",schedule);
     const observer=new ResizeObserver(schedule);
-    observer.observe(article);observer.observe(main);
+    observer.observe(article);observer.observe(main);observer.observe(hero);
     if(siteHeader)observer.observe(siteHeader);
     return ()=>{
       window.removeEventListener("scroll",schedule);
@@ -54,8 +59,8 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
     };
   },[]);
   return <>
-    <div className={s.readingProgress} style={{top:headerBottom}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-      <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`}}/>
+    <div className={s.readingProgress} style={{top:divider.top,left:divider.left,width:divider.width}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+      <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`,opacity:progress/100}}/>
     </div>
     <nav ref={navRef} className={s.contents} aria-label="In this article" style={{top:headerBottom+22}}>
       <span>IN THIS ARTICLE</span>
