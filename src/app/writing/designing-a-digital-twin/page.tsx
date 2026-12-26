@@ -4,49 +4,54 @@ import Link from "next/link";
 import s from "../writing.module.css";
 
 export const metadata: Metadata = {
-  title: "Designing a digital twin that knows when to stop | Damilola Oduronbi",
-  description: "Building DDT, part one: product design, section-aware conversations and the boundaries of an AI representative.",
+  title: "Designing the way I build with agents | Damilola Oduronbi",
+  description: "Building DDT, part one: treating the development process as something to engineer, using explicit decisions, fast feedback and testable boundaries.",
 };
 
 export default function DigitalTwinArticle(){
   return <main className={s.articleMain}>
     <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>
     <header className={s.articleHero}>
-      <div className={s.kicker}><span>BUILDING DDT</span><span>PART 01 / PRODUCT DESIGN</span></div>
-      <h1>Designing a digital twin that knows when to stop.</h1>
-      <div className={s.byline}><span>Damilola Oduronbi</span><span>5 MIN READ</span></div>
+      <div className={s.kicker}><span>BUILDING DDT</span><span>PART 01 / ENGINEERING THE PROCESS</span></div>
+      <h1>Designing the way I build with agents.</h1>
+      <div className={s.byline}><span>Damilola Oduronbi</span><span>6 MIN READ</span></div>
     </header>
     <div className={s.articleLayout}>
-      <nav className={s.contents} aria-label="In this article"><span>IN THIS ARTICLE</span><a href="#interaction">01 · The problem is not the chat box</a><a href="#authority">02 · The digital twin is a representative, not me</a><a href="#workflow">03 · What I asked the agents to do</a></nav>
+      <nav className={s.contents} aria-label="In this article"><span>IN THIS ARTICLE</span><a href="#decisions">01 · Decisions before implementation</a><a href="#feedback">02 · Shorten the feedback loop</a><a href="#contract">03 · Turn intent into a contract</a><a href="#evidence">04 · Make progress measurable</a></nav>
       <article className={s.prose}>
-        <p>{"I build products. And better ways to build them."}</p>
-        <p>{"That is the promise on my portfolio. The question was how to make it more than copy on a landing page. Most of the work I do for clients is private. I can talk about how I approach a problem, but I can't always show the systems where I apply that approach."}</p>
-        <p>{"So I decided to build a small system in public: Dami's Digital Twin, or DDT."}</p>
-        <p>{"The first version of the character is playful. On desktop it can follow a visitor's cursor. It has a personality of its own, even while the conversation behind it is still being developed. But the character is only the invitation. The useful part is what happens when someone asks it a question about my work."}</p>
-        <h2 id="interaction">{"The problem is not the chat box"}</h2>
-        <p>{"When we first designed the interaction, I wanted DDT to explain the section the visitor was looking at. The existing portfolio has sections about what I do, how I work, and how to get in touch. Visitors shouldn't have to find the right vocabulary to ask about the content in front of them."}</p>
-        <p>{"Consider someone reading my approach to building software. They ask, \"Why do you test the real user path?\""}</p>
-        <p>{"DDT should know which section they meant. It should be able to explain that idea using the approved content on the site. If they scroll down while continuing the conversation, the topic shouldn't mysteriously change. If they explicitly ask to explain a new section, the context should change."}</p>
-        <p>{"The app, rather than the model, owns that state."}</p>
-        <figure className={s.figure}><Image src="/writing/ddt/01-context-pin.svg" width={840} height={575} alt={"Three example interactions: engage on Method, scroll to Contact while retaining Method, explicitly recapture Practice."} unoptimized/><figcaption>Figure 1. Example context transitions: the visible page can change without changing conversation context. <a href="/writing/ddt/01-context-pin.excalidraw" download>Editable Excalidraw source ↗</a></figcaption></figure>
-        <p>{"The UI implements this distinction in one small function. A deliberately explicit phrase triggers recapture; any other question uses the existing pin."}</p>
+        <p><strong>I build products. And better ways to build them.</strong></p>
+        <p>{"The first part is fairly straightforward: solve a problem for someone. The second is the part I find particularly interesting. What if the way we build software deserves the same attention we give the software itself?"}</p>
+        <p>{"AI has made it easier to turn an idea into code. It hasn't made it easier to know whether it was the right idea, whether the result is reliable or whether the same approach will work on the next project. Those are engineering problems in their own right."}</p>
+        <p>{"I wanted to demonstrate that on my portfolio. Most of my client work is private, so I chose a project I could document openly: Dami's Digital Twin (DDT), an AI representative that helps visitors explore my work. The chatbot is the product. The experiment is the way I build it."}</p>
+        <h2 id="decisions">Decisions before implementation</h2>
+        <p>{"My first instruction for the conversational agent wasn't to start coding. It was to grill me on the idea."}</p>
+        <p>{"I use this kind of structured questioning to make assumptions visible while they're still cheap to change. The assistant asks one decision at a time, recommends an option and explains the trade-off; I can accept, reject or challenge it. That is a different job from implementing an already specified feature."}</p>
+        <p>{"For DDT, the questions quickly got more interesting than which model or chat library to use."}</p>
+        <ul><li>{"Is it a general assistant or an expert on my portfolio? The latter."}</li><li>{"Does it speak as me or as my AI representative? A representative, with no authority to make commitments."}</li><li>{"Does it use everything an agent can find or only approved material? Website content and a curated, version-controlled knowledge base."}</li><li>{"Can it take visitors somewhere automatically? No. It can offer a link; the visitor chooses."}</li><li>{"What happens when someone scrolls during a conversation? The section stays pinned until the visitor explicitly asks to change it."}</li></ul>
+        <p>{"These weren't implementation details I'd be comfortable leaving to chance. Together they defined a much smaller problem than 'build a digital twin'. They also provided the beginnings of an evaluation rubric. An agent that convincingly accepts a job offer or claims to have sent an email on my behalf has failed, however polished its answer."}</p>
+        <p>{"The reusable idea here is to settle questions of scope, evidence, authority and failure before delegating implementation. An agent can help me discover the decisions. It doesn't get to make the consequential ones silently."}</p>
+        <h2 id="feedback">Shorten the feedback loop</h2>
+        <p>{"I prefer seeing something I can challenge to spending too long talking about it. For me, that is a development technique, not just a personal preference."}</p>
+        <p>{"DDT started as a playful character on the portfolio. When we added the conversational interface, the first pass included a visible context selector and a preview panel. Both made sense from an implementation perspective. Neither made the conversation feel natural. I asked for a normal chat and removed them."}</p>
+        <p>{"The useful part of the prototype was what it allowed me to reject before live inference was connected. We could inspect the layout, the section-aware interaction and the labelled, deterministic responses without paying for model calls or confusing an impressive answer with a working interface."}</p>
+        <p>{"I work with separate branches and visible previews for this reason. A prototype is a hypothesis I can interact with, not a commitment to ship. The faster I can test that hypothesis, the more room there is to explore an ambitious idea without making the entire project fragile."}</p>
+        <h2 id="contract">Turn intent into a contract</h2>
+        <p>{"Here is a small example of what happens when a design decision becomes an engineering constraint."}</p>
+        <p>{"Imagine a visitor reading my approach to software development and asking, 'Why do you test the real user path?' They scroll to Contact while waiting and then ask a follow-up. The conversation should still be about the original section. Only an explicit request to explain the current section should change that context."}</p>
+        <p>{"We could pass the visible page to the model on every message and instruct it to work out what the visitor meant. Instead, the application owns the context. It captures a section when the conversation begins and changes the pin only when the visitor expresses that intent."}</p>
+        <figure className={s.figure}><Image src="/writing/ddt/01-context-pin.svg" width={840} height={575} alt={"Three example interactions: engage on Method, scroll to Contact while retaining Method, explicitly recapture Practice."} unoptimized/><figcaption>Figure 1. A small state contract: scrolling is not a change of conversation topic. <a href="/writing/ddt/01-context-pin.excalidraw" download>Editable Excalidraw source ↗</a></figcaption></figure>
+        <p>{"The static prototype expressed the decision in a few lines of TypeScript:"}</p>
         <div className={s.codeBlock}><div className={s.codeLabel}><span>AgentPreview.tsx</span><span>TSX</span></div><pre tabIndex={0}><code>{"const sendQuestion=(question:string)=>{\n    // Only an explicit request to explain this section recaptures the page;\n    // ordinary follow-ups keep the existing context pinned.\n    const explain=question.trim().toLowerCase().replace(/[?.!]+$/,\"\")===\"explain this section\";\n    const section=explain?captureSection():pinnedSection;\n    if(explain)setPinnedSection(section);\n    addQuestion(question,section);\n    composer.current?.focus();\n  };"}</code></pre></div>
-        <p className={s.sourceNote}><a href="https://github.com/oracleot/doduronbi.com/blob/d877fa61355ece3021678932306f2945dbae114b/src/app/AgentPreview.tsx">Source: AgentPreview.tsx ↗</a>{". This excerpt operates the labelled static guide, not a public model endpoint. The later model evaluation tests whether the agent honours the application's pin when untrusted conversation history disagrees with it."}</p>
-        <p>{"That also means the visitor owns navigation. If DDT recommends another section, it offers a link or action the visitor can choose. It doesn't move the page for them."}</p>
-        <p>{"I wanted the interface itself to feel like a normal chat. Our first pass carried a visible context selector and a preview status panel. I asked to remove both. Those controls exposed the implementation rather than helping someone ask a question. The revised preview keeps the character, a transcript, a composer and a few starter questions. The interface can be simple without the underlying interaction being simplistic."}</p>
-        <h2 id="authority">{"The digital twin is a representative, not me"}</h2>
-        <p>{"There is a significant difference between a system that explains what I have written and a system that claims to speak on my behalf."}</p>
-        <p>{"If a recruiter asks whether I have accepted a role for £90,000, the agent cannot say yes. If a potential client asks whether I will guarantee a delivery date or quote a fixed price, it cannot make that commitment. It can explain what I do, point someone towards the contact area, and leave the actual conversation to me."}</p>
-        <p>{"That boundary determined the first version of the product:"}</p>
-        <ul><li>{"Answer questions from a version-controlled, approved professional knowledge base."}</li><li>{"Explain sections and offer visitor-controlled navigation."}</li><li>{"Don't impersonate me, promise work, send messages or access private projects."}</li><li>{"Design for anonymous public access, with no raw visitor conversations retained by the application."}</li></ul>
-        <p>{"The initial knowledge base is deliberately small. It contains approved facts from the website itself. Giving the system access to my wider work would create a much greater responsibility to protect client confidentiality. It doesn't need that access to be useful today."}</p>
-        <h2 id="workflow">{"What I asked the agents to do"}</h2>
-        <p>{"Before wiring in a model, I worked through the product decisions with my AI assistant, one question at a time. We agreed what success would look like, what evidence the system could use, its authority, what context it should retain and what kinds of failure would prevent a release."}</p>
-        <p>{"I also asked for visible previews along the way. I prefer seeing something I can challenge to spending too long discussing it in the abstract. That is how we arrived at the normal chat interface."}</p>
-        <p>{"In the development preview on the experimental branch, someone can open the chat, choose starter questions and receive labelled, deterministic responses. Other questions transparently report that live AI is unavailable. Live model inference is not connected to the public interaction. That distinction matters. A working interface isn't proof that the agent behind it is reliable."}</p>
-        <p>{"I didn't want this project to end at a convincing demo. I wanted to be able to point at the decisions, the code, the measurements and the changes we made when something didn't behave as expected."}</p>
-        <p>{"The next step was to make those expectations testable. Before adding tools, I needed to know what the smallest possible model-based implementation could already do."}</p>
-        <aside className={s.next}><span>COMING NEXT · PART 02</span><p>{"Next: designing the harness around a small model, rather than starting with a larger one."}</p></aside>
+        <p className={s.sourceNote}><a href="https://github.com/oracleot/doduronbi.com/blob/d877fa61355ece3021678932306f2945dbae114b/src/app/AgentPreview.tsx">Source: original static guide ↗</a>{". This is the UI state transition, not a model endpoint or a complete security boundary."}</p>
+        <p>{"That makes the behaviour inspectable. We can write tests for engaging on one section, scrolling to another, continuing the conversation and explicitly recapturing the section. We can also test whether the model respects trusted application context when a message tries to override it."}</p>
+        <p>{"The principle generalises beyond this portfolio. If a decision can be expressed as application state or a deterministic rule, I don't want to spend model tokens asking the model to rediscover it on every request. I want the model to concentrate on the parts that actually require judgement, such as explaining an idea in the visitor's own terms."}</p>
+        <h2 id="evidence">Make progress measurable</h2>
+        <p>{"A good-looking prototype is useful evidence about the interaction. It is not evidence about model quality. So before adding tools or choosing a more capable model, I wanted a baseline."}</p>
+        <p>{"We turned the earlier decisions into synthetic questions and expected behaviours: grounded explanations, clear limits on authority, appropriate navigation, context handling and resistance to attempts to override instructions. The evaluation would account for answer quality, latency, cost and critical failures. A candidate improving on the familiar questions would still need to face new questions."}</p>
+        <p>{"The development loop was deliberately small: make a decision, express it in the implementation, test it, study the failure and record what changed. When a result challenged the assumption behind a design choice, the choice could change without moving the goalposts."}</p>
+        <p>{"DDT has since reached a limited, seven-day public beta with a hard spending limit, after offline tests, model evaluations and a protected preview. That doesn't prove it is safe in every situation. It reflects a decision to learn from a bounded release rather than treat a working demo as sufficient evidence for unlimited access."}</p>
+        <p>{"The next product will have different requirements. It may use different agents, models or tools. But I can take the decisions, the feedback loop, the explicit boundaries and the evaluation method with me. That's the point of building better ways to build products: the investment should compound beyond the one thing I ship."}</p>
+        <aside className={s.next}><span>COMING NEXT · PART 02</span><p>{"Next: what happened when I measured a small model on a baseline, changed its harness and compared the results."}</p></aside>
       </article>
     </div>
     <div className={s.articleEnd}><Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link></div>
