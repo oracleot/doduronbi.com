@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import s from "../writing.module.css";
 import { ArticleNavigation } from "../ArticleNavigation";
@@ -20,7 +19,7 @@ export default function DigitalTwinArticle(){
       <div className={s.byline}><span>Damilola Oduronbi</span><span>6 MIN READ</span></div>
     </header>
     <div className={s.articleLayout}>
-      <ArticleNavigation sections={[{"id":"decisions","label":"What should DDT remember?"},{"id":"contract","label":"Try it before adding a model"},{"id":"evidence","label":"Where it went wrong"},{"id":"reuse","label":"What I take to the next project"}]}/>
+      <ArticleNavigation readingMinutes={6} sections={[{"id":"decisions","label":"What should DDT remember?"},{"id":"contract","label":"Try it before adding a model"},{"id":"evidence","label":"Where it went wrong"},{"id":"reuse","label":"What I take to the next project"}]}/>
       <article className={s.prose}>
         <p>{"When I saw the first preview of Dami's Digital Twin (DDT), the chat guide for my portfolio, I asked my assistant, “should it not be a normal chat?” There was a context selector and a preview panel. I wanted both gone."}</p>
         <p>{"Most of my client work is private. With DDT I can share how I work as well as the finished product. My portfolio says: "}<strong>I build products. And better ways to build them.</strong>{" This series is about how I approach that second bit."}</p>
@@ -29,7 +28,27 @@ export default function DigitalTwinArticle(){
         <p>{"We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We kept a record of what we wanted DDT to do: represent me as an AI, use approved public information, and leave actual commitments and navigation to people."}</p>
         <p>{"One of the decisions was about the chat itself. Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section."}</p>
         <p>{"So we decided the app should remember the section where the conversation started. I call that the pinned section. If you want to talk about the section you're looking at now, you can explicitly ask DDT to explain it."}</p>
-        <figure className={s.figure}><Image src="/writing/ddt/01-context-pin.svg" width={620} height={956} alt={"Three steps: opening DDT while reading How I work starts a conversation about it. After scrolling to Get in touch and asking how I test it, the chat stays on How I work. Asking Explain this section explicitly changes the chat topic to Get in touch."} unoptimized/><figcaption>{"After scrolling to Get in touch, a follow-up still refers to How I work. Asking DDT to explain the current section changes the topic. "}<a href="/writing/ddt/01-context-pin.excalidraw" download>Editable diagram ↗</a></figcaption></figure>
+        <figure className={s.contextFigure} aria-label="How DDT keeps track of the conversation">
+          <div className={s.contextGrid+" "+s.contextHead} aria-hidden="true"><span>Visitor action</span><span>On screen</span><span>Chat topic</span></div>
+          <ol className={s.contextSteps}>
+            <li className={s.contextGrid}>
+              <div className={s.contextAction}><span className={s.contextNumber}>01</span><div><span className={s.contextPrimary}>Open DDT</span></div></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>On screen</span><span>How I work</span></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>Chat topic</span><span className={s.contextPrimary}>How I work</span><span className={s.contextTopicChanged}>Topic saved</span></div>
+            </li>
+            <li className={s.contextGrid}>
+              <div className={s.contextAction}><span className={s.contextNumber}>02</span><div><span className={s.contextPrimary}>Scroll and ask</span><span className={s.contextSecondary}>{"“How do you test it?”"}</span></div></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>On screen</span><span>Get in touch</span></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>Chat topic</span><span className={s.contextPrimary}>How I work</span><span className={s.contextTopicChanged}>Same topic</span></div>
+            </li>
+            <li className={s.contextGrid}>
+              <div className={s.contextAction}><span className={s.contextNumber}>03</span><div><span className={s.contextPrimary}>Ask about this section</span><span className={s.contextSecondary}>{"“Explain this section”"}</span></div></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>On screen</span><span>Get in touch</span></div>
+              <div className={s.contextTopic}><span className={s.contextLabel}>Chat topic</span><span className={s.contextPrimary}>Get in touch</span><span className={s.contextTopicChanged}>New topic</span></div>
+            </li>
+          </ol>
+          <figcaption>{"In step 02 the page changes, but the conversation stays on How I work."}</figcaption>
+        </figure>
         <h2 id="contract">Try it before adding a model</h2>
         <p>{"We hid the selector and kept the saved section in the app. The preview used predefined answers, so we could try the interaction and make changes without paying for model calls."}</p>
         <p>{"In the original prototype, typing “Explain this section” was a specific command. We normalised the text to allow for case and end punctuation. The command used the section currently in view; other questions used the saved section. Starting a new chat also set a new pin."}</p>
