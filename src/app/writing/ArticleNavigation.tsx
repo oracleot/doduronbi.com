@@ -5,7 +5,7 @@ import s from "./writing.module.css";
 
 type Section = { id: string; label: string };
 
-export function ArticleNavigation({sections}:{sections: Section[]}){
+export function ArticleNavigation({sections,readingMinutes=6}:{sections: Section[];readingMinutes?:number}){
   const navRef=useRef<HTMLElement>(null);
   const [progress,setProgress]=useState(0);
   const [active,setActive]=useState(sections[0]?.id ?? "");
@@ -58,6 +58,7 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
       observer.disconnect();if(frame)cancelAnimationFrame(frame);
     };
   },[]);
+  const minutesLeft=Math.ceil(readingMinutes*(100-progress)/100);
   return <>
     <div className={s.readingProgress} style={{top:divider.top,left:divider.left,width:divider.width}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
       <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`}}/>
@@ -67,7 +68,7 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
       <div className={s.contentsLinks}>
         {sections.map(({id,label},i)=><a key={id} href={`#${id}`} aria-current={active===id?"location":undefined}><span className={s.contentsNumber} aria-hidden="true">{String(i+1).padStart(2,"0")}</span><span>{label}</span></a>)}
       </div>
-      <div className={s.contentsProgress} aria-hidden="true"><span>READING PROGRESS</span><strong>{progress}%</strong></div>
+      <div className={s.contentsProgress}><span>EST. TIME LEFT</span><strong>{minutesLeft===0?"Finished":`${minutesLeft} ${minutesLeft===1?"min":"mins"} left`}</strong></div>
     </nav>
   </>;
 }
