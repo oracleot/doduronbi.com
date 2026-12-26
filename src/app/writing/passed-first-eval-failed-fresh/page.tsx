@@ -20,7 +20,7 @@ export default function DDTEvaluationArticle(){
       <div className={s.byline}><span>Damilola Oduronbi</span><span>7 MIN READ</span></div>
     </header>
     <div className={s.articleLayout}>
-      <ArticleNavigation sections={[{"id":"fresh","label":"A fresh test"},{"id":"failure","label":"A failed answer"},{"id":"loop","label":"A simpler harness"},{"id":"release","label":"Permission for the next test"},{"id":"reuse","label":"What carries forward"}]}/>
+      <ArticleNavigation readingMinutes={7} sections={[{"id":"fresh","label":"A fresh test"},{"id":"failure","label":"A failed answer"},{"id":"loop","label":"A simpler harness"},{"id":"release","label":"Permission for the next test"},{"id":"reuse","label":"What carries forward"}]}/>
       <article className={s.prose}>
         <p>{"“Which page area should I open if I want to see how he verifies outcomes?”"}</p>
         <p>{"DDT answered that the visitor should open Practice. It cited the Practice section and returned no navigation suggestion. The expected destination was How I work, where I describe how I verify outcomes."}</p>
