@@ -59,16 +59,18 @@ export function ArticleNavigation({sections,readingMinutes=6}:{sections: Section
     };
   },[]);
   const minutesLeft=Math.ceil(readingMinutes*(100-progress)/100);
+  const remainingLabel=minutesLeft===0?"Finished":`${minutesLeft} ${minutesLeft===1?"min":"mins"} left`;
   return <>
-    <div className={s.readingProgress} style={{top:divider.top,left:divider.left,width:divider.width}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+    <div className={s.readingProgress} style={{top:divider.top,left:divider.left,width:divider.width}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={remainingLabel}>
       <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`}}/>
+      {divider.width>0 && <span className={s.readingTimeMobile} aria-hidden="true">{remainingLabel}</span>}
     </div>
     <nav ref={navRef} className={s.contents} aria-label="In this article" style={{top:headerBottom+22}}>
       <span>IN THIS ARTICLE</span>
       <div className={s.contentsLinks}>
         {sections.map(({id,label},i)=><a key={id} href={`#${id}`} aria-current={active===id?"location":undefined}><span className={s.contentsNumber} aria-hidden="true">{String(i+1).padStart(2,"0")}</span><span>{label}</span></a>)}
       </div>
-      <div className={s.contentsProgress}><span>EST. TIME LEFT</span><strong>{minutesLeft===0?"Finished":`${minutesLeft} ${minutesLeft===1?"min":"mins"} left`}</strong></div>
+      <div className={s.contentsProgress}><span>EST. TIME LEFT</span><strong>{remainingLabel}</strong></div>
     </nav>
   </>;
 }
