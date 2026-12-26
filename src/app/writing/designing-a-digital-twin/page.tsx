@@ -51,7 +51,7 @@ export default function DigitalTwinArticle(){
         <ul><li><strong>Decision:</strong>{" a scroll doesn't change what the conversation is about; explicit recapture does."}</li><li><strong>Owner:</strong> the app selects context, the harness assembles approved evidence and checks response structure and source IDs, and the model explains it.</li><li><strong>Proof:</strong> an inspectable prototype, regression tests for both context transitions, and a frozen model evaluation with a release criterion.</li></ul>
         <p>{"On the next project I can start with that same structure, even if the decisions, model, and product are completely different. I can ask an agent to challenge an assumption, record my choice, build something observable, test the invariant and preserve the failure that led to an improvement."}</p>
         <p>{"The product can change. The way I build it should keep getting better."}</p>
-        <aside className={s.next}><span>COMING NEXT · PART 02</span><p>{"Next: measuring what a small model could already do, changing its harness, and comparing the results."}</p></aside>
+        <aside className={s.next}><span>NEXT · PART 02</span><p><Link href="/writing/better-harness-smaller-model">Better harness, smaller model.</Link></p><p>{"Measuring what a small model could already do, changing its harness, and comparing the results."}</p></aside>
       </article>
     </div>
     <div className={s.articleEnd}><Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link></div>
