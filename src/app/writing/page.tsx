@@ -11,7 +11,7 @@ export default function Writing(){
         <div className={w.indexHeader}><span>FIELD NOTES / 001</span><span>BUILDING DDT</span></div>
         <Link className={w.articleCard} href="/writing/designing-a-digital-twin">
           <span className={w.cardNumber} aria-hidden="true">01.</span>
-          <div><span className={w.cardTag}>PRODUCT DESIGN · 5 MIN READ</span><h2>Designing a digital twin that knows when to stop.</h2><p>Building an AI representative that can explain my work without claiming to speak on my behalf.</p></div>
+          <div><span className={w.cardTag}>ENGINEERING THE PROCESS · 6 MIN READ</span><h2>Designing the way I build with agents.</h2><p>What building DDT taught me about engineering the development process itself: decisions, feedback loops and testable boundaries.</p></div>
           <span className={w.cardArrow} aria-hidden="true">↗</span>
         </Link>
       </section>
