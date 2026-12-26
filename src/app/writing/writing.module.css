@@ -72,3 +72,27 @@
 .seriesArrow{min-width:32px;min-height:32px;font-size:18px}
 @media(max-width:760px){.contentsLinks a{padding:7px 10px}.contentsProgress{display:none}.codeLabel{flex-wrap:wrap;gap:6px}.codeTools{margin-left:auto;gap:7px}.codeFilename{font-size:10px}.nextCard{gap:13px}.seriesCard{gap:10px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.readingFill,.contentsLinks a,.nextCard,.nextArrow,.seriesCard,.seriesArrow{transition:none}}
+
+/* A quiet, responsive comparison for the context example. */
+.contextFigure{margin:2.4em 0;min-width:0}
+.contextGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.contextHead{color:var(--muted2);font:500 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.07em;text-transform:uppercase;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.contextFigure .contextSteps{list-style:none;padding:0;margin:0}
+.contextFigure .contextSteps li{padding:24px 0;margin:0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.contextAction{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.contextNumber{color:var(--muted2);font:500 11px/1.7 var(--font-geist-mono),monospace;font-variant-numeric:tabular-nums}
+.contextPrimary{font-weight:550;color:var(--text)}
+.contextFigure .contextSecondary{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;font-weight:400}
+.contextTopic{min-width:0}
+.contextTopicChanged{display:block;margin-top:7px;color:var(--muted);font:500 10px/1.45 var(--font-geist-mono),monospace;letter-spacing:.03em;text-transform:uppercase}
+.contextTopicChanged::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--text);vertical-align:0}
+.contextLabel{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.contextFigure figcaption{margin-top:15px;color:var(--muted);font:500 12px/1.7 var(--font-geist-mono),monospace}
+@media(max-width:580px){
+ .contextHead{display:none}
+ .contextFigure .contextSteps li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 24px;padding:21px 0}
+ .contextFigure .contextSteps li:first-child{border-top:1px solid var(--line)}
+ .contextAction{grid-column:1/-1}
+ .contextLabel{position:static;width:auto;height:auto;margin:0 0 5px;overflow:visible;clip-path:none;white-space:normal;display:block;color:var(--muted2);font:500 10px/1.5 var(--font-geist-mono),monospace;letter-spacing:.06em;text-transform:uppercase}
+ .contextTopic{padding-left:0}
+}
