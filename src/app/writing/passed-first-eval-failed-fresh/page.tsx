@@ -22,7 +22,7 @@ export default function DDTEvaluationArticle(){
       <ArticleNavigation readingMinutes={7} sections={[{"id":"fresh","label":"Why a new set?"},{"id":"failure","label":"Fixing navigation"},{"id":"loop","label":"Removing a tool"},{"id":"release","label":"A limited beta"},{"id":"reuse","label":"My next agent"}]}/>
       <article className={s.prose}>
         <p>{"“Which page area should I open if I want to see how he verifies outcomes?”"}</p>
-        <p>{"DDT told the visitor to open Practice, citing the section about what I do. It didn't actually return a navigation suggestion. The answer I was looking for was How I work, the section that describes my process for verifying outcomes."}</p>
+        <p>{"My portfolio's AI chat guide, Dami's Digital Twin (DDT), told the visitor to open Practice, citing the section about what I do. It didn't actually return a navigation suggestion. The answer I was looking for was How I work, the section that describes my process for verifying outcomes."}</p>
         <p>{"This was one of thirty new synthetic questions, not a real visitor conversation. The candidate had scored 18/20 on the earlier comparison. On these new questions it got 23/30, four short of the threshold we'd set for release. The run cost just over a cent in model billing. I held off on launching."}</p>
         <h2 id="fresh">Why I used a new set of questions</h2>
         <p>{"In Part 02, I used the same twenty questions to compare a baseline, a tool-assisted version of the agent and three models. Keeping the questions the same made those comparisons useful. But we'd used the results to inform the design, so there was no sense in treating those questions as unfamiliar to the development process."}</p>
