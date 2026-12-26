@@ -60,7 +60,7 @@ export function ArticleNavigation({sections}:{sections: Section[]}){
   },[]);
   return <>
     <div className={s.readingProgress} style={{top:divider.top,left:divider.left,width:divider.width}} role="progressbar" aria-label="Article reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-      <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`,opacity:progress/100}}/>
+      <span className={s.readingFill} style={{transform:`scaleX(${progress/100})`}}/>
     </div>
     <nav ref={navRef} className={s.contents} aria-label="In this article" style={{top:headerBottom+22}}>
       <span>IN THIS ARTICLE</span>
