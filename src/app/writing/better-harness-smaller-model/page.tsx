@@ -24,7 +24,7 @@ export default function BetterHarnessArticle(){
       <div className={s.byline}><span>Damilola Oduronbi</span><span>7 MIN READ</span></div>
     </header>
     <div className={s.articleLayout}>
-      <ArticleNavigation sections={[{"id":"baseline","label":"Start where the architecture is smallest"},{"id":"harness","label":"Change what the model can see and do"},{"id":"comparison","label":"Did it earn the extra hop?"},{"id":"models","label":"Then change the model"},{"id":"method","label":"Make the budget part of the architecture"}]}/>
+      <ArticleNavigation readingMinutes={7} sections={[{"id":"baseline","label":"Start where the architecture is smallest"},{"id":"harness","label":"Change what the model can see and do"},{"id":"comparison","label":"Did it earn the extra hop?"},{"id":"models","label":"Then change the model"},{"id":"method","label":"Make the budget part of the architecture"}]}/>
       <article className={s.prose}>
         <p>{"Twenty questions. The same model. The first experiment produced 16 acceptable answers. The next produced 18."}</p>
         <p>{"The second experiment used five extra model completions, yet two of the baseline's failed section questions became acceptable without a single model-selected tool. The model hadn't changed. Neither question needed another retrieval step. Had the tools earned their place, or was the improvement in what the model saw before it ever called one?"}</p>
