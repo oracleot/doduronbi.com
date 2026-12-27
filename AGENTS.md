@@ -1,5 +1,23 @@
 # Agent instructions
 
+## Specialist agents
+
+Role definitions in [`.agents/roles/`](.agents/roles/) are portable instructions for task-scoped specialists, not automatically running agents. The coordinating agent remains responsible for the outcome.
+
+| Role | When to use |
+| --- | --- |
+| [Architect](.agents/roles/architect.md) | Ambiguous scope, architecture, interfaces, consequential design decisions |
+| [Engineer](.agents/roles/engineer.md) | Implementation and regression tests |
+| [Independent reviewer](.agents/roles/reviewer.md) | Substantial changes, release candidates, security or privacy reviews |
+| [QA specialist](.agents/roles/qa.md) | User-path, browser, integration or evaluation verification |
+| [Technical writer](.agents/roles/technical-writer.md) | Documentation, technical articles, release notes |
+
+- Activate only roles that materially improve the outcome. Handle small tasks directly. Do not use a multi-agent chain or additional skills as a default.
+- Before delegation, provide the role file, scoped task, owner-approved constraints and relevant context, exact base/head commit, expected artifacts, acceptance criteria, available permissions and budget. Choose models and skills for demonstrated task needs, not model prestige. If a referenced skill is unavailable, report the gap and use applicable guidance without claiming it was loaded.
+- Run independent work in parallel only when outputs do not conflict; isolate concurrent changes in separate branches/worktrees. Assign integration ownership to one coordinator. Do not pass secrets, private user conversations or client data beyond the task's authorized scope.
+- For nontrivial implementation, use a bounded implement → independent review → targeted fix → re-review loop; resolve or disclose blockers and verify the exact final commit. Preserve review independence instead of calling a self-check an independent review.
+- The coordinator verifies outcomes, integrates only accepted work, records evidence and communicates remaining uncertainty. Agents must not independently merge, deploy, expand access, spend money or publish content without explicit owner approval.
+
 ## Portfolio release versioning
 
 The package version in `package.json` describes an intentional production milestone, not every commit, pull request, or Vercel preview.
