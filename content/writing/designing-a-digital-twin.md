@@ -22,7 +22,7 @@ We worked through the questions one at a time. The assistant recommended an opti
 
 Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section.
 
-So we decided the app should remember the section where the conversation started. I call that the pinned section. If you want to talk about the section you're looking at now, you can explicitly ask DDT to explain it.
+So we decided the app should remember the section you were viewing when you opened DDT. I call that the pinned section. To switch to the section you're looking at now, ask DDT to “Explain this section”.
 
 :::context-flow{label="How DDT keeps track of the conversation" caption="In step 02 the page changes, but the conversation stays on How I work."}
 | Visitor action | Example question | On screen | Chat topic | Status |
