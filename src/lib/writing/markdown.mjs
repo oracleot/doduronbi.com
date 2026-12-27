@@ -2,9 +2,10 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkDirective from "remark-directive";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 
-const headingSuffix = /\s+\{#([a-z][a-z0-9-]*)\}$/;
+const headingSuffix = /\s+\{#([^{}]*)\}$/;
+const validHeadingId = /^[a-z][a-z0-9-]*$/;
 const slugify = (value) => value.normalize("NFKD").toLowerCase()
   .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -64,20 +65,45 @@ export function codeDetails(node) {
 
 // Shared transformation: the analyzer and the React renderer use the same grammar.
 export function remarkWriting() {
-  return (tree) => {
+  return (tree, file) => {
     // Validate the original tree before custom block transformations discard descendants.
     visit(tree, (node) => {
       if (node.type === "html") throw new Error("Raw HTML is not supported in articles");
-      if (["textDirective", "leafDirective", "containerDirective"].includes(node.type)
+      if (["leafDirective", "containerDirective"].includes(node.type)
         && !(node.type === "containerDirective" && ["context-flow", "source-note"].includes(node.name))) {
         throw new Error("Unsupported writing block: " + node.name);
       }
     });
+    // remark-directive also recognizes ordinary colon-words, ratios and times.
+    // There are no inline directives in our grammar: preserve their source as text.
+    const source = file.toString();
+    visit(tree, "textDirective", (node, index, parent) => {
+      const { start, end } = node.position ?? {};
+      if (!parent || index === undefined || start?.offset === undefined || end?.offset === undefined) {
+        throw new Error("Cannot recover literal inline directive");
+      }
+      parent.children[index] = {
+        type: "text",
+        value: source.slice(start.offset, end.offset),
+        position: node.position,
+      };
+      return SKIP;
+    });
     const ids = new Set();
     visit(tree, (node) => {
       if (node.type === "heading") {
+        if (node.depth !== 2) throw new Error("Article headings must use ## (H2)");
         const last = node.children.at(-1);
-        const match = last?.type === "text" && headingSuffix.exec(last.value);
+        const rawText = (child) => source.slice(child.position?.start.offset, child.position?.end.offset);
+        // Scan all direct text fragments: directives or emphasis can split a malformed
+        // suffix across AST nodes. Inline code and escaped braces remain literal.
+        const hasMarker = node.children.some((child) =>
+          child.type === "text" && /(?:^|\s)\{#/.test(rawText(child)));
+        const match = hasMarker && last?.type === "text" && headingSuffix.exec(last.value);
+        const rawMatch = hasMarker && last?.type === "text" && headingSuffix.exec(rawText(last));
+        if (hasMarker && (!match || !rawMatch || rawMatch[1] !== match[1] || !validHeadingId.test(match[1]))) {
+          throw new Error("Invalid explicit heading ID");
+        }
         if (match) last.value = last.value.slice(0, match.index);
         const base = match ? match[1] : slugify(textOf(node)) || "section";
         let id = base;
@@ -93,7 +119,18 @@ export function remarkWriting() {
           "data-code-language": language, "data-code-title": title,
         }};
       }
-      if (["textDirective", "leafDirective", "containerDirective"].includes(node.type)) {
+      if (node.type === "image") {
+        const match = /^width=([1-9]\d*) height=([1-9]\d*)$/.exec(node.title ?? "");
+        if (!match || !match.slice(1).every((size) => Number.isSafeInteger(Number(size)))) {
+          throw new Error('Images require a title with "width=1200 height=800" (use actual dimensions)');
+        }
+        node.data = { ...node.data, hProperties: { width: Number(match[1]), height: Number(match[2]) } };
+        node.title = null;
+      }
+      if (node.type === "imageReference") {
+        throw new Error("Use inline Markdown images with explicit dimensions");
+      }
+      if (["leafDirective", "containerDirective"].includes(node.type)) {
         if (node.type === "containerDirective" && node.name === "context-flow") contextFlow(node);
         else if (node.type === "containerDirective" && node.name === "source-note") sourceNote(node);
         else throw new Error("Unsupported writing block: " + node.name);
@@ -102,8 +139,10 @@ export function remarkWriting() {
   };
 }
 
+export const writingRemarkPlugins = [remarkGfm, remarkDirective, remarkWriting];
+
 export function analyzeMarkdown(markdown) {
-  const processor = unified().use(remarkParse).use(remarkGfm).use(remarkDirective).use(remarkWriting);
+  const processor = unified().use(remarkParse).use(writingRemarkPlugins);
   const original = processor.parse(markdown);
   let words = 0;
   const codes = [];
@@ -113,7 +152,7 @@ export function analyzeMarkdown(markdown) {
     }
     if (node.type === "code") codes.push(codeDetails(node));
   });
-  const tree = processor.runSync(original);
+  const tree = processor.runSync(original, markdown);
   const sections = [];
   visit(tree, "heading", (heading) => {
     if (heading.depth === 2) sections.push({ id: heading.data.hProperties.id, label: textOf(heading) });

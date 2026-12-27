@@ -1,5 +1,7 @@
 import { bundledLanguages, codeToTokensWithThemes } from "shiki";
 
+export const codeKey = (language, code) => language + "\0" + code;
+
 export async function highlightTokens(language, code) {
   if (language === "text" || !Object.hasOwn(bundledLanguages, language)) return null;
   const lines = await codeToTokensWithThemes(code, {

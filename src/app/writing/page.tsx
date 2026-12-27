@@ -14,8 +14,9 @@ export default function Writing() {
     <Link href="/"><span aria-hidden="true">←</span> Back to home</Link>
     <h1>Writing.</h1>
     <p>Notes on building software, working with AI and design.</p>
+    {articles.length === 0 && <div className={s.writingEmpty}>No articles published yet.</div>}
     {groups.map(([series, entries], index) => <section key={series} className={w.index} aria-label={series}>
-      <div className={w.indexHeader}><span>FIELD NOTES / {String(index + 1).padStart(3, "0")}</span><span>{series}</span></div>
+      <div className={w.indexHeader}><span>FIELD NOTES / {String(index + 1).padStart(3, "0")}</span>{series !== "FIELD NOTES" && <span>{series}</span>}</div>
       {entries.map((article, i) => <Link key={article.slug} className={w.articleCard} href={"/writing/" + article.slug}>
         <span className={w.cardNumber} aria-hidden="true">{String(article.part ?? i + 1).padStart(2, "0")}.</span>
         <div>

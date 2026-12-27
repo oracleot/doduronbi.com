@@ -31,9 +31,20 @@ use normal Markdown.
 For a standalone article, omit both `series` and `part`.
 
 Headings generate anchors automatically; add an explicit `{#stable-id}` to
-preserve old URLs when a heading's wording changes. H2 headings populate the
-article navigation. GFM tables, lists, blockquotes, links, inline code and
-images are supported.
+preserve old URLs when a heading's wording changes. IDs must start with a
+lowercase letter and contain only lowercase letters, digits and hyphens.
+Only H2 (`##`) headings are supported in article bodies, because the title is
+already an H1 and every section appears in the navigation. GFM tables, lists,
+blockquotes, links and inline code are supported.
+
+Colons in ordinary prose (for example `3:1`, `10:30am` and `:word`) are
+literal; there are no inline directives. A backslash before a colon is also
+valid Markdown when you want to explicitly escape it.
+
+Use inline image syntax with the asset's actual pixel dimensions:
+`![Architecture diagram](/images/example.png "width=1200 height=800")`.
+Images have responsive sizing and lazy loading; invalid or missing dimensions
+fail validation. Image references are not supported.
 
 ## Code blocks
 
@@ -82,7 +93,16 @@ validation instead of silently rendering broken pages.
 Draft articles are visible on Vercel Preview and during local development.
 Published Vercel Production only lists and serves articles marked
 `status: published`. Publishing requires the owner's approval and normal
-release review. To simulate a preview build locally use
+release review.
+
+**Never promote a Vercel Preview deployment to Production.** The draft gate is
+evaluated during the build, and promoting an existing preview can serve its
+already-generated draft pages. Production releases must use a new production
+build from the approved production branch, not a promoted preview artifact.
+Confirm the production deployment is built with `VERCEL_ENV=production` and
+that every unpublished article URL returns 404 before declaring a release live.
+
+To simulate a preview build locally use
 `VERCEL_ENV=preview yarn build` then `VERCEL_ENV=preview yarn start`.
 
 Part 01 is the proof of concept. Parts 02 and 03 remain on their reviewed

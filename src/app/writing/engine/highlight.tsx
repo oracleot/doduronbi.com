@@ -1,9 +1,9 @@
 import type { ArticleCode } from "@/lib/writing/types";
-import { highlightTokens } from "@/lib/writing/highlight.mjs";
+import { codeKey, highlightTokens } from "@/lib/writing/highlight.mjs";
 import type { CSSProperties, ReactNode } from "react";
 import css from "./engine.module.css";
 
-export const codeKey = (language: string, code: string) => language + "\0" + code;
+
 
 // Keep the original token text. No generated HTML or inline script is evaluated.
 async function highlight({ language, code }: ArticleCode): Promise<ReactNode> {

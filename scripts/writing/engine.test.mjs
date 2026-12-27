@@ -46,6 +46,14 @@ test("reading estimates grow with article length", () => {
 test("rejects unknown directives, invalid schema, duplicate IDs and raw HTML", () => {
   for (const bad of [
     ":::unknown\ntext\n:::",
+    "::unknown",
+    "# H1",
+    "### H3",
+    "###### H6",
+    "## Title {#Bad_Id}",
+    "## Title {#foo:bar}",
+    "## Title {#bad**x**}",
+    "## Title {#missing",
     ":::context-flow\ntext\n:::",
     ":::source-note\nfirst\n\nsecond\n:::",
     "## A {#same}\n\n## B {#same}",
@@ -64,8 +72,8 @@ test("draft metadata deliberately excludes drafts from production", () => {
   assert.ok(loadArticles().some((article) => article.slug === slug));
 });
 
-test("context comparison rejects markup and unknown directives nested in cells", () => {
-  for (const invalid of ["<b>hello</b>", ":unknown[text]", "**bold**", "[link](https://example.com)"]) {
+test("context comparison rejects markup nested in cells", () => {
+  for (const invalid of ["<b>hello</b>", "**bold**", "[link](https://example.com)"]) {
     assert.throws(() => analyzeMarkdown([
       ':::context-flow{label="Flow" caption="Caption"}',
       "| Visitor action | Example question | On screen | Chat topic | Status |",
@@ -81,4 +89,24 @@ test("standalone articles do not need a series or part", () => {
   assert.equal(standalone.series, undefined);
   assert.equal(standalone.part, undefined);
   assert.throws(() => parseArticle(source.replace("part: 1\n", ""), slug));
+});
+
+test("colon words, ratios and times are normal text, even inside a heading", () => {
+  const result = analyzeMarkdown("Ratio was 3:1. Meeting at 10:30am. :word\n\n## 10:30am sync");
+  assert.deepEqual(result.sections, [{ id: "10-30am-sync", label: "10:30am sync" }]);
+});
+
+test("images require real positive integer dimensions", () => {
+  assert.doesNotThrow(() => analyzeMarkdown('![Diagram](/example.png "width=1200 height=800")'));
+  for (const invalid of [
+    "![Diagram](/example.png)",
+    '![Diagram](/example.png "width=0 height=800")',
+    '![Diagram](/example.png "width=100 height=2.5")',
+    "![Diagram][example]\n\n[example]: /example.png",
+  ]) assert.throws(() => analyzeMarkdown(invalid));
+});
+
+test("escaped braces and inline-code heading examples remain literal", () => {
+  const { sections } = analyzeMarkdown("## Escaped \\{#example\\}\n\n## Code `{#example}`");
+  assert.deepEqual(sections.map(({ label }) => label), ["Escaped {#example}", "Code {#example}"]);
 });
