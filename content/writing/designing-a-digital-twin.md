@@ -20,7 +20,7 @@ Before that preview, I’d asked my development assistant to grill me on the ide
 
 We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We recorded those decisions: DDT would be clear that it was my AI representative, use only approved public information, leave commitments to me and navigation choices to the visitor.
 
-One of the decisions was about the chat itself. Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section.
+Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section.
 
 So we decided the app should remember the section where the conversation started. I call that the pinned section. If you want to talk about the section you're looking at now, you can explicitly ask DDT to explain it.
 
