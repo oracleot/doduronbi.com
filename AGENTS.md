@@ -9,3 +9,10 @@ The package version in `package.json` describes an intentional production milest
 - Decide the bump as part of the production release review, not during feature implementation. Check the current production version first and coordinate a single bump in the release PR. If the classification is ambiguous, propose a version and obtain the owner's agreement before changing it.
 - Record what shipped in the release PR. Keep the application version independent of DDT harness/evaluation versions (such as v1, v2, v3), model identifiers, and beta status. Do not change the version merely to identify a test or deployment; use the Git commit SHA for that.
 - Never merge, publish, or tag a production release just because the version changes. Follow the owner's normal preview, verification, review, and release approval process.
+
+## File size and component boundaries
+
+- Keep every new or modified hand-authored source file at or below 200 physical lines, including blank lines and comments. Split at cohesive responsibility boundaries before exceeding the limit.
+- Prefer focused, reusable components, hooks, and modules with clear interfaces. Keep route files as composition roots. Do not compress formatting, combine unrelated responsibilities, or create arbitrary fragments just to meet the limit.
+- Apply the same limit to hand-authored tests, styles, documentation and configuration; generated artifacts, lockfiles, vendored code and machine-produced data are exempt.
+- Existing oversized files are technical debt: split them when working in them, and do not increase their length. Do not expand an unrelated pull request into a repo-wide rewrite; record any necessary follow-up and obtain owner agreement for an exceptional hand-authored file.
