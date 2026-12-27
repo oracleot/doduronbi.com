@@ -12,6 +12,7 @@ reading time, reading progress, and next article from the same content.
 title: A better way to build
 description: A short SEO description.
 abstract: A sentence for the writing index.
+tldr: "The question, what the article shows, and what readers can take away."
 author: Damilola Oduronbi
 series: BUILDING DDT
 part: 4
@@ -29,6 +30,12 @@ use normal Markdown.
 ```
 
 For a standalone article, omit both `series` and `part`.
+
+The required `tldr` is one short paragraph (up to 450 characters), rendered
+above the opening paragraph in a separate TL;DR callout. Make a concrete
+promise about what the reader will learn without exaggerating the evidence.
+It is distinct from the shorter index abstract; the reading estimate is
+calculated from the article body.
 
 Headings generate anchors automatically; add an explicit `{#stable-id}` to
 preserve old URLs when a heading's wording changes. IDs must start with a

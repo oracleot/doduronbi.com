@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Article } from "@/lib/writing/types";
 import { getNextArticle, partLabel } from "@/lib/writing/catalog";
+import { ArticleTldr } from "../ArticleTldr";
 import { ArticleNavigation } from "../ArticleNavigation";
 import { NextArticle } from "../ArticleContinuation";
 import { ArticleMarkdown } from "./ArticleMarkdown";
@@ -36,6 +37,7 @@ export async function ArticlePage({ article }: { article: Article }) {
     <div className={s.articleLayout}>
       <ArticleNavigation sections={article.sections} readingMinutes={article.readingMinutes} />
       <article className={s.prose}>
+        <ArticleTldr summary={article.tldr} />
         <ArticleMarkdown article={article} />
         {next?.part && <NextArticle part={partLabel(next.part)} title={next.title} description={next.description}
           href={"/writing/" + next.slug} />}

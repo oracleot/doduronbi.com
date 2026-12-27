@@ -5,6 +5,7 @@ export type ArticleSummary = {
   title: string;
   description: string;
   abstract: string;
+  tldr: string;
   author: string;
   series?: string;
   part?: number;

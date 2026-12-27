@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { previewWriting } from "@/lib/writing/catalog";
+import { getArticles, previewWriting } from "@/lib/writing/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import s from "../writing.module.css";
+import { ArticleTldr } from "../ArticleTldr";
 import { ArticleNavigation } from "../ArticleNavigation";
 import { CodeSnippet } from "../CodeSnippet";
 import { SeriesArticles } from "../ArticleContinuation";
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
 
 export default function DDTEvaluationArticle(){
   if (!previewWriting()) notFound();
+  const summary = getArticles().find((article) => article.slug === "passed-first-eval-failed-fresh");
+  if (!summary) notFound();
   return <main className={s.articleMain}>
     <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>
     <header className={s.articleHero}>
@@ -25,6 +28,7 @@ export default function DDTEvaluationArticle(){
     <div className={s.articleLayout}>
       <ArticleNavigation readingMinutes={7} sections={[{"id":"fresh","label":"Why a new set?"},{"id":"failure","label":"Fixing navigation"},{"id":"loop","label":"Removing a tool"},{"id":"release","label":"A limited beta"},{"id":"reuse","label":"My next agent"}]}/>
       <article className={s.prose}>
+        <ArticleTldr summary={summary.tldr} />
         <p>{"“Which page area should I open if I want to see how he verifies outcomes?”"}</p>
         <p>{"My portfolio's AI chat guide, Dami's Digital Twin (DDT), told the visitor to open Practice, citing the section about what I do. It didn't actually return a navigation suggestion. The answer I was looking for was How I work, the section that describes my process for verifying outcomes."}</p>
         <p>{"This was one of thirty new synthetic questions, not a real visitor conversation. The candidate had scored 18/20 on the earlier comparison. On these new questions it got 23/30, four short of the threshold we'd set for release. The run cost just over a cent in model billing. I held off on launching."}</p>

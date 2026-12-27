@@ -4,7 +4,7 @@ import { parseDocument } from "yaml";
 import { analyzeMarkdown } from "./markdown.mjs";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const textFields = ["title", "description", "abstract", "author", "category"];
+const textFields = ["title", "description", "abstract", "tldr", "author", "category"];
 
 export function parseArticle(source, slug) {
   if (!slugPattern.test(slug)) throw new Error("Invalid article slug");
@@ -19,6 +19,9 @@ export function parseArticle(source, slug) {
   }
   for (const field of textFields) {
     if (typeof data[field] !== "string" || !data[field].trim()) throw new Error("Missing metadata: " + field);
+  }
+  if (data.tldr.length > 450 || /[\r\n]/.test(data.tldr.trim())) {
+    throw new Error("TL;DR must be one short paragraph (450 characters or fewer)");
   }
   if (data.series !== undefined || data.part !== undefined) {
     if (typeof data.series !== "string" || !data.series.trim()

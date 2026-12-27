@@ -2,6 +2,7 @@
 title: Designing the way I build with agents.
 description: "Building DDT, part one: treating the development process as something to engineer, using explicit decisions, fast feedback and testable boundaries."
 abstract: "What building DDT taught me about engineering the development process itself: decisions, feedback loops and testable boundaries."
+tldr: "When someone scrolls during a chat on my portfolio, should the AI change the subject? I worked through that decision with a development assistant, tested the interaction without a model and turned a later model failure into a reusable regression test. I explain how I decide what the app should handle, what to leave to the model and how to verify the result."
 author: Damilola Oduronbi
 series: BUILDING DDT
 part: 1

@@ -50,3 +50,14 @@ test("cached preview content does not change production visibility", () => {
     assert.ok(getArticles().every((article) => article.status === "published"));
   });
 });
+
+test("each approved draft has its own short nonempty TL;DR", () => {
+  withMode("preview", "production", () => {
+    const articles = getArticles();
+    const summaries = articles.map((article) => article.tldr);
+    assert.equal(new Set(summaries).size, articles.length);
+    for (const summary of summaries) {
+      assert.ok(typeof summary === "string" && summary.length > 0 && summary.length <= 450);
+    }
+  });
+});

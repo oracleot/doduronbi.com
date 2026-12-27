@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { previewWriting } from "@/lib/writing/catalog";
+import { getArticles, previewWriting } from "@/lib/writing/catalog";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import s from "../writing.module.css";
+import { ArticleTldr } from "../ArticleTldr";
 import { ArticleNavigation } from "../ArticleNavigation";
 import { CodeSnippet } from "../CodeSnippet";
 import { NextArticle } from "../ArticleContinuation";
@@ -19,6 +20,8 @@ const tableHeader = { ...tableCell, fontWeight: 650, background: "var(--surface)
 
 export default function BetterHarnessArticle(){
   if (!previewWriting()) notFound();
+  const summary = getArticles().find((article) => article.slug === "better-harness-smaller-model");
+  if (!summary) notFound();
   return <main className={s.articleMain}>
     <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>
     <header className={s.articleHero}>
@@ -29,6 +32,7 @@ export default function BetterHarnessArticle(){
     <div className={s.articleLayout}>
       <ArticleNavigation readingMinutes={7} sections={[{"id":"baseline","label":"Start with one model call"},{"id":"harness","label":"Give the model less to sort through"},{"id":"comparison","label":"What did the extra calls buy us?"},{"id":"models","label":"Then try other models"},{"id":"method","label":"Keep track of what the experiment costs"}]}/>
       <article className={s.prose}>
+        <ArticleTldr summary={summary.tldr} />
         <p>{"Two questions about the contact section failed the first test of Dami's Digital Twin (DDT), the chat guide on my portfolio. Both passed the next one in a single model call, even though we'd introduced tools."}</p>
         <p>{"We used the same GPT-5.4 Nano and the same twenty questions. We’d changed the instructions, the information the model received and the tools it could use. Overall, the score went from 16 acceptable answers to 18."}</p>
         <p>{"In "}<Link href="/writing/designing-a-digital-twin" style={{color:"var(--text)",textDecoration:"underline",textUnderlineOffset:"3px"}}>Part 01</Link>{", we decided how DDT should remember the section of my portfolio you were asking about. The next question was whether a small model could handle the conversation. I wanted to try a simple version before introducing tools. The model sits inside a harness: the code that prepares its input, handles any requests for tools and checks the response."}</p>

@@ -110,3 +110,11 @@ test("escaped braces and inline-code heading examples remain literal", () => {
   const { sections } = analyzeMarkdown("## Escaped \\{#example\\}\n\n## Code `{#example}`");
   assert.deepEqual(sections.map(({ label }) => label), ["Escaped {#example}", "Code {#example}"]);
 });
+
+test("TL;DR metadata is required and must fit one short paragraph", () => {
+  const article = parseArticle(source, slug);
+  assert.ok(article.tldr.length > 0 && article.tldr.length <= 450);
+  assert.throws(() => parseArticle(source.replace(/^tldr:.*\n/m, ""), slug));
+  assert.throws(() => parseArticle(source.replace(/^tldr:.*$/m, 'tldr: ""'), slug));
+  assert.throws(() => parseArticle(source.replace(/^tldr:.*$/m, 'tldr: "' + "x".repeat(451) + '"'), slug));
+});
