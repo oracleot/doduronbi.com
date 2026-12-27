@@ -16,7 +16,7 @@ Most of my client work is private. With DDT I can share how I work as well as th
 
 ## What should DDT remember? {#decisions}
 
-Before we started on the conversational part of DDT, I asked my development assistant to grill me on the idea. What should the agent know about me? Can it make a commitment on my behalf? When does it decide what the visitor is asking about?
+Before that preview, I’d asked my development assistant to grill me on the idea. What should the agent know about me? Can it make a commitment on my behalf? When should DDT decide which section the visitor means?
 
 We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We kept a record of what we wanted DDT to do: represent me as an AI, use approved public information, and leave actual commitments and navigation to people.
 
