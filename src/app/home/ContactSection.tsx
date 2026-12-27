@@ -7,7 +7,7 @@ export function ContactSection() {
       <Chapter number="04" title="GET IN TOUCH"/>
       <div className={s.closingInner}>
         <h2 id="contact-title">Let&apos;s build <em>something</em></h2>
-        <p>I&apos;m open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh.</p>
+        <p>I&apos;m open to product engineering roles with teams making AI part of how they build software, remotely in the UK or hybrid in Edinburgh.</p>
         <ul className={s.closingLinks}>
           <li><a href="mailto:doduronbi@gmail.com" className={s.closingPrimary}>Email me <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://www.linkedin.com/in/doduronbi/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>

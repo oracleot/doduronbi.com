@@ -38,21 +38,21 @@ export function PracticeSection() {
           number="01"
           icon={Code2}
           title="Product engineering"
-          description="I turn messy operational workflows into software people can actually use, from discovery and design through delivery and verification."
+          description="I start by understanding how people work, then design, build and test software that makes their jobs easier."
           tag="Architecture / delivery / quality"
         />
         <DisciplineCard
           number="02"
           icon={GitBranch}
           title="Agent engineering"
-          description="I build the system around the model: reusable skills, tool boundaries, review loops and cost awareness. The model is a choice, not the whole system."
+          description="I design the skills, tools, limits and review steps that guide AI agents. I test whether each change improves the result enough to justify its cost."
           tag="Skills / evals / orchestration"
         />
         <DisciplineCard
           number="03"
           icon={ShieldCheck}
           title="Creative systems"
-          description="I bring visual identity, interaction and engineering together. I care as much about the person operating the software as the person seeing the result."
+          description="I work on visual design and code together, down to how an interface moves and responds."
           tag="Design / interaction / craft"
         />
       </div>
