@@ -5,20 +5,20 @@ import { InkLine } from "./InkLine";
 
 const principles = [
   {
-    title: "Specify the outcome.",
-    description: "Turn fuzzy goals into observable requirements before handing work to an agent.",
+    title: "Define the outcome.",
+    description: "Before handing a task to an agent, I define what success looks like and how to check it.",
   },
   {
-    title: "Design the environment.",
-    description: "Give models the context, tools and constraints they need. Remove instructions that only add friction.",
+    title: "Set up the agent.",
+    description: "I give it the context, tools and limits it needs for the task. I leave out instructions that don't help.",
   },
   {
-    title: "Measure, don't assume.",
-    description: "Compare skills and harnesses on actual tasks against a baseline. Quality first, then cost and speed.",
+    title: "Test what helps.",
+    description: "I compare changes to skills and the agent's setup against a baseline using the same tasks. Quality comes first, then cost and speed.",
   },
   {
-    title: "Craft the last mile.",
-    description: "Software is only as good as the experience it delivers. Test the real user path, not just the code.",
+    title: "Test the experience.",
+    description: "I test the actual user journey before shipping, including how it looks, responds and handles mistakes.",
   },
 ];
 

@@ -75,6 +75,6 @@ export function PortraitStudy() {
       </button>
     </div>
     <label className={s.disorderControl}><span>PRECISION</span><input type="range" aria-label="Portrait disorder" min="0" max="100" value={amount} onChange={e=>manualDisorder(Number(e.target.value))}/><span>CHAOS</span></label>
-    <p className={s.formNote}>{amount===0?"The right constraints make creative work coherent.":amount===100?"Clipped highlights. Crushed shadows. Misguided retouching.":"Adjusting the strength of misguided edits, one continuous portrait."}</p>
+    <p className={s.formNote}>{amount===0?"The right constraints keep the portrait balanced.":amount===100?"Clipped highlights. Crushed shadows. Misguided retouching.":"The same portrait with more or less aggressive edits."}</p>
   </div>;
 }
