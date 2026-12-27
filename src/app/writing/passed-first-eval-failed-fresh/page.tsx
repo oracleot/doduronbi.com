@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { previewWriting } from "@/lib/writing/catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import s from "../writing.module.css";
@@ -6,11 +8,13 @@ import { CodeSnippet } from "../CodeSnippet";
 import { SeriesArticles } from "../ArticleContinuation";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "My agent passed the comparative eval. Then I gave it fresh questions. | Damilola Oduronbi",
   description: "Building DDT, part three: held-out evaluations, reproducible release gates, and the limits of a passing score.",
 };
 
 export default function DDTEvaluationArticle(){
+  if (!previewWriting()) notFound();
   return <main className={s.articleMain}>
     <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>
     <header className={s.articleHero}>

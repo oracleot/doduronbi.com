@@ -1,0 +1,40 @@
+{
+  "version": "2026-12-24-site-v1",
+  "entries": [
+    {
+      "id": "hero",
+      "section": "top",
+      "title": "Introduction",
+      "href": "/#top",
+      "text": "Damilola Oduronbi (Dami) builds products and better ways to build them. His public portfolio focuses on software engineering, product thinking and AI-native workflows, from ambiguous problems to working software. The portrait study illustrates how constraints make creative work coherent."
+    },
+    {
+      "id": "practice",
+      "section": "practice",
+      "title": "What I do",
+      "href": "/#practice",
+      "text": "Dami combines product engineering, agent engineering and creative systems. Product engineering turns messy operational workflows into usable software from discovery and design to delivery and verification. Agent engineering focuses on reusable skills, tool boundaries, review loops and cost awareness. Creative systems unite visual identity, interaction and engineering."
+    },
+    {
+      "id": "method",
+      "section": "method",
+      "title": "How I work",
+      "href": "/#method",
+      "text": "Dami's principle is to make the right action easier than the wrong one, then verify the result. He specifies observable outcomes, designs the environment (context, tools and constraints), measures skills and harnesses against a baseline for quality, cost and speed, and tests the real user path. AI is a material, not a substitute for taste."
+    },
+    {
+      "id": "contact",
+      "section": "contact",
+      "title": "Get in touch",
+      "href": "/#contact",
+      "text": "Dami is open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh. His contact section links to email, LinkedIn, GitHub and his résumé. The visitor chooses whether to contact him."
+    },
+    {
+      "id": "writing",
+      "section": "writing",
+      "title": "Writing",
+      "href": "/writing",
+      "text": "Writing is a space for notes on building software, working with AI and design. At this knowledge snapshot, no articles have been published."
+    }
+  ]
+}

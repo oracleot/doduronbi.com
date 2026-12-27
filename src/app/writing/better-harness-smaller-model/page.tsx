@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { previewWriting } from "@/lib/writing/catalog";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
@@ -7,6 +9,7 @@ import { CodeSnippet } from "../CodeSnippet";
 import { NextArticle } from "../ArticleContinuation";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Make the harness earn its place | Damilola Oduronbi",
   description: "Building DDT, part two: how a fixed baseline, bounded tools, model comparisons and cost accounting shaped the agent.",
 };
@@ -15,6 +18,7 @@ const tableCell: CSSProperties = { textAlign: "left", verticalAlign: "top", padd
 const tableHeader = { ...tableCell, fontWeight: 650, background: "var(--surface)" };
 
 export default function BetterHarnessArticle(){
+  if (!previewWriting()) notFound();
   return <main className={s.articleMain}>
     <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>
     <header className={s.articleHero}>

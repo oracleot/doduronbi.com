@@ -1,0 +1,12 @@
+.token { color: var(--code-dark, inherit); }
+:global([data-theme="light"]) .token { color: var(--code-light, inherit); }
+.markdownTable { overflow-x: auto; margin: 1.8em 0; }
+.markdownTable table { width: 100%; border-collapse: collapse; }
+.markdownTable th, .markdownTable td { padding: .65em; border-bottom: 1px solid var(--line); text-align: left; }
+.quote { border-left: 2px solid var(--line); padding-left: 1em; margin: 1.5em 0; color: var(--muted); }
+.inlineCode { font-family: var(--font-geist-mono), monospace; font-size: .85em; background: var(--surface); padding: .12em .25em; overflow-wrap: anywhere; }
+.orderedList { padding-left: 1.5em; list-style: decimal; margin: 0 0 1.5em; }
+.heading3 { font-size: 1.35em; font-weight: 650; line-height: 1.25; margin: 1.4em 0 .5em; scroll-margin-top: 115px; }
+.link { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.image { max-width: 100%; height: auto; }
+.rule { margin: 2em 0; border-color: var(--line); }

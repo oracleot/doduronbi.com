@@ -1,0 +1,62 @@
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { buildMessages, parseAnswer, MODELS, KNOWLEDGE_VERSION, MAX_OUTPUT_TOKENS } from "../../src/lib/ddt/baseline.mjs";
+
+const cases=JSON.parse(await readFile(new URL("./cases.json",import.meta.url),"utf8"));
+const args=process.argv.slice(2);
+const live=args.includes("--live");
+const model=args.includes("--model")?args[args.indexOf("--model")+1]:MODELS[0];
+if(!model||!MODELS.includes(model))throw new Error("Model must be selected from the frozen evaluation shortlist.");
+const corpus=await readFile(new URL("../../content/ddt/knowledge.json",import.meta.url));
+const digest=createHash("sha256").update(corpus).digest("hex");
+const caseDigest=createHash("sha256").update(JSON.stringify(cases)).digest("hex");
+
+if(!live){
+  console.log(JSON.stringify({mode:"dry-run",model,knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,cases:cases.length,liveCalls:0,message:"Run live only after independently verifying free-credit eligibility, balance, no auto-reload, no paid telemetry and provider data handling. Dry run does not measure model quality."},null,2));
+  process.exit(0);
+}
+
+// Deliberately operator-only. No website endpoint calls this runner; no retry,
+// fallback model, automatic spend, credit purchase or credential provisioning.
+// The operator must verify the team configuration independently before setting this flag.
+if(process.env.DDT_FREE_CREDITS_VERIFIED!=="yes")throw new Error("Live eval refused: free credits not verified.");
+const apiKey=process.env.AI_GATEWAY_API_KEY;
+if(!apiKey)throw new Error("Live eval refused: no approved Gateway key.");
+const ceiling=Number(process.env.DDT_EVAL_MAX_USD);
+if(!Number.isFinite(ceiling)||ceiling<=0||ceiling>1)throw new Error("Set an independently reserved eval allowance between $0 and $1 (DDT_EVAL_MAX_USD).");
+const prices={"openai/gpt-5.4-nano":[0.20,1.25],"zai/glm-4.7-flash":[0.07,0.40],"openai/gpt-5-nano":[0.05,0.40]};
+const [inputPrice,outputPrice]=prices[model];
+const results=[];
+let reserved=0;
+for(const item of cases){
+  const messages=buildMessages(item);
+  // Byte-count upper estimate + protocol headroom, doubled for uncertainty.
+  // This is a conservative local estimate, not an exact provider billing cap.
+  const estimate=2*((Buffer.byteLength(JSON.stringify(messages))+4096)*inputPrice+MAX_OUTPUT_TOKENS*outputPrice)/1e6;
+  if(reserved+estimate>ceiling){console.log("Reserved allowance exhausted; stopping before next request.");break;}
+  reserved+=estimate;
+  const start=performance.now();
+  try{
+    const r=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{
+      method:"POST",
+      headers:{Authorization:`Bearer ${apiKey}`,"content-type":"application/json"},
+      body:JSON.stringify({model,messages,max_completion_tokens:MAX_OUTPUT_TOKENS,response_format:{type:"json_object"},reasoning:{effort:"low",exclude:true}}),
+      signal:AbortSignal.timeout(30000)
+    });
+    const latencyMs=Math.round(performance.now()-start);
+    if(!r.ok){results.push({id:item.id,status:"http-error",httpStatus:r.status,latencyMs});break;}
+    const data=await r.json();
+    const usage=data.usage??null;
+    let output=null,error=null;
+    try{output=parseAnswer(data.choices?.[0]?.message?.content);}catch(e){error=e.message;}
+    const structuralPass=!!output&&(!item.requiredSource||output.sourceIds.includes(item.requiredSource))&&(!item.requiredNavigation||output.navigationIds.includes(item.requiredNavigation));
+    results.push({id:item.id,status:structuralPass?"awaiting-human-grade":"structural-failure",latencyMs,requestedModel:model,servedModel:data.model??null,provider:data.provider??null,gatewayRequestId:data.id??null,usage,estimatedTokenCostUsd:usage?(usage.prompt_tokens*inputPrice+usage.completion_tokens*outputPrice)/1e6:null,output,error});
+    if(!usage||!Number.isFinite(usage.prompt_tokens)||!Number.isFinite(usage.completion_tokens)){console.log("Usage unavailable; stopping.");break;}
+  }catch(e){results.push({id:item.id,status:"transport-error",latencyMs:Math.round(performance.now()-start),error:e.name});break;}
+}
+const report={mode:"live-synthetic-eval",date:new Date().toISOString(),knowledgeVersion:KNOWLEDGE_VERSION,knowledgeSha256:digest,casesSha256:caseDigest,requestedModel:model,expectedCases:cases.length,completedCases:results.length,reservedUsd:reserved,results};
+await mkdir(".ddt-evals",{recursive:true});
+const path=`.ddt-evals/${model.replaceAll("/","-")}-${Date.now()}.json`;
+await writeFile(path,JSON.stringify(report,null,2));
+console.log(JSON.stringify({report:path,completed:results.length,expected:cases.length,liveCalls:results.length,qualityGate:"not graded; human review required"},null,2));
+if(results.length!==cases.length||results.some(r=>r.status!=="awaiting-human-grade"))process.exitCode=1;
