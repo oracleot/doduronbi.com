@@ -18,7 +18,7 @@ Most of my client work is private. With DDT I can share how I work as well as th
 
 Before that preview, I’d asked my development assistant to grill me on the idea. What should the agent know about me? Can it make a commitment on my behalf? When should DDT decide which section the visitor means?
 
-We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We kept a record of what we wanted DDT to do: represent me as an AI, use approved public information, and leave actual commitments and navigation to people.
+We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We recorded those decisions: DDT would be clear that it was my AI representative, use only approved public information, leave commitments to me and navigation choices to the visitor.
 
 One of the decisions was about the chat itself. Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section.
 
