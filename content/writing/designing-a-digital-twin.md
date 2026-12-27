@@ -10,7 +10,7 @@ category: ENGINEERING THE PROCESS
 status: draft
 ---
 
-When I saw the first preview of Dami's Digital Twin (DDT), the chat guide for my portfolio, I asked my assistant, “should it not be a normal chat?” There was a context selector and a preview panel. I wanted both gone.
+I wanted Dami's Digital Twin (DDT), the AI chat guide for my portfolio, to use the section a visitor was reading as context for their questions. The first preview included a context selector and a preview panel. I asked my assistant, “should it not be a normal chat?” I wanted both gone.
 
 Most of my client work is private. With DDT I can share how I work as well as the finished product. My portfolio says: **I build products. And better ways to build them.** This series is about how I approach that second bit.
 
