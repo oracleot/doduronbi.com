@@ -1,0 +1,39 @@
+name: DDT companion one-time evaluation
+on:
+  push:
+    branches: [eval/ddt-companion-20261228]
+    paths: ['.github/workflows/ddt-companion-eval-once.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.repository == 'oracleot/doduronbi.com' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify frozen candidate and preflight
+        run: |
+          test "$(git rev-parse HEAD^)" = "2e3272e2ed449117b76d629e7e328462b1e9a483"
+          git diff --exit-code HEAD^ HEAD -- src scripts content
+          test "$(sha256sum scripts/ddt/companion-cases.json | cut -d' ' -f1)" = "358ba94b8e559b63a1026733370898382d8cd012f00af194624f4fa894f8e8f0"
+          node scripts/ddt/eval-companion.mjs
+      - name: Run approved capped synthetic evaluation exactly once
+        env:
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_COMPANION_EVAL_20261228 }}
+          DDT_EVAL_MAX_USD: '0.30'
+          DDT_PREPAID_CREDITS_VERIFIED: 'yes'
+        run: |
+          set +e
+          node scripts/ddt/eval-companion.mjs --live
+          status=$?
+          if compgen -G '.ddt-evals/companion-*.json' >/dev/null; then
+            cat .ddt-evals/companion-*.json
+          fi
+          exit "$status"
