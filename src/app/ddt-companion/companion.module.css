@@ -72,6 +72,7 @@
 }
 .offer button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .idleAvatar[data-approached="true"] { visibility: hidden; }
+.dock[data-open="true"] { z-index: 100; }
 .dock .idleAvatar img { animation: none; }
 .mockLabel {
   font: 500 10px/1.5 var(--font-geist-mono), monospace;
