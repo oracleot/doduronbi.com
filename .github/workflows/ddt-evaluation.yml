@@ -1,7 +1,7 @@
 name: DDT evaluation
 on:
   push:
-    branches: [feat/ddt-evaluation-pipeline]
+    branches: [feat/ddt-evaluation-pipeline, feat/ddt-mini-fresh-pipeline]
     paths:
       - '.github/workflows/ddt-evaluation.yml'
       - 'scripts/ddt-evaluation/**'
@@ -13,7 +13,7 @@ on:
         options: [nano, mini]
         default: mini
       suite:
-        description: 'Synthetic suite (fresh is Nano-only for now)'
+        description: 'Synthetic suite (live fresh is Mini-only)'
         type: choice
         options: [paired, fresh]
         default: paired
@@ -41,19 +41,20 @@ jobs:
           - {model: nano, suite: paired, cap: '0.06'}
           - {model: mini, suite: paired, cap: '0.18'}
           - {model: nano, suite: fresh, cap: '0.29'}
+          - {model: mini, suite: fresh, cap: '0.18'}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 156b7c7d162b0445c39630c725dc6b122afc4654
+          ref: cc57f4ea022d7adbbda1a06514686167af4d7b49
           path: candidate
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: node --test scripts/ddt-evaluation/plan.test.mjs candidate/scripts/ddt/tool-meter.test.mjs
+      - run: node --test scripts/ddt-evaluation/*.test.mjs candidate/scripts/ddt/tool-meter.test.mjs candidate/scripts/ddt/settled-eval-meter.test.mjs
       - run: node scripts/ddt-evaluation/run.mjs
         env:
           EVAL_MODEL: ${{ matrix.model }}
@@ -67,7 +68,7 @@ jobs:
           EVAL_SUITE: ${{ inputs.suite }}
           EVAL_CAP: ${{ inputs.cap }}
   live:
-    if: github.event_name == 'workflow_dispatch' && inputs.live && inputs.suite == 'paired' && github.repository == 'oracleot/doduronbi.com' && github.ref == 'refs/heads/develop' && github.actor == 'oracleot' && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && inputs.live && (inputs.suite == 'paired' || (inputs.suite == 'fresh' && inputs.model == 'mini')) && github.repository == 'oracleot/doduronbi.com' && github.ref == 'refs/heads/develop' && github.actor == 'oracleot' && github.run_attempt == 1
     needs: preflight
     runs-on: ubuntu-latest
     environment: ddt-evaluation
@@ -78,7 +79,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 156b7c7d162b0445c39630c725dc6b122afc4654
+          ref: cc57f4ea022d7adbbda1a06514686167af4d7b49
           path: candidate
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
