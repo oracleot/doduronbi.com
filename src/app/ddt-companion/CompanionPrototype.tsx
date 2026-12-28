@@ -11,15 +11,15 @@ import { CompanionChat } from "./CompanionChat";
 import { useCompanionChat } from "./useCompanionChat";
 import { useCompanion } from "./useCompanion";
 
-export default function CompanionPrototype() {
+export default function CompanionPrototype({ publicBeta = false }: {publicBeta?: boolean}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [phone, setPhone] = useState(false);
-  const chat = useCompanionChat();
+  const chat = useCompanionChat(publicBeta);
   const [footerVisible, setFooterVisible] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
-  const { offer, enabled, dismiss, changeEnabled } = useCompanion(pathname, open || chat.busy || !!chat.pending || (chat.mode !== "mock" && chat.mode !== "live"), launcher);
+  const { offer, enabled, dismiss, changeEnabled } = useCompanion(pathname, open || chat.busy || !!chat.pending || (chat.mode !== "mock" && chat.mode !== "live" && chat.mode !== "beta" && !(publicBeta && chat.mode === "static")), launcher);
   const entry = knowledge.entries.find(item => item.section === offer?.section);
 
   useEffect(() => {
@@ -56,9 +56,9 @@ export default function CompanionPrototype() {
   const decline = useCallback(() => { dismiss(true); }, [dismiss]);
 
   return <>
-    {offer && entry && !open && <CompanionOffer offer={offer} label={entry.title} onYes={accept} onNo={decline} onDisable={() => changeEnabled(false)} launcher={launcher} />}
+    {offer && entry && !open && <CompanionOffer offer={offer} label={entry.title} publicBeta={chat.mode === "beta"} onYes={accept} onNo={decline} onDisable={() => changeEnabled(false)} launcher={launcher} />}
     <aside className={s.agentDock + " " + css.dock} data-companion-ui data-footer-visible={footerVisible && !offer} data-open={open} data-fullscreen={open && (phone || expanded)} aria-label="Dami’s Digital Twin">
-      {open && <CompanionChat chat={chat} enabled={enabled} changeEnabled={changeEnabled} onClose={close} expanded={expanded} setExpanded={setExpanded} fullScreen={phone || expanded} />}
+      {open && <CompanionChat chat={chat} publicBeta={publicBeta} enabled={enabled} changeEnabled={changeEnabled} onClose={close} expanded={expanded} setExpanded={setExpanded} fullScreen={phone || expanded} />}
       <button ref={launcher} className={s.agentLauncher} aria-label="Engage DDT, Dami’s Digital Twin" aria-expanded={open} aria-controls={open ? "companion-chat" : undefined} type="button" onClick={openChat}>
         <span className={s.agentAvatar + " " + css.idleAvatar} data-approached={!!offer} aria-hidden="true">
           <Image src="/images/dami-bot.webp" width={80} height={80} alt="" className={s.agentCharacter} />

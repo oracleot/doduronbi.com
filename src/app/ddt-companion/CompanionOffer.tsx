@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import css from "./companion.module.css";
 
@@ -8,13 +9,14 @@ type Offer = { section: string; point: { x: number; y: number } | null };
 type Props = {
   offer: Offer;
   label: string;
+  publicBeta?: boolean;
   onYes: () => void;
   onNo: () => void;
   onDisable: () => void;
   launcher: React.RefObject<HTMLButtonElement | null>;
 };
 
-export function CompanionOffer({ offer, label, onYes, onNo, onDisable, launcher }: Props) {
+export function CompanionOffer({ offer, label, publicBeta = false, onYes, onNo, onDisable, launcher }: Props) {
   const card = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const position = () => {
@@ -62,6 +64,7 @@ export function CompanionOffer({ offer, label, onYes, onNo, onDisable, launcher 
       <div className={css.bubble}>
         <span className={css.kicker}>DDT · {label}</span>
         <p aria-live="polite">Want me to explain this section?</p>
+        {publicBeta && <div className={css.offerPrivacy}>Live AI beta · Section question sent to an AI provider. <Link href="/ddt-privacy">Privacy</Link></div>}
         <div className={css.offerActions}>
           <button type="button" className={css.primary} onClick={onYes}>Yes, please</button>
           <button type="button" onClick={onNo}>No, thanks</button>

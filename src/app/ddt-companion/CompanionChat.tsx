@@ -10,6 +10,7 @@ import type { useCompanionChat } from "./useCompanionChat";
 
 type Props = {
   chat: ReturnType<typeof useCompanionChat>;
+  publicBeta: boolean;
   onClose: () => void;
   enabled: boolean;
   changeEnabled: (enabled: boolean) => void;
@@ -18,9 +19,9 @@ type Props = {
   fullScreen: boolean;
 };
 
-export function CompanionChat({ chat, onClose, enabled, changeEnabled, expanded, setExpanded, fullScreen }: Props) {
+export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnabled, expanded, setExpanded, fullScreen }: Props) {
   const { turns, mode, access, setAccess, busy, error, pending, reset } = chat;
-  const canSend = !busy && !pending && (mode === "mock" || mode === "live");
+  const canSend = !busy && !pending && (mode === "mock" || mode === "live" || mode === "beta" || (publicBeta && mode === "static"));
   const [draft, setDraft] = useState("");
   const panel = useRef<HTMLDivElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
@@ -96,7 +97,8 @@ export function CompanionChat({ chat, onClose, enabled, changeEnabled, expanded,
       </div>
     </div>
     <div className={s.chatBottom}>
-      <p className={css.mockLabel}>{mode === "mock" ? "PREVIEW SIMULATION · No live model or paid calls" : mode === "live" ? "PROTECTED LIVE PREVIEW · GPT-5.4 Nano" : mode === "loading" ? "Checking answer availability…" : "Live answers unavailable"}</p>
+      <p className={css.mockLabel}>{mode === "mock" ? "PREVIEW SIMULATION · No live model or paid calls" : mode === "live" ? "PROTECTED LIVE PREVIEW · GPT-5.4 Nano" : mode === "beta" ? "PUBLIC BETA · Live AI" : publicBeta && mode === "static" ? "STATIC PORTFOLIO GUIDE · No live AI" : mode === "loading" ? "Checking answer availability…" : "Live answers unavailable"}</p>
+      {mode === "beta" && <p className={s.chatNotice}>Questions and recent messages are sent to an AI provider. DDT does not save chats; don’t share personal or confidential information. <Link href="/ddt-privacy" onClick={onClose}>Privacy</Link></p>}
       {mode === "live" && <div className={css.access}>
         <label htmlFor="companion-access">Preview access code</label>
         <input id="companion-access" type="password" autoComplete="off" maxLength={128} value={access} disabled={busy} onChange={event => setAccess(event.target.value)} />
@@ -111,7 +113,7 @@ export function CompanionChat({ chat, onClose, enabled, changeEnabled, expanded,
         <button className={s.chatSend} type="submit" disabled={!canSend || !draft.trim()} aria-label="Send message">↑</button>
       </form>
       <div className={s.chatFineprint}>
-        <span>{mode === "live" ? "Questions and recent messages sent to model provider; no app chat storage. Avoid private information.": "Simulated answers · no chat storage"}</span>
+        <span>{mode === "live" ? "Questions and recent messages sent to model provider; no app chat storage. Avoid private information." : mode === "beta" ? "Public beta · No app chat storage" : publicBeta && mode === "static" ? "Predefined answers · No chat storage" : "Simulated answers · no chat storage"}</span>
         <button type="button" onClick={() => changeEnabled(!enabled)}>{enabled ? "Turn off proactive offers" : "Turn on proactive offers"}</button>
       </div>
     </div>

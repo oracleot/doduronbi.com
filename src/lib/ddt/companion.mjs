@@ -56,3 +56,8 @@ export function companionPrototypeEnabled(env) {
   return env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "feat/ddt-companion-experience" ||
     !env.VERCEL_ENV && env.NODE_ENV === "development" && env.DDT_COMPANION_PROTOTYPE === "1";
 }
+
+/** Client feature selection only; the API independently validates all beta authority. */
+export function companionPublicBetaEnabled(env) {
+  return env.VERCEL_ENV === "production" && env.VERCEL_GIT_COMMIT_REF === "main" && env.DDT_BETA_MODE === "public";
+}

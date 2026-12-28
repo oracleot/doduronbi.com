@@ -90,13 +90,13 @@ function mockModel(input){
     return {choices:[{message:{content:JSON.stringify({answer:"Preview simulation (no model call). "+selected.text,sourceIds:[selected.id],navigationIds:[]})}}]};
   };
 }
-export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={}}){
+export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={},model=MODEL}){
   let calls=0;
   const guardedFetch=(...args)=>fetchImpl(args[0],{...args[1],redirect:"error",cache:"no-store"});
   return async original=>{
     const payload={...original,...gatewayOptions};
-    if(calls>=MAX_MODEL_CALLS||payload.model!==MODEL||Buffer.byteLength(JSON.stringify(payload))>MAX_MODEL_BYTES)throw new RequestError("unavailable",503);
-    const estimate=Math.ceil(estimateRequest(payload,MODEL)*1e6);
+    if(calls>=MAX_MODEL_CALLS||payload.model!==model||Buffer.byteLength(JSON.stringify(payload))>MAX_MODEL_BYTES)throw new RequestError("unavailable",503);
+    const estimate=Math.ceil(estimateRequest(payload,model)*1e6);
     if(!calls)await verifyCredits({key:settings.gatewayKey,ceiling:settings.capMicros/1e6,fetchImpl:guardedFetch});
     const owner=randomUUID();
     // Durable atomic reserve BEFORE provider I/O. No retry, no refund.
@@ -106,7 +106,7 @@ export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={}}){
     const response=await guardedFetch(GATEWAY,{method:"POST",headers:{Authorization:"Bearer "+settings.gatewayKey,"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new RequestError("unavailable",503);
     const result=await response.json();
-    if(result.model!==MODEL)throw new RequestError("unavailable",503);
+    if(result.model!==model)throw new RequestError("unavailable",503);
     const billed=Math.ceil(receipt(result.usage)*1e6);
     if(billed>estimate)throw new RequestError("unavailable",503);
     await quota.settle(billed,owner);
