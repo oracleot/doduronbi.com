@@ -4,6 +4,9 @@
 export const LEDGER_KEY="ddt:preview:{ddt-preview-v1}:ledger";
 export const RATE_GLOBAL_KEY="ddt:preview:{ddt-preview-v1}:rate:global";
 const RATE_PREFIX="ddt:preview:{ddt-preview-v1}:rate:visitor:";
+export const COMPANION_LEDGER_KEY="ddt:companion:{ddt-companion-v1}:ledger";
+const COMPANION_GLOBAL_KEY="ddt:companion:{ddt-companion-v1}:rate:global";
+const COMPANION_RATE_PREFIX="ddt:companion:{ddt-companion-v1}:rate:visitor:";
 export const GLOBAL_RATE=12;
 export const VISITOR_RATE=4;
 export const RATE_SECONDS=60;
@@ -59,7 +62,11 @@ redis.call('HSET',KEYS[1],'pending','','pendingMicros',0)
 return 'ok'
 `;
 function checkedInteger(n){return Number.isSafeInteger(n)&&n>=0;}
-export function quotaFromCommand({command,capMicros}){
+export function quotaFromCommand({command,capMicros,namespace="preview"}){
+  if(!["preview","companion"].includes(namespace))throw new QuotaError("ledger-unavailable");
+  const [ledger,global,visitorPrefix]=namespace==="companion"
+    ? [COMPANION_LEDGER_KEY,COMPANION_GLOBAL_KEY,COMPANION_RATE_PREFIX]
+    : [LEDGER_KEY,RATE_GLOBAL_KEY,RATE_PREFIX];
   if(typeof command!=="function"||!checkedInteger(capMicros)||capMicros<1||capMicros>1000000)throw new QuotaError("ledger-unavailable");
   const evaluate=async(script,keys,args)=>{
     let result;
@@ -70,22 +77,22 @@ export function quotaFromCommand({command,capMicros}){
   return {
     admit(visitor){
       if(!/^[a-f0-9]{64}$/.test(visitor))throw new QuotaError("ledger-unavailable");
-      return evaluate(RATE_SCRIPT,[LEDGER_KEY,RATE_GLOBAL_KEY,RATE_PREFIX+visitor],[capMicros,GLOBAL_RATE,VISITOR_RATE,RATE_SECONDS]);
+      return evaluate(RATE_SCRIPT,[ledger,global,visitorPrefix],[capMicros,GLOBAL_RATE,VISITOR_RATE,RATE_SECONDS]);
     },
     reserve(micros,owner){
       if(!checkedInteger(micros)||micros<1||!/^[0-9a-f-]{36}$/.test(owner))throw new QuotaError("ledger-unavailable");
-      return evaluate(RESERVE_SCRIPT,[LEDGER_KEY],[capMicros,micros,owner]);
+      return evaluate(RESERVE_SCRIPT,[ledger],[capMicros,micros,owner]);
     },
     settle(micros,owner){
       if(!checkedInteger(micros)||!/^[0-9a-f-]{36}$/.test(owner))throw new QuotaError("receipt-unverified");
-      return evaluate(SETTLE_SCRIPT,[LEDGER_KEY],[capMicros,micros,owner]);
+      return evaluate(SETTLE_SCRIPT,[ledger],[capMicros,micros,owner]);
     }
   };
 }
-export function createRedisQuota({url,token,capMicros,fetchImpl=fetch}){
+export function createRedisQuota({url,token,capMicros,fetchImpl=fetch,namespace="preview"}){
   let u;try{u=new URL(url);}catch{throw new QuotaError("ledger-unavailable");}
   if(u.protocol!=="https:"||!u.hostname.endsWith(".upstash.io")||u.username||u.password||u.port||u.pathname!=="/"||u.search||u.hash||typeof token!=="string"||!token.trim())throw new QuotaError("ledger-unavailable");
-  return quotaFromCommand({capMicros,command:async args=>{
+  return quotaFromCommand({capMicros,namespace,command:async args=>{
     const r=await fetchImpl(u.origin,{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(args),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(4000)});
     if(!r.ok)throw new QuotaError("ledger-unavailable");
     const data=await r.json();

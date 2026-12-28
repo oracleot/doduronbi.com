@@ -107,3 +107,20 @@
   .offerAvatar { display: none; }
   .offer { width: min(260px, calc(100vw - 24px)); }
 }
+.access {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.access input, .access button {
+  color: var(--text);
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px;
+}
+.access input { flex: 1; min-width: 70px; }
+.access button:disabled { opacity: .5; }
