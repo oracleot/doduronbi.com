@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createBetaHandler,betaSettings,betaSelected,BETA_BRANCH} from "../../src/lib/ddt/beta-handler.mjs";
+import {createBetaHandler,betaSettings,betaSelected,BETA_BRANCH,BETA_MODEL} from "../../src/lib/ddt/beta-handler.mjs";
 import {createPreviewHandler,MODEL} from "../../src/lib/ddt/preview-handler.mjs";
+import {acceptedOfferQuestion} from "../../src/lib/ddt/companion-agent.mjs";
+import {estimateRequest} from "./tool-meter.mjs";
 import {QuotaError} from "../../src/lib/ddt/preview-quota.mjs";
 import {mapPreviewAnswer,parsePreviewMode} from "../../src/lib/ddt/preview-client.mjs";
 import knowledge from "../../content/ddt/knowledge.json" with {type:"json"};
@@ -19,25 +21,26 @@ function post(cookie,body=q,headers={},url=origin){
  return new Request(url+"/api/ddt",{method:"POST",headers:{"content-type":"application/json",origin:url,cookie,"x-vercel-forwarded-for":"203.0.113.4",...headers},body:JSON.stringify(body)});
 }
 function simulation(opts={}){
- const ops=[];
- const quotaFactory=()=>({
+ const ops=[],payloads=[],reserves=[];
+ const expectedModel=opts.env?.DDT_BETA_MODE==="canary"?MODEL:BETA_MODEL;
+ const quotaFactory=settings=>{assert.equal(settings.capMicros,1000000);assert.equal(settings.startsAt,now-1);assert.equal(settings.endsAt,now+604799);return ({
   async admit(ip,sess){assert.match(ip,/^[a-f0-9]{64}$/);assert.match(sess,/^[a-f0-9]{64}$/);assert.notEqual(ip,sess);ops.push("admit");if(opts.admit)throw new QuotaError(opts.admit);},
-  async reserve(amount,id){assert.ok(amount>250);assert.match(id,/^[0-9a-f-]{36}$/);ops.push("reserve");if(opts.reserve)throw new QuotaError(opts.reserve);},
+  async reserve(amount,id){assert.ok(amount>250);assert.match(id,/^[0-9a-f-]{36}$/);reserves.push(amount);ops.push("reserve");if(opts.reserve)throw new QuotaError(opts.reserve);},
   async settle(amount,id){assert.equal(amount,250);assert.match(id,/^[0-9a-f-]{36}$/);ops.push("settle");if(opts.settle)throw new QuotaError(opts.settle);}
- });
+ });};
  const fetchImpl=async(url,options)=>{
   assert.equal(options.redirect,"error");
   assert.equal(options.headers.Authorization,"Bearer test-gateway");
   if(url.endsWith("/credits")){ops.push("credits");return Response.json({balance:9.9});}
   assert.equal(url,"https://ai-gateway.vercel.sh/v1/chat/completions");
-  const data=JSON.parse(options.body);assert.equal(data.model,MODEL);assert.equal(data.max_completion_tokens,512);
+  const data=JSON.parse(options.body);assert.equal(data.model,expectedModel);payloads.push(data);assert.equal(data.max_completion_tokens,512);
   assert.deepEqual(data.providerOptions,{gateway:{zeroDataRetention:true,disallowPromptTraining:true}});
   assert.doesNotMatch(options.body,/test-gateway|test-redis|203\.0\.113|__Host-ddt-beta/);
   ops.push("gateway");
-  return Response.json({model:opts.model??MODEL,usage:opts.badReceipt?null:{prompt_tokens:900,completion_tokens:70,is_byok:false,cost:.00025,gateway_cost:.00025,market_cost:.00025},choices:[{message:{content:JSON.stringify({answer:"He verifies the real user path.",sourceIds:["method"],navigationIds:[]})}}]});
+  return Response.json({model:opts.model??expectedModel,usage:opts.badReceipt?null:{prompt_tokens:900,completion_tokens:70,is_byok:false,cost:.00025,gateway_cost:.00025,market_cost:.00025},choices:[{message:{content:JSON.stringify({answer:"He verifies the real user path.",sourceIds:["method"],navigationIds:[]})}}]});
  };
  const handler=createBetaHandler({env:opts.env??env,now:()=>opts.now??now,fetchImpl,quotaFactory});
- return {handler,ops};
+ return {handler,ops,payloads,reserves};
 }
 test("beta enablement requires exact production origin, branch, explicit config and fixed seven-day maximum",async()=>{
  assert.equal(betaSelected(env),true);assert.equal(betaSettings(env).mode,"beta");
@@ -52,7 +55,7 @@ test("anonymous beta issues only signed short-lived HttpOnly cookie and rejects 
  const h=createBetaHandler({env,now:()=>now,fetchImpl:never,quotaFactory:never});
  const cookie=reqCookie(h);
  const existing=h.get(new Request(origin+"/api/ddt",{headers:{cookie}}));
- assert.deepEqual(await existing.json(),{mode:"beta"});assert.equal(existing.headers.get("set-cookie"),null);
+ assert.deepEqual(await existing.json(),{mode:"beta",endsAt:now+604799});assert.equal(existing.headers.get("set-cookie"),null);
  assert.equal((await h.post(post(""))).status,401);
  assert.equal((await h.post(post(cookie.slice(0,-1)+(cookie.endsWith("a")?"b":"a")))).status,401);
  assert.equal((await h.post(post(cookie+"; "+cookie))).status,401);
@@ -65,11 +68,13 @@ test("canary confined to exact beta preview and owner bearer token",async()=>{
  const url="https://beta-canary.vercel.app",access="b".repeat(64);
  const config={...env,VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:BETA_BRANCH,DDT_BETA_MODE:"canary",DDT_BETA_ORIGIN:url,DDT_BETA_CANARY_ACCESS_TOKEN:access};
  assert.equal(betaSettings(config).mode,"live");
- const {handler,ops}=simulation({env:config});
+ const {handler,ops,payloads}=simulation({env:config});
  const cookie=reqCookie(handler,url);
+ assert.deepEqual(await handler.get(new Request(url+"/api/ddt")).json(),{mode:"live"});
  assert.equal((await handler.post(post(cookie,q,{},url))).status,401);
  assert.equal((await handler.post(post(cookie,q,{Authorization:"Bearer "+access},url))).status,200);
  assert.deepEqual(ops,["admit","credits","reserve","gateway","settle"]);
+ assert.match(payloads[0].messages[0].content,/CURRENT PIN: method/);
 });
 test("anonymous paid path verifies credits, reserves then settles receipt with request-level privacy filters",async()=>{
  const {handler,ops}=simulation();const cookie=reqCookie(handler);
@@ -85,4 +90,33 @@ test("expiry, cap, and rate failures do not trigger new provider requests; no re
  const {handler,ops}=simulation({now:now+604799});
  assert.deepEqual(await handler.get(new Request(origin+"/api/ddt")).json(),{mode:"static"});
  assert.equal((await handler.post(post(""))).status,429);assert.deepEqual(ops,[]);
+});
+
+
+test("public Mini beta retains exact ledger configuration and ignores ordinary viewport",async()=>{
+ const {handler,ops,payloads,reserves}=simulation();const cookie=reqCookie(handler);
+ const response=await handler.post(post(cookie,{...q,section:"writing"}));assert.equal(response.status,200);
+ assert.match(payloads[0].messages[0].content,/NO ACTIVE SECTION/);
+ assert.match(payloads[0].messages[0].content,/APP EVIDENCE CUES/);
+ assert.equal(reserves[0],Math.ceil(estimateRequest(payloads[0],BETA_MODEL)*1e6));
+ assert.equal(reserves[0],Math.ceil(2*((Buffer.byteLength(JSON.stringify(payloads[0]))+4096)*.75+512*4.5)));
+ assert.deepEqual(ops,["admit","credits","reserve","gateway","settle"]);
+});
+test("public named invitation must be exact, is validated before admission, and starts a clean context",async()=>{
+ const {handler,ops,payloads}=simulation();const cookie=reqCookie(handler);
+ const offer={section:"method",engagement:"explain",question:acceptedOfferQuestion("method"),history:[{role:"user",content:"Prior question"},{role:"assistant",content:"Prior answer"}]};
+ for(const invalid of [{...offer,question:"Explain everything else"},{...offer,section:"writing"}]){
+  assert.equal((await handler.post(post(cookie,invalid))).status,400);
+ }
+ assert.deepEqual(ops,[]);
+ assert.equal((await handler.post(post(cookie,offer))).status,200);
+ assert.match(payloads[0].messages[0].content,/INVITED SECTION: method/);
+ assert.deepEqual(payloads[0].messages.slice(1),[{role:"user",content:offer.question}]);
+});
+test("Mini beta rejects a Nano receipt or unknown billing without settling the existing reservation",async()=>{
+ for(const opts of [{model:MODEL},{badReceipt:true}]){
+  const {handler,ops}=simulation(opts);
+  assert.equal((await handler.post(post(reqCookie(handler)))).status,503);
+  assert.deepEqual(ops,["admit","credits","reserve","gateway"]);
+ }
 });

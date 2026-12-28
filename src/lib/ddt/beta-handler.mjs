@@ -1,9 +1,11 @@
 import {createHmac,randomBytes,timingSafeEqual} from "node:crypto";
 import {runV3Turn} from "./tool-agent-v3.mjs";
+import {runCompanionTurn,acceptedOfferQuestion} from "./companion-agent.mjs";
 import {MODEL,RequestError,bodyInput,present,liveCompletion,visitorHash,authorized} from "./preview-handler.mjs";
 import {createBetaQuota,BETA_CAP_MICROS} from "./beta-quota.mjs";
 import {QuotaError} from "./preview-quota.mjs";
 
+export const BETA_MODEL="openai/gpt-5.4-mini";
 export const BETA_BRANCH="feat/ddt-public-beta";
 // The apex redirects (308) to www on the Vercel production domain.
 const PROD_ORIGIN="https://www.doduronbi.com";
@@ -61,7 +63,7 @@ export function createBetaHandler({env=process.env,fetchImpl=fetch,quotaFactory=
       if(!settings)return send(503,{mode:"unavailable"});
       if(!active())return send(200,{mode:"static"});
       const cookie=session(request,settings,now())?{}:{"Set-Cookie":issuedCookie(settings,now())};
-      return send(200,{mode:settings.mode},cookie);
+      return send(200,{mode:settings.mode,...(settings.mode==="beta"?{endsAt:settings.endsAt}:{})},cookie);
     },
     async post(request){
       if(!settings)return send(503,{error:"unavailable"});
@@ -73,12 +75,16 @@ export function createBetaHandler({env=process.env,fetchImpl=fetch,quotaFactory=
       try{
         const visitor=visitorHash(request,"beta-ip:"+settings.secret);
         const input=await bodyInput(request);
+        const publicCompanion=settings.mode==="beta";
+        if(publicCompanion&&input.engagement==="explain"&&input.question!==acceptedOfferQuestion(input.section))throw new RequestError("invalid-request",400);
         const quota=quotaFactory({url:settings.redisUrl,token:settings.redisToken,capMicros:settings.capMicros,startsAt:settings.startsAt,endsAt:settings.endsAt,fetchImpl});
         await quota.admit(visitor,visitorSession);
         // Explicit request-level privacy restrictions; no provider-run external
         // tools, no BYOK, no app transcript persistence. Do not silently relax.
         const gatewayOptions={providerOptions:{gateway:{zeroDataRetention:true,disallowPromptTraining:true}}};
-        const result=await runV3Turn(input,MODEL,liveCompletion({settings,quota,fetchImpl,gatewayOptions}));
+        const model=publicCompanion?BETA_MODEL:MODEL;
+        const runTurn=publicCompanion?runCompanionTurn:runV3Turn;
+        const result=await runTurn(input,model,liveCompletion({settings,quota,fetchImpl,gatewayOptions,model}));
         return send(200,{mode:settings.mode,output:present(result.output)});
       }catch(e){
         if(e instanceof RequestError)return send(e.status,{error:e.message});

@@ -26,15 +26,15 @@ function liveSettings(env){
      typeof token!=="string"||!token.trim()||!/^\d{1,7}$/.test(env.DDT_PREVIEW_CAP_MICRO_USD??"")||!Number.isSafeInteger(cap)||cap<1||cap>1000000||env.DDT_PREVIEW_CREDITS_VERIFIED!=="yes")return null;
   return {origin:origin.origin,access,gatewayKey,redisUrl:redis.origin,redisToken:token,capMicros:cap};
 }
-export function previewMode(env){
+export function previewMode(env,branch=PREVIEW_BRANCH){
   // No environment flag can enable inference on production or another branch.
-  if(env.VERCEL_ENV==="preview"&&env.VERCEL_GIT_COMMIT_REF===PREVIEW_BRANCH){
+  if(env.VERCEL_ENV==="preview"&&env.VERCEL_GIT_COMMIT_REF===branch){
     if(env.DDT_PREVIEW_MODE==="live")return liveSettings(env)?"live":"unavailable";
     if(env.DDT_PREVIEW_MODE==="off")return "static";
     if(env.DDT_PREVIEW_MODE&&env.DDT_PREVIEW_MODE!=="mock")return "unavailable";
     return "mock"; // Safe synthetic preview, never calls external services.
   }
-  if(env.VERCEL_ENV==="preview"&&env.VERCEL_GIT_COMMIT_REF==="feat/ddt-public-beta")return "mock";
+  if(branch===PREVIEW_BRANCH&&env.VERCEL_ENV==="preview"&&env.VERCEL_GIT_COMMIT_REF==="feat/ddt-public-beta")return "mock";
   if(!env.VERCEL_ENV&&env.NODE_ENV==="development"&&env.DDT_PREVIEW_MODE==="mock")return "mock";
   return "static";
 }
@@ -90,13 +90,13 @@ function mockModel(input){
     return {choices:[{message:{content:JSON.stringify({answer:"Preview simulation (no model call). "+selected.text,sourceIds:[selected.id],navigationIds:[]})}}]};
   };
 }
-export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={}}){
+export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={},model=MODEL}){
   let calls=0;
   const guardedFetch=(...args)=>fetchImpl(args[0],{...args[1],redirect:"error",cache:"no-store"});
   return async original=>{
     const payload={...original,...gatewayOptions};
-    if(calls>=MAX_MODEL_CALLS||payload.model!==MODEL||Buffer.byteLength(JSON.stringify(payload))>MAX_MODEL_BYTES)throw new RequestError("unavailable",503);
-    const estimate=Math.ceil(estimateRequest(payload,MODEL)*1e6);
+    if(calls>=MAX_MODEL_CALLS||payload.model!==model||Buffer.byteLength(JSON.stringify(payload))>MAX_MODEL_BYTES)throw new RequestError("unavailable",503);
+    const estimate=Math.ceil(estimateRequest(payload,model)*1e6);
     if(!calls)await verifyCredits({key:settings.gatewayKey,ceiling:settings.capMicros/1e6,fetchImpl:guardedFetch});
     const owner=randomUUID();
     // Durable atomic reserve BEFORE provider I/O. No retry, no refund.
@@ -106,18 +106,21 @@ export function liveCompletion({settings,quota,fetchImpl,gatewayOptions={}}){
     const response=await guardedFetch(GATEWAY,{method:"POST",headers:{Authorization:"Bearer "+settings.gatewayKey,"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw new RequestError("unavailable",503);
     const result=await response.json();
-    if(result.model!==MODEL)throw new RequestError("unavailable",503);
+    if(result.model!==model)throw new RequestError("unavailable",503);
     const billed=Math.ceil(receipt(result.usage)*1e6);
     if(billed>estimate)throw new RequestError("unavailable",503);
     await quota.settle(billed,owner);
     return result;
   };
 }
-export function createPreviewHandler({env=process.env,fetchImpl=fetch,quotaFactory=createRedisQuota}={}){
+export function createPreviewHandler({
+  env=process.env,fetchImpl=fetch,quotaFactory=createRedisQuota,
+  branch=PREVIEW_BRANCH,runTurn=runV3Turn,simulation=mockModel,gatewayOptions={},validate=()=>{}
+}={}){
   return {
-    get(){return send(200,{mode:previewMode(env)});},
+    get(){return send(200,{mode:previewMode(env,branch)});},
     async post(request){
-      const mode=previewMode(env);
+      const mode=previewMode(env,branch);
       if(mode==="static")return send(404,{error:"not-available"});
       if(mode==="unavailable")return send(503,{error:"unavailable"});
       const settings=mode==="live"?liveSettings(env):null;
@@ -125,14 +128,15 @@ export function createPreviewHandler({env=process.env,fetchImpl=fetch,quotaFacto
       if(mode==="live"&&!authorized(request,settings.access))return send(401,{error:"preview-access-required"});
       try{
         const input=await bodyInput(request);
+        validate(input);
         if(mode==="mock"){
-          const result=await runV3Turn(input,MODEL,mockModel(input));
+          const result=await runTurn(input,MODEL,simulation(input));
           return send(200,{mode:"mock",output:present(result.output)});
         }
         const visitor=visitorHash(request,settings.access);
         const quota=quotaFactory({url:settings.redisUrl,token:settings.redisToken,capMicros:settings.capMicros,fetchImpl});
         await quota.admit(visitor); // Includes local model-free turns.
-        const result=await runV3Turn(input,MODEL,liveCompletion({settings,quota,fetchImpl}));
+        const result=await runTurn(input,MODEL,liveCompletion({settings,quota,fetchImpl,gatewayOptions}));
         return send(200,{mode:"live",output:present(result.output)});
       }catch(e){
         if(e instanceof RequestError)return send(e.status,{error:e.message});
