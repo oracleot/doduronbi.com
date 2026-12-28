@@ -8,15 +8,16 @@ After review, the owner creates a dedicated AI Gateway key with a lifetime spend
 
 ## Run
 
-In GitHub Actions, choose **DDT evaluation**, use `develop`, and select the model, suite, and explicitly approved cap. The default is dry only. Live requires choosing the live checkbox, and the workflow accepts only the authenticated repository owner on the trusted branch. Existing credits only; no auto-reload, no automatic paid retries. One job at a time. Monitor actual key spend and revoke/rotate when the lifetime budget or expiration is reached.
+In GitHub Actions, choose **DDT evaluation**, use `develop`, and select the model, suite, and explicitly approved cap. The default is dry only. Only the owner can approve the required environment deployment; the protected environment permits develop only and forbids admin bypass. Live requires choosing the live checkbox, and the workflow accepts only the authenticated repository owner on the trusted branch. Existing credits only; no auto-reload, no automatic paid retries. One job at a time. Monitor actual key spend and revoke/rotate when the lifetime budget or expiration is reached.
 
 | Model | Suite | Conservative maximum |
 | --- | --- | --- |
 | Nano | Paired, 4 cases | $0.06 |
 | Mini | Paired, 4 cases | $0.18 |
-| Nano | Fresh, 20 turns | $0.29 |
+| Nano | Fresh, 20 turns (dry only) | $0.29 |
+| Mini | Fresh, 20 turns | $0.18 |
 
-Mini fresh is not enabled; its worst-case bounds must be measured and separately approved. Fresh live execution is disabled in both the workflow and runner until a reviewed change records a paired semantic pass. The preflight uses mock transport, unchanged question and corpus hashes, and verified model-specific prices. It fails before inference if the selected cap is insufficient. The provider cap is a backstop, not the per-run budget. The runner conservatively reserves before every outbound model call and checks billed receipts.
+Mini passed the four paired cases; fresh Mini is available after separate explicit approval. Nano fresh remains dry only. Mini fresh reserves at most $0.047616 per call against verified billed plus pending, releases only after a verified receipt and holds the reservation on uncertain billing. It stops before any unaffordable request; an incomplete holdout fails, with no retry. Cumulative synthetic reservation ($1.023213) is diagnostic, not billed spend; it is not the run ceiling. The preflight uses mock transport, unchanged question and corpus hashes, and verified model-specific prices. It fails before inference if the selected cap is insufficient. The provider cap is a backstop, not the per-run budget. The runner conservatively reserves before every outbound model call and checks billed receipts.
 
 ## Review and repeat
 
