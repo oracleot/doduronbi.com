@@ -5,7 +5,7 @@ import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {preflightWithinCap,reportWithinCap,assessReport} from "./report-bounds.mjs";
 
-const CANDIDATE="fb156fef8a9948a781a5ac0ba02163f012f170e7";
+const CANDIDATE="6b814fee7c9eb0465657e759c4021cd05ac90c11";
 const METER="cc57f4ea022d7adbbda1a06514686167af4d7b49";
 const KNOWLEDGE="9ef878f33d7d44aa40a12a9ff959757478d8b7347fee8b6a1b071cad296f6a4f";
 const model="openai/gpt-5.4-mini";

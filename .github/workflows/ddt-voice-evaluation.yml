@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: fb156fef8a9948a781a5ac0ba02163f012f170e7
+          ref: 6b814fee7c9eb0465657e759c4021cd05ac90c11
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: fb156fef8a9948a781a5ac0ba02163f012f170e7
+          ref: 6b814fee7c9eb0465657e759c4021cd05ac90c11
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
