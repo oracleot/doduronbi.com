@@ -149,7 +149,10 @@ test("companion voice distinguishes DDT from Dami and allows a source-free conve
     assert.match(system, /AI representative, not Dami/);
     assert.match(system, /Use first person for yourself and third person for Dami/);
     assert.match(system, /Resolve who the visitor means; clarify if it matters/);
-    assert.match(system, /purely conversational replies need no sources or navigation/);
+    assert.match(system, /Purely conversational or identity-only replies need no sources or navigation/);
+    assert.match(system, /short, warm and natural/);
+    assert.match(system, /don't introduce yourself or repeat your identity unless relevant/);
+    assert.match(system, /not an unsolicited biography, contact details or role availability/);
     assert.match(system, /approved evidence below for factual claims about Dami/);
     assert.doesNotMatch(system, /Speak in third person/);
     assert.deepEqual(payload.messages.at(-1), {role:"user",content:question});
