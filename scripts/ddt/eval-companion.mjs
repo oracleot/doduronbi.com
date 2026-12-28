@@ -6,8 +6,8 @@ import {MAX_MODEL_CALLS} from "../../src/lib/ddt/tool-agent-v3.mjs";
 import {createMeter,estimateRequest,verifyCredits,summarizeTrace,MeterError} from "./tool-meter.mjs";
 
 const live=process.argv.includes("--live");
-const suiteName=process.argv.find(arg=>arg.startsWith("--suite="))?.split("=")[1]??"fresh-v2";
-const suiteFile={"regression-v1":"./companion-cases.json","fresh-v2":"./companion-fresh-v2-cases.json"}[suiteName];
+const suiteName=process.argv.find(arg=>arg.startsWith("--suite="))?.split("=")[1]??"fresh-v3";
+const suiteFile={"regression-v1":"./companion-cases.json","fresh-v2":"./companion-fresh-v2-cases.json","fresh-v3":"./companion-fresh-v3-cases.json"}[suiteName];
 if(!suiteFile)throw new Error("Unknown companion suite");
 const suite=await readFile(new URL(suiteFile,import.meta.url));
 const corpus=await readFile(new URL("../../content/ddt/knowledge.json",import.meta.url));
@@ -75,6 +75,7 @@ for(const session of sessions){
       (!item.navigation||outcome.output.navigationIds.includes(item.navigation))&&(!item.local||outcome.modelCalls===0);
     results.push({id:item.id,status:structural?"awaiting-semantic-grade":"structural-failure",route:outcome?.route??"error",
       output:outcome?.output??null,error,latencyMs:Math.round(performance.now()-start),
+      contextCues:outcome?.contextCues??null,
       ...(outcome?.modelCalls===0?{billedCostUsd:0,modelCalls:0}:summarizeTrace(trace,MODEL))});
     if(stop)break;
   }

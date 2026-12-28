@@ -77,7 +77,7 @@ export function quotaFromCommand({command,capMicros,namespace="preview"}){
   return {
     admit(visitor){
       if(!/^[a-f0-9]{64}$/.test(visitor))throw new QuotaError("ledger-unavailable");
-      return evaluate(RATE_SCRIPT,[ledger,global,visitorPrefix],[capMicros,GLOBAL_RATE,VISITOR_RATE,RATE_SECONDS]);
+      return evaluate(RATE_SCRIPT,[ledger,global,visitorPrefix+visitor],[capMicros,GLOBAL_RATE,VISITOR_RATE,RATE_SECONDS]);
     },
     reserve(micros,owner){
       if(!checkedInteger(micros)||micros<1||!/^[0-9a-f-]{36}$/.test(owner))throw new QuotaError("ledger-unavailable");

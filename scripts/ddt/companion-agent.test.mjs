@@ -152,3 +152,24 @@ test("fresh v2 fixture is distinct from prior development cases and local naviga
     assert.deepEqual(result.output.navigationIds,[item.navigation]);
   }
 });
+
+test("synthetic live endpoint applies contextual evidence guidance without exposing cues", async () => {
+  const operations=[];
+  const handler=createCompanionHandler({env:live,quotaFactory:()=>({async admit(){operations.push("admit");},
+    async reserve(){operations.push("reserve");},async settle(){operations.push("settle");}}),fetchImpl:async(url,opt)=>{
+    if(url.endsWith("/credits")){operations.push("credits");return Response.json({balance:9.99});}
+    operations.push("model");const payload=JSON.parse(opt.body);
+    assert.match(payload.messages[0].content,/APP EVIDENCE CUES/);
+    assert.match(payload.messages[0].content,/recommend confirming those terms directly with Dami/);
+    return Response.json({...reply("The portfolio mentions product engineering roles, not agreed permanent arrangements.",["contact"]),
+      model:MODEL,usage:{prompt_tokens:900,completion_tokens:70,is_byok:false,cost:.00025,gateway_cost:.00025,market_cost:.00025}});
+  }});
+  const response=await handler.post(request({...chat,question:"Does his role availability mean he agrees to a permanent position?"}));
+  assert.equal(response.status,200);
+  const raw=await response.json();
+  assert.deepEqual(Object.keys(raw).sort(),["mode","output"]);
+  assert.deepEqual(Object.keys(raw.output).sort(),["answer","navigationIds","sourceIds"]);
+  assert.equal(raw.output.answer,"The portfolio mentions product engineering roles, not agreed permanent arrangements.");
+  assert.deepEqual(raw.output.navigationIds,[]);
+  assert.deepEqual(operations,["admit","credits","reserve","model","settle"]);
+});
