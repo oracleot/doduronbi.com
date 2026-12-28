@@ -14,7 +14,7 @@ function SectionLink({id,children,className,ariaLabel}:{id:string;children:React
 
 export default function SiteShell({children}:{children:ReactNode}){
   const pathname=usePathname();
-  const [theme,setTheme]=useState<"light"|"dark">("dark");
+  const [theme,setTheme]=useState<"light"|"dark">("light");
   useEffect(()=>{
     try{
       const stored=window.localStorage.getItem("doduronbi-theme");
