@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import knowledge from "../../../content/ddt/knowledge.json";
+import { revealValidatedAnswer } from "@/lib/ddt/progressive-answer.mjs";
 import { mapPreviewAnswer, previewErrorMessage } from "@/lib/ddt/preview-client.mjs";
 import { companionEndpoint, companionClientMode, betaTerminalError, staticCompanionReply, betaClientError } from "@/lib/ddt/companion-client.mjs";
 
@@ -18,6 +19,7 @@ export function useCompanionChat(publicBeta = false) {
   const [mode, setMode] = useState<Mode>("loading");
   const [access, setAccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [revealing, setRevealing] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState<Question | null>(null);
   const history = useRef<History>([]);
@@ -50,7 +52,7 @@ export function useCompanionChat(publicBeta = false) {
     };
   }, [endpoint, publicBeta]);
 
-  const send = async (value: string, section: string | null = null) => {
+  const send = (value: string, section: string | null = null): boolean => {
     const text = value.trim().slice(0, 1000);
     if (!text || lock.current) return false;
     setError("");
@@ -81,45 +83,55 @@ export function useCompanionChat(publicBeta = false) {
     setTurns(previous => [...(section ? [greeting] : previous), {role: "user", text}]);
     if (section) history.current = [];
     const previousHistory = history.current.slice(-6);
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST", cache: "no-store",
-        headers: {"Content-Type": "application/json", ...(mode === "live" ? {Authorization: "Bearer " + access.trim()} : {})},
-        body: JSON.stringify({section: section ?? "top", engagement: section ? "explain" : "chat", question: text, history: previousHistory}),
-      });
-      const result = await response.json();
-      if (!mounted.current) return true;
-      if (!response.ok) {
-        if (response.status === 401 && mode === "live") {
-          setAccess("");
-          setPending({text, section});
-          setTurns(previous => previous.slice(0, -1));
-        }
-        if (mode === "beta") {
-          if (betaTerminalError(response.status, result.error)) {
-            setMode("static");
-            history.current = [];
-          } else if (response.status === 401 && result.error === "beta-session-required") {
-            // Renew the signed session only; do not re-submit the question.
-            try {
-              const session = await fetch(endpoint, {cache: "no-store"});
-              if (session.ok && companionClientMode(await session.json(), true) === "static" && mounted.current) setMode("static");
-            } catch {}
-          }
-          if (mounted.current) setError(betaClientError(response.status, result.error));
-        } else setError(previewErrorMessage(response.status, result.error));
-        return true;
-      }
-      const answer = mapPreviewAnswer(result, knowledge, mode);
-      history.current = [...previousHistory, {role: "user", content: text}, {role: "assistant", content: answer.text.slice(0, 1600)}].slice(-6) as History;
-      setTurns(previous => [...previous, {role: "assistant", ...answer}]);
-    } catch {
-      if (mounted.current) setError("DDT could not answer. Nothing was automatically retried. Please try again later.");
-    } finally {
-      lock.current = false;
-      if (mounted.current) setBusy(false);
-    }
+    void complete();
     return true;
+
+    async function complete() {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST", cache: "no-store",
+          headers: {"Content-Type": "application/json", ...(mode === "live" ? {Authorization: "Bearer " + access.trim()} : {})},
+          body: JSON.stringify({section: section ?? "top", engagement: section ? "explain" : "chat", question: text, history: previousHistory}),
+        });
+        const result = await response.json();
+        if (!mounted.current) return;
+        if (!response.ok) {
+          if (response.status === 401 && mode === "live") {
+            setAccess("");
+            setPending({text, section});
+            setTurns(previous => previous.slice(0, -1));
+          }
+          if (mode === "beta") {
+            if (betaTerminalError(response.status, result.error)) {
+              setMode("static");
+              history.current = [];
+            } else if (response.status === 401 && result.error === "beta-session-required") {
+              // Renew the signed session only; do not re-submit the question.
+              try {
+                const session = await fetch(endpoint, {cache: "no-store"});
+                if (session.ok && companionClientMode(await session.json(), true) === "static" && mounted.current) setMode("static");
+              } catch {}
+            }
+            if (mounted.current) setError(betaClientError(response.status, result.error));
+          } else setError(previewErrorMessage(response.status, result.error));
+          return;
+        }
+        const answer = mapPreviewAnswer(result, knowledge, mode);
+        // Only validated, fully accounted-for responses reach this presentation step.
+        const complete = await revealValidatedAnswer(answer.text, setRevealing, {
+          active: () => mounted.current,
+          skip: () => document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        });
+        if (!complete || !mounted.current) return;
+        history.current = [...previousHistory, {role: "user", content: text}, {role: "assistant", content: answer.text.slice(0, 1600)}].slice(-6) as History;
+        setTurns(previous => [...previous, {role: "assistant", ...answer}]);
+      } catch {
+        if (mounted.current) setError("DDT could not answer. Nothing was automatically retried. Please try again later.");
+      } finally {
+        lock.current = false;
+        if (mounted.current) { setRevealing(null); setBusy(false); }
+      }
+    }
   };
 
   const reset = () => {
@@ -129,5 +141,5 @@ export function useCompanionChat(publicBeta = false) {
     setPending(null);
     setError("");
   };
-  return { turns, mode, access, setAccess, busy, error, pending, send, reset };
+  return { turns, mode, access, setAccess, busy, revealing, error, pending, send, reset };
 }
