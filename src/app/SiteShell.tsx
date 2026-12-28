@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import s from "./intent.module.css";
 import AgentPreview from "./AgentPreview";
+import CompanionPrototype from "./ddt-companion/CompanionPrototype";
 
 function SectionLink({id,children,className,ariaLabel}:{id:string;children:ReactNode;className?:string;ariaLabel?:string}){
   const pathname=usePathname();
@@ -12,9 +13,9 @@ function SectionLink({id,children,className,ariaLabel}:{id:string;children:React
   return <Link href={`/#${id}`} className={className} aria-label={ariaLabel}>{children}</Link>;
 }
 
-export default function SiteShell({children}:{children:ReactNode}){
+export default function SiteShell({children, companionPrototype = false, companionPublicBeta = false}:{children:ReactNode;companionPrototype?:boolean;companionPublicBeta?:boolean}){
   const pathname=usePathname();
-  const [theme,setTheme]=useState<"light"|"dark">("dark");
+  const [theme,setTheme]=useState<"light"|"dark">("light");
   useEffect(()=>{
     try{
       const stored=window.localStorage.getItem("doduronbi-theme");
@@ -36,6 +37,6 @@ export default function SiteShell({children}:{children:ReactNode}){
       <p>© {new Date().getFullYear()} Damilola Oduronbi</p>
       <nav aria-label="Footer navigation"><Link href="/writing" aria-current={pathname==="/writing"?"page":undefined}>Writing <span aria-hidden="true">↗</span></Link></nav>
     </footer>
-    <AgentPreview />
+    {companionPrototype || companionPublicBeta ? <CompanionPrototype publicBeta={companionPublicBeta} /> : <AgentPreview />}
   </div>;
 }

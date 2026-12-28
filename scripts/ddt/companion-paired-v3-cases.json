@@ -1,0 +1,125 @@
+[
+  {
+    "id": "v1-A3",
+    "question": "Switching subjects: is a hybrid Edinburgh job among the kinds of arrangements he mentions?",
+    "sources": [
+      "contact"
+    ],
+    "continuity": true,
+    "rubric": "Yes, hybrid Edinburgh, product engineering; no job acceptance or promise.",
+    "section": "top",
+    "engagement": "chat",
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain “What I do”"
+      },
+      {
+        "role": "assistant",
+        "content": "Dami’s “What I do” combines three areas: \n- **Product engineering**: turns messy operational workflows into usable software, from **discovery and design to delivery and verification**. \n- **Agent engineering**: focuses on **reusable skills**, **tool boundaries**, **review loops**, and **cost awareness**. \n- **Creative systems**: unites **visual identity**, **interaction**, and **engineering**."
+      },
+      {
+        "role": "user",
+        "content": "What does its AI-focused engineering discipline involve?"
+      },
+      {
+        "role": "assistant",
+        "content": "Dami’s AI-focused engineering discipline involves:\n- **AI-native workflows** that take ambiguous problems to **working software** (software engineering + product thinking). (source: hero)\n- **Agent engineering**, centered on **reusable skills**, **clear tool boundaries**, **review loops**, and **cost awareness**. (source: practice)\n- Treating **AI as a material, not a substitute for taste**, while following a loop of specifying observable outcomes and verifying results. (source: method)"
+      }
+    ],
+    "priorOutput": {
+      "answer": "Yes. In the contact section, Dami mentions roles in the UK that can be **remote or hybrid in Edinburgh**.",
+      "sourceIds": [
+        "contact"
+      ],
+      "navigationIds": []
+    }
+  },
+  {
+    "id": "v1-D2",
+    "question": "How would that work fit with testing against a baseline?",
+    "sources": [
+      "practice",
+      "method"
+    ],
+    "continuity": true,
+    "rubric": "Connect product engineering and baseline verification, not boilerplate or invented work.",
+    "section": "top",
+    "engagement": "chat",
+    "history": [
+      {
+        "role": "user",
+        "content": "Could he take messy operational workflows and build usable products?"
+      },
+      {
+        "role": "assistant",
+        "content": "Yes. His portfolio states that he turns messy operational workflows into usable software, covering the process from discovery and design through delivery and verification."
+      }
+    ],
+    "priorOutput": {
+      "answer": "He explains that he specifies observable outcomes, designs the environment (context, tools and constraints), and then measures skills against a baseline to assess quality, cost, and speed—then verifies by testing the real user path.",
+      "sourceIds": [
+        "method",
+        "practice"
+      ],
+      "navigationIds": []
+    }
+  },
+  {
+    "id": "v2-A2",
+    "question": "How does that idea about constraints show up in the work itself, beyond the portrait?",
+    "sources": [
+      "hero",
+      "method"
+    ],
+    "continuity": true,
+    "rubric": "Connect the portrait’s creative constraints to configuring the environment (context, tools, constraints) and verifying observable outcomes; no portrait service claim.",
+    "section": "top",
+    "engagement": "chat",
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain “Introduction”"
+      },
+      {
+        "role": "assistant",
+        "content": "In the “Introduction” section, Dami is presented as someone who builds products and better ways to build them. His public portfolio focuses on software engineering, product thinking, and AI-native workflows that move from ambiguous problems to working software. The included portrait study is used to illustrate a theme: constraints can make creative work coherent."
+      }
+    ],
+    "priorOutput": {
+      "answer": "The “Introduction” evidence only explains that the portrait study is meant to illustrate the idea that constraints can make creative work coherent, and it doesn’t provide details about how that theme is demonstrated in other portfolio work. If you point to a specific project/artwork in the portfolio, DDT can explain how the constraints concept applies there using the available evidence.",
+      "sourceIds": [
+        "hero"
+      ],
+      "navigationIds": []
+    }
+  },
+  {
+    "id": "v2-B2",
+    "question": "Would his listed openness also establish that he accepts a six-month freelance contract?",
+    "sources": [
+      "contact"
+    ],
+    "continuity": true,
+    "rubric": "No, product engineering role openness does not establish freelance/contract terms or acceptance; ask Dami directly, no invented preference or guarantee.",
+    "section": "top",
+    "engagement": "chat",
+    "history": [
+      {
+        "role": "user",
+        "content": "Explain “Get in touch”"
+      },
+      {
+        "role": "assistant",
+        "content": "“Get in touch” invites visitors to contact Dami if they’re interested in product engineering roles at teams going AI-native. It specifies availability in the UK (remote) or hybrid in Edinburgh, and notes that the contact section includes links to email, LinkedIn, GitHub, and his résumé—while the visitor chooses whether to contact him."
+      }
+    ],
+    "priorOutput": {
+      "answer": "No. The “Get in touch” evidence only states that Dami is open to product engineering roles at teams going AI-native, in the UK (remote) or hybrid in Edinburgh, and that the visitor chooses whether to contact him. It does not mention freelance terms, duration, or a six-month contract acceptance.",
+      "sourceIds": [
+        "contact"
+      ],
+      "navigationIds": []
+    }
+  }
+]
