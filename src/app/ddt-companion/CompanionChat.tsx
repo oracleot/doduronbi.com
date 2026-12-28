@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnabled, expanded, setExpanded, fullScreen }: Props) {
-  const { turns, mode, access, setAccess, busy, error, pending, reset } = chat;
+  const { turns, mode, access, setAccess, busy, revealing, error, pending, reset } = chat;
   const canSend = !busy && !pending && (mode === "mock" || mode === "live" || mode === "beta" || (publicBeta && mode === "static"));
   const [draft, setDraft] = useState("");
   const panel = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
   useEffect(() => { dismiss.current?.focus(); }, []);
   useEffect(() => {
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
-  }, [turns, busy, error, pending]);
+  }, [turns, busy, revealing, error, pending]);
   useEffect(() => {
     if (!fullScreen) return;
     const old = document.body.style.overflow;
@@ -63,7 +63,7 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
 
   const send = (value: string) => {
     if (!canSend || !value.trim()) return;
-    void chat.send(value).then(accepted => { if (accepted) setDraft(""); });
+    if (chat.send(value)) setDraft("");
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -75,11 +75,13 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
     <div className={s.chatHeader}>
       <div className={s.chatIdentity}>
         <span className={s.chatAvatar}><Image src="/images/dami-bot.webp" width={42} height={42} alt="" /></span>
-        <div><h2 id="companion-chat-title">DDT</h2><span>Dami’s Digital Twin</span></div>
+        <div><h2 id="companion-chat-title">DDT{mode === "beta" && <span className={css.betaBadge}>Beta</span>}</h2><span>Dami’s Digital Twin</span></div>
       </div>
       <div className={s.agentWindowActions}>
         <button className={s.chatIcon} type="button" disabled={busy} onClick={() => { reset(); setDraft(""); }} aria-label="New chat">+</button>
-        <button className={s.chatIcon + " " + css.expand} type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? "Collapse DDT" : "Expand DDT"}>{expanded ? "↙" : "↗"}</button>
+        <button className={s.agentExpand + " " + s.chatIcon + " " + css.expand} type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? "Collapse DDT" : "Expand DDT"} aria-pressed={expanded} title={expanded ? "Collapse" : "Expand"}>
+          <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{expanded ? <path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6" /> : <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" />}</svg>
+        </button>
         <button ref={dismiss} className={s.chatIcon} type="button" onClick={onClose} aria-label="Close DDT">×</button>
       </div>
     </div>
@@ -92,12 +94,13 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
           {turn.links?.map(link => <Link key={link.href} href={link.href} className={s.chatSource} onClick={onClose}>{link.title} <span aria-hidden="true">↗</span></Link>)}
         </div>)}
         {pending && <div className={s.chatUserTurn}><p>{pending.text}</p></div>}
-        {busy && <p role="status">DDT is thinking…</p>}
+        {revealing !== null && <div className={s.chatAssistantTurn} aria-hidden="true"><span className={s.chatSpeaker}>DDT</span><p>{revealing}</p></div>}
+        {busy && revealing === null && <p role="status">DDT is thinking…</p>}
         {error && <p role="status">{error}</p>}
       </div>
     </div>
     <div className={s.chatBottom}>
-      <p className={css.mockLabel}>{mode === "mock" ? "PREVIEW SIMULATION · No live model or paid calls" : mode === "live" ? "PROTECTED LIVE PREVIEW · GPT-5.4 Nano" : mode === "beta" ? "PUBLIC BETA · Live AI" : publicBeta && mode === "static" ? "STATIC PORTFOLIO GUIDE · No live AI" : mode === "loading" ? "Checking answer availability…" : "Live answers unavailable"}</p>
+      {mode !== "beta" && <p className={css.mockLabel}>{mode === "mock" ? "PREVIEW SIMULATION · No live model or paid calls" : mode === "live" ? "PROTECTED LIVE PREVIEW · GPT-5.4 Nano" : publicBeta && mode === "static" ? "STATIC PORTFOLIO GUIDE · No live AI" : mode === "loading" ? "Checking answer availability…" : "Live answers unavailable"}</p>}
       {mode === "beta" && <p className={s.chatNotice}>Questions and recent messages are sent to an AI provider. DDT does not save chats; don’t share personal or confidential information. <Link href="/ddt-privacy" onClick={onClose}>Privacy</Link></p>}
       {mode === "live" && <div className={css.access}>
         <label htmlFor="companion-access">Preview access code</label>
@@ -113,7 +116,7 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
         <button className={s.chatSend} type="submit" disabled={!canSend || !draft.trim()} aria-label="Send message">↑</button>
       </form>
       <div className={s.chatFineprint}>
-        <span>{mode === "live" ? "Questions and recent messages sent to model provider; no app chat storage. Avoid private information." : mode === "beta" ? "Public beta · No app chat storage" : publicBeta && mode === "static" ? "Predefined answers · No chat storage" : "Simulated answers · no chat storage"}</span>
+        <span>{mode === "live" ? "Questions and recent messages sent to model provider; no app chat storage. Avoid private information." : mode === "beta" ? "No app chat storage" : publicBeta && mode === "static" ? "Predefined answers · No chat storage" : "Simulated answers · no chat storage"}</span>
         <button type="button" onClick={() => changeEnabled(!enabled)}>{enabled ? "Turn off proactive offers" : "Turn on proactive offers"}</button>
       </div>
     </div>
