@@ -21,14 +21,7 @@ on:
         description: 'Approved run cap in USD'
         type: string
         default: '0.18'
-          - name: Verify manually selected plan
-        if: github.event_name == 'workflow_dispatch' && matrix.model == inputs.model && matrix.suite == inputs.suite
-        run: node scripts/ddt-evaluation/run.mjs
-        env:
-          EVAL_MODEL: ${{ inputs.model }}
-          EVAL_SUITE: ${{ inputs.suite }}
-          EVAL_CAP: ${{ inputs.cap }}
-  live:
+      live:
         description: 'Run paid inference (explicit owner approval required)'
         type: boolean
         default: false
@@ -66,6 +59,13 @@ jobs:
           EVAL_MODEL: ${{ matrix.model }}
           EVAL_SUITE: ${{ matrix.suite }}
           EVAL_CAP: ${{ matrix.cap }}
+      - name: Verify manually selected plan
+        if: github.event_name == 'workflow_dispatch' && matrix.model == 'mini' && matrix.suite == 'paired'
+        run: node scripts/ddt-evaluation/run.mjs
+        env:
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_SUITE: ${{ inputs.suite }}
+          EVAL_CAP: ${{ inputs.cap }}
   live:
     if: github.event_name == 'workflow_dispatch' && inputs.live && inputs.suite == 'paired' && github.repository == 'oracleot/doduronbi.com' && github.ref == 'refs/heads/develop' && github.actor == 'oracleot' && github.run_attempt == 1
     needs: preflight
