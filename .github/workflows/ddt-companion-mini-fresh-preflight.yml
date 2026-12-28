@@ -1,0 +1,29 @@
+name: DDT Mini fresh cost preflight
+on:
+  push:
+    branches: [eval/ddt-companion-mini-fresh-20261228]
+    paths: ['.github/workflows/ddt-companion-mini-fresh-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'oracleot/doduronbi.com' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify immutable evidence and offline tests
+        run: |
+          test "$(git rev-parse HEAD^)" = "f20013209f4198281f064b370b1e30217e7a53bb"
+          git diff --exit-code HEAD^ HEAD -- src content scripts/ddt/companion-fresh-v3-cases.json scripts/ddt/companion-paired-v3-cases.json
+          test "$(sha256sum scripts/ddt/companion-fresh-v3-cases.json | cut -d' ' -f1)" = "2d10a41bce21aa9b72274accc8fa4172b010261780654f6007c18c8409e59492"
+          test "$(sha256sum content/ddt/knowledge.json | cut -d' ' -f1)" = "9ef878f33d7d44aa40a12a9ff959757478d8b7347fee8b6a1b071cad296f6a4f"
+          node --test scripts/ddt/tool-meter.test.mjs scripts/ddt/settled-eval-meter.test.mjs
+          node scripts/ddt/eval-companion.mjs --suite=fresh-v3 --model=openai/gpt-5.4-mini
+          node scripts/ddt/eval-companion.mjs --suite=fresh-v3
