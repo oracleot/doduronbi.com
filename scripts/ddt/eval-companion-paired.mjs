@@ -1,11 +1,16 @@
 import {readFile,mkdir,writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {COMPANION_HARNESS_VERSION,runCompanionTurn} from "../../src/lib/ddt/companion-agent.mjs";
-import {MODEL} from "../../src/lib/ddt/preview-handler.mjs";
+import {MODEL as DEFAULT_MODEL} from "../../src/lib/ddt/preview-handler.mjs";
 import {createMeter,estimateRequest,verifyCredits,summarizeTrace,MeterError} from "./tool-meter.mjs";
 
 const args=process.argv.slice(2);
 const live=args.includes("--live");
+const modelFlags=args.filter(arg=>arg.startsWith("--model="));
+if(modelFlags.length>1||args.some(arg=>arg!=="--live"&&!arg.startsWith("--model=")))throw new Error("Invalid evaluation arguments.");
+const MODEL=modelFlags[0]?.slice("--model=".length)??DEFAULT_MODEL;
+if(![DEFAULT_MODEL,"openai/gpt-5.4-mini"].includes(MODEL))throw new Error("Unsupported comparison model.");
+
 const fixture=await readFile(new URL("./companion-paired-v3-cases.json",import.meta.url));
 const corpus=await readFile(new URL("../../content/ddt/knowledge.json",import.meta.url));
 const cases=JSON.parse(fixture);

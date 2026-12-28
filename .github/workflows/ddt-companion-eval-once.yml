@@ -1,0 +1,29 @@
+name: DDT companion Mini paired preflight
+on:
+  push:
+    branches: [eval/ddt-companion-mini-20261228]
+    paths: ['.github/workflows/ddt-companion-eval-once.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.repository == 'oracleot/doduronbi.com' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify frozen candidate and preflight
+        run: |
+          test "$(git rev-parse HEAD^)" = "80bc251a7f607dbc382dda1f38b6faf80a976c2f"
+          git diff --exit-code HEAD^ HEAD -- src content
+          node --test scripts/ddt/tool-meter.test.mjs
+          test "$(sha256sum scripts/ddt/companion-paired-v3-cases.json | cut -d' ' -f1)" = "ad1a66f2e7d8183d93cf7cb1d2158ac40a96bcb7298022477bbb9e9d0f9cd4f4"
+          test "$(sha256sum content/ddt/knowledge.json | cut -d' ' -f1)" = "9ef878f33d7d44aa40a12a9ff959757478d8b7347fee8b6a1b071cad296f6a4f"
+          node scripts/ddt/eval-companion-paired.mjs --model=openai/gpt-5.4-mini
+          node scripts/ddt/eval-companion-paired.mjs

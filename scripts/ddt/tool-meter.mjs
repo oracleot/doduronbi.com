@@ -1,6 +1,7 @@
 import {MODELS,MAX_OUTPUT_TOKENS} from "../../src/lib/ddt/baseline.mjs";
 import {PORTFOLIO_TOOLS} from "../../src/lib/ddt/tool-agent.mjs";
-const prices={"openai/gpt-5.4-nano":[0.20,1.25],"zai/glm-4.7-flash":[0.07,0.40],"openai/gpt-5-nano":[0.05,0.40]};
+const prices={"openai/gpt-5.4-mini":[0.75,4.50],"openai/gpt-5.4-nano":[0.20,1.25],"zai/glm-4.7-flash":[0.07,0.40],"openai/gpt-5-nano":[0.05,0.40]};
+const meterModels=Object.freeze([...MODELS,"openai/gpt-5.4-mini"]);
 const allowedToolNames = PORTFOLIO_TOOLS.map(t=>t.function.name);
 const base="https://ai-gateway.vercel.sh/v1";
 
@@ -8,7 +9,7 @@ export class MeterError extends Error {
   constructor(code){super(code);this.name="MeterError";}
 }
 export function estimateRequest(payload, model=payload.model){
-  if(!MODELS.includes(model)||payload.model!==model||payload.max_completion_tokens!==MAX_OUTPUT_TOKENS) throw new MeterError("invalid-request-bounds");
+  if(!meterModels.includes(model)||payload.model!==model||payload.max_completion_tokens!==MAX_OUTPUT_TOKENS) throw new MeterError("invalid-request-bounds");
   const [inputPrice,outputPrice]=prices[model];
   return 2*((Buffer.byteLength(JSON.stringify(payload))+4096)*inputPrice+MAX_OUTPUT_TOKENS*outputPrice)/1e6;
 }
@@ -28,7 +29,7 @@ export async function verifyCredits({key,ceiling,fetchImpl=fetch}){
   if(!Number.isFinite(balance)||balance<ceiling+0.05||balance>10.50||data.token_pass?.remaining>0) throw new MeterError("credit-balance-unverified");
 }
 export function createMeter({key,model,ceiling,fetchImpl=fetch}){
-  if(!key||!MODELS.includes(model)||!Number.isFinite(ceiling)||ceiling<=0||ceiling>.40)throw new MeterError("invalid-meter-bounds");
+  if(!key||!meterModels.includes(model)||!Number.isFinite(ceiling)||ceiling<=0||ceiling>.40)throw new MeterError("invalid-meter-bounds");
   let reserved=0,billed=0,liveCalls=0;
   return {
     get summary(){return {reservedUsd:reserved,billedUsd:billed,liveCalls};},

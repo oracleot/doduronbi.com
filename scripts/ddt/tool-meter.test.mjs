@@ -49,3 +49,19 @@ test("credit preflight is a read-only request and fails for missing balance or t
   await assert.rejects(verifyCredits({key:"mock",ceiling:.3,fetchImpl:fake({balance:0})}),/credit-balance-unverified/);
   await assert.rejects(verifyCredits({key:"mock",ceiling:.3,fetchImpl:fake({balance:10,token_pass:{remaining:1}})}),/credit-balance-unverified/);
 });
+
+test("Mini uses its own exact prices and retains existing model bounds",async()=>{
+  const mini="openai/gpt-5.4-mini";
+  const input={...payload,model:mini};
+  assert.equal(estimateRequest(input),2*((Buffer.byteLength(JSON.stringify(input))+4096)*.75+MAX_OUTPUT_TOKENS*4.5)/1e6);
+  assert.equal(estimateRequest(payload),2*((Buffer.byteLength(JSON.stringify(payload))+4096)*.20+MAX_OUTPUT_TOKENS*1.25)/1e6);
+  assert.throws(()=>estimateRequest(input,model),/invalid-request-bounds/);
+  assert.throws(()=>estimateRequest({...input,max_completion_tokens:513}),/invalid-request-bounds/);
+  assert.throws(()=>createMeter({key:"mock",model:"unknown",ceiling:.18}),/invalid-meter-bounds/);
+  const trace=[];
+  const miniUsage={...usage,cost:.000165,gateway_cost:.000165,market_cost:.000165};
+  const meter=createMeter({key:"mock",model:mini,ceiling:.18,fetchImpl:fake({model:mini,usage:miniUsage})});
+  await meter.request(input,trace);
+  assert.ok(Math.abs(summarizeTrace(trace,mini).estimatedTokenCostUsd-.000165)<1e-12);
+  assert.equal(meter.summary.billedUsd,.000165);
+});
