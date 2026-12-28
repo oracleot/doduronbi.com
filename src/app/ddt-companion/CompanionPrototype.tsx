@@ -56,7 +56,7 @@ export default function CompanionPrototype({ publicBeta = false }: {publicBeta?:
   const decline = useCallback(() => { dismiss(true); }, [dismiss]);
 
   return <>
-    {offer && entry && !open && <CompanionOffer offer={offer} label={entry.title} onYes={accept} onNo={decline} onDisable={() => changeEnabled(false)} launcher={launcher} />}
+    {offer && entry && !open && <CompanionOffer offer={offer} label={entry.title} publicBeta={chat.mode === "beta"} onYes={accept} onNo={decline} onDisable={() => changeEnabled(false)} launcher={launcher} />}
     <aside className={s.agentDock + " " + css.dock} data-companion-ui data-footer-visible={footerVisible && !offer} data-open={open} data-fullscreen={open && (phone || expanded)} aria-label="Dami’s Digital Twin">
       {open && <CompanionChat chat={chat} publicBeta={publicBeta} enabled={enabled} changeEnabled={changeEnabled} onClose={close} expanded={expanded} setExpanded={setExpanded} fullScreen={phone || expanded} />}
       <button ref={launcher} className={s.agentLauncher} aria-label="Engage DDT, Dami’s Digital Twin" aria-expanded={open} aria-controls={open ? "companion-chat" : undefined} type="button" onClick={openChat}>

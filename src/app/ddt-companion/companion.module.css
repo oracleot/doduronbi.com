@@ -124,3 +124,12 @@
 }
 .access input { flex: 1; min-width: 70px; }
 .access button:disabled { opacity: .5; }
+
+.offerPrivacy {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.offerPrivacy a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.offerPrivacy a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
