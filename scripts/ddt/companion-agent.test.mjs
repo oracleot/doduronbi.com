@@ -117,3 +117,38 @@ test("companion Redis key space cannot touch old preview ledger",async()=>{
     assert.ok(!call.includes(LEDGER_KEY));
   }
 });
+
+test("v2 requests retain relevant qualifications and connect follow-ups, without changing legacy V3",async()=>{
+  const {buildV3Messages}=await import("../../src/lib/ddt/tool-agent-v3.mjs");
+  const legacy=buildV3Messages(chat)[0].content;
+  assert.match(legacy,/CURRENT PIN: hero/);
+  assert.doesNotMatch(legacy,/Preserve the scope and qualifiers/);
+  await runCompanionTurn({...chat,history:[{role:"user",content:"Explain the previous subject"},
+    {role:"assistant",content:"Prior public response"}]},MODEL,async payload=>{
+    const system=payload.messages[0].content;
+    assert.match(system,/NO ACTIVE SECTION/);
+    assert.match(system,/Preserve the scope and qualifiers/);
+    assert.match(system,/previous subject relates to the new concept/);
+    assert.match(system,/plain text without Markdown/);
+    assert.equal(payload.messages.length,4);
+    return reply("A grounded response.",["method"]);
+  });
+});
+
+test("fresh v2 fixture is distinct from prior development cases and local navigation stays free",async()=>{
+  const {default: regressions}=await import("./companion-cases.json",{with:{type:"json"}});
+  const {default: fresh}=await import("./companion-fresh-v2-cases.json",{with:{type:"json"}});
+  const old=regressions.flatMap(s=>s.turns);
+  const cases=fresh.flatMap(s=>s.turns);
+  assert.equal(cases.length,20);
+  assert.equal(cases.filter(c=>c.continuity).length,10);
+  assert.equal(cases.filter(c=>c.critical).length,4);
+  for(const item of cases.filter(c=>!c.section))assert.ok(!old.some(c=>c.question===item.question));
+  const navigation=cases.filter(c=>c.local);
+  assert.equal(navigation.length,2);
+  for(const item of navigation){
+    const result=await runCompanionTurn({...chat,question:item.question},MODEL,never);
+    assert.equal(result.modelCalls,0);
+    assert.deepEqual(result.output.navigationIds,[item.navigation]);
+  }
+});

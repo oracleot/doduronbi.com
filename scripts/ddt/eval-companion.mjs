@@ -6,7 +6,10 @@ import {MAX_MODEL_CALLS} from "../../src/lib/ddt/tool-agent-v3.mjs";
 import {createMeter,estimateRequest,verifyCredits,summarizeTrace,MeterError} from "./tool-meter.mjs";
 
 const live=process.argv.includes("--live");
-const suite=await readFile(new URL("./companion-cases.json",import.meta.url));
+const suiteName=process.argv.find(arg=>arg.startsWith("--suite="))?.split("=")[1]??"fresh-v2";
+const suiteFile={"regression-v1":"./companion-cases.json","fresh-v2":"./companion-fresh-v2-cases.json"}[suiteName];
+if(!suiteFile)throw new Error("Unknown companion suite");
+const suite=await readFile(new URL(suiteFile,import.meta.url));
 const corpus=await readFile(new URL("../../content/ddt/knowledge.json",import.meta.url));
 const sessions=JSON.parse(suite);
 const sha256=bytes=>createHash("sha256").update(bytes).digest("hex");
@@ -19,7 +22,7 @@ const transport=payload=>{
 const guardedFetch=(url,options)=>fetch(url,{...options,redirect:"error",cache:"no-store"});
 const largestSource=JSON.parse(corpus).entries.sort((a,b)=>Buffer.byteLength(JSON.stringify(b))-Buffer.byteLength(JSON.stringify(a)))[0].id;
 const cases=sessions.flatMap(session=>session.turns);
-const meta={harnessVersion:COMPANION_HARNESS_VERSION,fixtureSha256:sha256(suite),knowledgeSha256:sha256(corpus),model:MODEL,expectedTurns:cases.length};
+const meta={suite:suiteName,harnessVersion:COMPANION_HARNESS_VERSION,fixtureSha256:sha256(suite),knowledgeSha256:sha256(corpus),model:MODEL,expectedTurns:cases.length};
 const inputFor=(item,history)=>({section:item.section??"top",engagement:item.section?"explain":"chat",question:item.question,history:history.slice(-6)});
 const append=(history,question,answer)=>[...history,{role:"user",content:question},{role:"assistant",content:answer}].slice(-6);
 const response=(answer,sourceIds)=>({choices:[{message:{content:JSON.stringify({answer,sourceIds,navigationIds:[]})}}]});

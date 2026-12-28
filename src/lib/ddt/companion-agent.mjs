@@ -3,7 +3,7 @@ import {sectionEntry} from "./baseline.mjs";
 import {runV3Turn} from "./tool-agent-v3.mjs";
 import {companionReply} from "./companion-mock.mjs";
 
-export const COMPANION_HARNESS_VERSION = "companion-context-v1";
+export const COMPANION_HARNESS_VERSION = "companion-context-v2";
 
 /** The invitation is explicit app metadata; ordinary chat ignores section metadata. */
 export function acceptedOfferQuestion(section) {

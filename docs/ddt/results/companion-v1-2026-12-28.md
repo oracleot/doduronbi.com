@@ -45,4 +45,4 @@ The product owner reported the original mock companion flow worked on desktop an
 
 Two mistakes are materially different: losing a qualification when answering a narrow question; and answering the current words while failing to synthesize the preceding subject. Target context fidelity, not more tools or a bigger model by default. Keep this failed suite as development regression evidence. Freeze an independent fresh multi-turn suite for any changed harness, and do not treat a repeat of these cases as unseen validation. No further paid evaluation or live preview activation without a separate approved allowance and verified configuration.
 
-The exact temporary Gateway key was revoked after this run; workflow removed. GitHub prompted for reauthentication when removing the inactive repository secret. No live production changes.
+The exact temporary Gateway key was revoked after this run; workflow removed. After owner reauthentication, GitHub verified the repository had no Actions secrets remaining. No live production changes.
