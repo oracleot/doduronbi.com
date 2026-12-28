@@ -13,7 +13,7 @@ function SectionLink({id,children,className,ariaLabel}:{id:string;children:React
   return <Link href={`/#${id}`} className={className} aria-label={ariaLabel}>{children}</Link>;
 }
 
-export default function SiteShell({children, companionPrototype = false}:{children:ReactNode;companionPrototype?:boolean}){
+export default function SiteShell({children, companionPrototype = false, companionPublicBeta = false}:{children:ReactNode;companionPrototype?:boolean;companionPublicBeta?:boolean}){
   const pathname=usePathname();
   const [theme,setTheme]=useState<"light"|"dark">("dark");
   useEffect(()=>{
@@ -37,6 +37,6 @@ export default function SiteShell({children, companionPrototype = false}:{childr
       <p>© {new Date().getFullYear()} Damilola Oduronbi</p>
       <nav aria-label="Footer navigation"><Link href="/writing" aria-current={pathname==="/writing"?"page":undefined}>Writing <span aria-hidden="true">↗</span></Link></nav>
     </footer>
-    {companionPrototype ? <CompanionPrototype /> : <AgentPreview />}
+    {companionPrototype || companionPublicBeta ? <CompanionPrototype publicBeta={companionPublicBeta} /> : <AgentPreview />}
   </div>;
 }
