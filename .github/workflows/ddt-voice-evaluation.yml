@@ -1,0 +1,77 @@
+name: DDT voice evaluation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ddt-voice-evaluation.yml'
+      - 'scripts/ddt-evaluation/voice-*'
+  workflow_dispatch:
+    inputs:
+      cap:
+        description: 'Approved cap USD (maximum $0.08)'
+        type: string
+        default: '0.08'
+      live:
+        description: 'Paid inference (explicit owner approval required)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ddt-evaluation
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'oracleot/doduronbi.com' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6b814fee7c9eb0465657e759c4021cd05ac90c11
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: cc57f4ea022d7adbbda1a06514686167af4d7b49
+          path: meter
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --test candidate/scripts/ddt/companion-context.test.mjs meter/scripts/ddt/tool-meter.test.mjs meter/scripts/ddt/settled-eval-meter.test.mjs scripts/ddt-evaluation/*.test.mjs
+      - run: node scripts/ddt-evaluation/voice-run.mjs
+        env:
+          EVAL_CAP: ${{ inputs.cap || '0.08' }}
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live && github.repository == 'oracleot/doduronbi.com' && github.ref == 'refs/heads/develop' && github.actor == 'oracleot' && github.run_attempt == 1
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: ddt-evaluation
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6b814fee7c9eb0465657e759c4021cd05ac90c11
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: cc57f4ea022d7adbbda1a06514686167af4d7b49
+          path: meter
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node scripts/ddt-evaluation/voice-run.mjs
+        env:
+          EVAL_CAP: ${{ inputs.cap }}
+      - run: node scripts/ddt-evaluation/voice-run.mjs --live
+        env:
+          EVAL_CAP: ${{ inputs.cap }}
+          AI_GATEWAY_API_KEY: ${{ secrets.DDT_EVALUATION_GATEWAY_KEY }}
