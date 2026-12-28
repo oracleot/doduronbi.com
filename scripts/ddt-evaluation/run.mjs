@@ -38,11 +38,15 @@ try{reports=readdirSync(dir).filter(name=>/^companion-(paired-)?\d+\.json$/.test
 if(reports.length!==1)throw Error("Live report missing or ambiguous; do not retry");
 const report=JSON.parse(readFileSync(resolve(dir,reports[0]),"utf8"));
 if(report.model!==cfg.model||report.fixtureSha256!==cfg.hash||report.knowledgeSha256!==KNOWLEDGE||
-  !Number.isFinite(report.reservedUsd)||report.reservedUsd>cfg.cap||
-  !Number.isFinite(report.billedUsd)||report.billedUsd>cfg.cap)throw Error("Unverified report bounds");
+  !Array.isArray(report.results)||!Number.isFinite(report.reservedUsd)||report.reservedUsd<0||report.reservedUsd>cfg.cap||
+  !Number.isFinite(report.billedUsd)||report.billedUsd<0||report.billedUsd>cfg.cap)throw Error("Unverified report bounds");
+const structuralPasses=report.results.filter(r=>r.status==="awaiting-semantic-grade").length;
+const complete=report.completed===cfg.turns&&report.results.length===cfg.turns;
+const receiptsVerified=complete&&report.results.every(r=>Number.isFinite(r.billedCostUsd)&&r.billedCostUsd>=0);
 console.log(JSON.stringify({candidate:CANDIDATE,model:cfg.model,suite:cfg.suite,
-  structuralPasses:report.results.filter(r=>r.status==="awaiting-semantic-grade").length,
-  completed:report.completed,expected:cfg.turns,billedUsd:report.billedUsd,reservedUsd:report.reservedUsd,
+  structuralPasses,completed:report.completed,expected:cfg.turns,
+  verifiedBilledUsd:report.billedUsd,reservedUsd:report.reservedUsd,
+  billingStatus:receiptsVerified?"verified":"partial-or-unverified",
   semanticGrade:"Independent reviewer required; no automatic semantic pass."},null,2));
 console.log(JSON.stringify(report,null,2)); // Only frozen synthetic fixtures; no visitor data.
-if(paid.status!==0)process.exitCode=1;
+if(paid.status!==0||!complete||!receiptsVerified||structuralPasses!==cfg.turns)process.exitCode=1;
