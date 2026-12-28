@@ -1,0 +1,109 @@
+.offer {
+  position: fixed;
+  z-index: 48;
+  left: var(--offer-x);
+  top: var(--offer-y);
+  width: min(318px, calc(100vw - 24px));
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  animation: approach 650ms cubic-bezier(.2,.8,.25,1) both;
+}
+.offerAvatar {
+  object-fit: contain;
+  flex: 0 0 58px;
+  filter: drop-shadow(0 4px 7px #0004);
+}
+.bubble {
+  flex: 1;
+  min-width: 0;
+  background: var(--base);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 45px #0004;
+  padding: 12px 13px;
+  border-radius: 13px 13px 13px 3px;
+}
+.kicker {
+  font: 500 10px/1.35 var(--font-geist-mono), monospace;
+  color: var(--muted2);
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+}
+.bubble p {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+  margin: 7px 0 9px;
+}
+.offerActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.offerActions button {
+  min-height: 44px;
+  flex: 1;
+  padding: 7px 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: transparent;
+}
+.offerActions .primary {
+  background: var(--text);
+  color: var(--base);
+  border-color: var(--text);
+}
+.offerActions button:hover { outline: 1px solid var(--text); }
+.optOut {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 10px;
+  min-height: 28px;
+  margin-top: 5px;
+  padding: 2px;
+}
+.offer button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.idleAvatar[data-approached="true"] { visibility: hidden; }
+.dock .idleAvatar img { animation: none; }
+.mockLabel {
+  font: 500 10px/1.5 var(--font-geist-mono), monospace;
+  margin: 0 0 8px;
+  color: var(--muted2);
+}
+@keyframes approach {
+  from { transform: translate(var(--from-x), var(--from-y)) scale(.65); opacity: 0; }
+  to { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+.offer[data-mobile="true"] { animation: none; }
+@media (max-width: 700px) {
+  .offer { max-width: calc(100vw - 24px); animation: none; }
+  .offerAvatar { flex-basis: 48px; width: 48px; height: 48px; }
+  .expand { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer { animation: none; }
+}
+.offer:not([data-mobile="true"]) .bubble {
+  animation: reveal .22s .48s ease-out both;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce), (max-width: 700px) {
+  .offer:not([data-mobile="true"]) .bubble { animation: none; }
+}
+.offer { max-height: var(--offer-max-height, calc(100dvh - 120px)); }
+.bubble { max-height: inherit; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 400px) {
+  .offerAvatar { display: none; }
+  .offer { width: min(260px, calc(100vw - 24px)); }
+}
