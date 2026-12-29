@@ -1,0 +1,144 @@
+.objectTop,
+.artCaption {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.object {
+  width: 100%;
+  justify-self: end;
+  position: relative;
+  z-index: 1;
+  animation: rise 0.75s 0.16s ease-out both;
+  max-width: clamp(340px, 36vw, 550px);
+}
+
+.objectTop {
+  display: flex;
+  justify-content: space-between;
+}
+
+.artFrame {
+  position: relative;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  isolation: isolate;
+  height: clamp(230px, 43svh, 490px);
+  min-height: 0;
+  max-height: none;
+  background:
+    radial-gradient(ellipse at 55% 55%, var(--halo), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent calc(12.5% - 1px),
+      var(--grid) calc(12.5% - 1px),
+      var(--grid) 12.5%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent calc(12.5% - 1px),
+      var(--grid) calc(12.5% - 1px),
+      var(--grid) 12.5%
+    ),
+    var(--art);
+}
+
+.artNumber {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  letter-spacing: -0.09em;
+  font-weight: 300;
+  pointer-events: none;
+  z-index: 0;
+  font-size: clamp(24px, 3vw, 48px);
+  color: var(--muted2);
+  opacity: 0.46;
+}
+
+.artCaption {
+  position: absolute;
+  bottom: 13px;
+  right: 13px;
+  font-size: 9px;
+  pointer-events: none;
+  text-align: right;
+  z-index: 2;
+  padding: 7px;
+  line-height: 1.45;
+  background: var(--art-panel);
+  color: var(--text);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px), (min-width: 701px) and (max-width: 950px) {
+  .object {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .object {
+    animation-delay: 0.05s;
+  }
+  .portraitFrame .artCaption {
+    font-size: 8px;
+  }
+  .artFrame {
+    height: 72vw;
+    max-height: 390px;
+  }
+}
+
+.portraitFrame {
+  overflow: hidden;
+}
+
+.portraitHalo {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 56%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--halo), transparent 70%);
+  border-color: var(--halo-border);
+  border: 1px solid var(--halo-border);
+}
+
+.portraitCanvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.portraitFallback {
+  position: absolute;
+  inset: 1%;
+  z-index: 1;
+}
+
+.portraitCanvas,
+.portraitFallback {
+  filter: grayscale(1);
+}

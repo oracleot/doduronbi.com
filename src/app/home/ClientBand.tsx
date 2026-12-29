@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import s from "../intent.module.css";
+import s from "./client-band.module.css";
 
 const clientLogos=[
   {name:"AND Digital",src:"/images/clients/And Digital 450.png"},

@@ -1,0 +1,200 @@
+.agentDock {
+  position: fixed;
+  z-index: 42;
+  right: clamp(12px, 2.4vw, 36px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  transition: bottom 0.25s ease;
+  pointer-events: none;
+}
+
+.agentDock[data-footer-visible='true'] {
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+.agentDock > * {
+  pointer-events: auto;
+}
+
+.agentLauncher {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px 4px;
+  color: var(--text);
+  border-radius: 4px;
+}
+
+.agentAvatar {
+  --ddt-avatar-size: 88px;
+  width: var(--ddt-avatar-size);
+  height: var(--ddt-avatar-size);
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  transform: translate3d(var(--companion-x, 0px), var(--companion-y, 0px), 0);
+  will-change: transform;
+}
+
+.agentCharacter {
+  display: block;
+  width: var(--ddt-avatar-size);
+  height: var(--ddt-avatar-size);
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 5px 5px #0003);
+  transform-origin: center 70%;
+  will-change: transform;
+}
+
+.agentAvatar .agentCharacter {
+  animation: agentArrival 2.1s ease-in-out 2;
+}
+
+.agentLauncher:hover .agentCharacter,
+.agentLauncher:focus-visible .agentCharacter {
+  animation: agentHello 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.agentChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 4px 7px;
+  background: var(--base);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font:
+    550 8px/1.2 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.agentDot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+
+.agentLauncher:hover .agentChip {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+@keyframes agentArrival {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  40% {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  68% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes agentHello {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-8px) rotate(8deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+  75% {
+    transform: translateY(-6px) rotate(5deg);
+  }
+}
+
+.agentDock[data-fullscreen='true'] {
+  z-index: 100;
+}
+
+@media (max-width: 700px) {
+  .agentDock {
+    right: 10px;
+    bottom: max(9px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .agentDock[data-footer-visible='true'] {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .agentAvatar {
+    --ddt-avatar-size: 66px;
+  }
+  .agentChip {
+    font-size: 7px;
+    min-height: 18px;
+    padding: 3px 5px;
+  }
+  .agentDock[data-open='true'] {
+    z-index: 100;
+  }
+  .agentDock[data-open='true'] .agentLauncher {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agentAvatar {
+    transform: none !important;
+    will-change: auto;
+  }
+}
+
+.agentLauncher[data-roaming='true'] {
+  pointer-events: none;
+}
+
+.agentLauncher[data-roaming='true'] .agentChip {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.agentLauncher[data-roaming='true'] .agentAvatar .agentCharacter {
+  animation: agentSneak 0.95s ease-in-out infinite;
+  transform-origin: 50% 72%;
+}
+@keyframes agentSneak {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--agent-lean, 0deg));
+  }
+  50% {
+    transform: translateY(-4px) rotate(var(--agent-lean, 0deg));
+  }
+}
+
+.agentDock[data-follow-enabled='false'] .agentAvatar .agentCharacter {
+  animation: none;
+}
+
+.agentDock[data-fullscreen='true'] .agentLauncher {
+  visibility: hidden;
+}
+
+@media (min-width: 701px) {
+  .agentDock[data-open='true'] {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .agentDock[data-open='true'] .agentLauncher {
+    display: none;
+  }
+}

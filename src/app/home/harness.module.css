@@ -1,0 +1,98 @@
+.harnessAnimation {
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.harnessControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  align-self: center;
+}
+
+.harnessControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font:
+    500 11px var(--font-geist-mono),
+    monospace;
+}
+
+.harnessControls button + button {
+  border-left: 0;
+}
+
+.harnessControls button:hover {
+  background: var(--text);
+  color: var(--base);
+}
+
+.harnessStage {
+  text-align: center;
+  font:
+    500 10px/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.07em;
+  color: var(--muted2);
+}
+
+.harnessPlates {
+  position: relative;
+  width: min(100%, clamp(160px, 21vw, 265px));
+  aspect-ratio: 577 / 978;
+  isolation: isolate;
+}
+
+.harnessPlate {
+  position: absolute;
+  transform: translate(0);
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 600ms ease;
+  filter: grayscale(1) brightness(0.8);
+}
+
+.harnessPlate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.harnessPlate[data-active='true'] {
+  transform: translate(-6%, -2%);
+  filter: grayscale(1) brightness(1.23) contrast(1.05);
+}
+
+:global([data-theme='light']) .harnessPlate {
+  filter: grayscale(1) brightness(0.94);
+}
+
+:global([data-theme='light']) .harnessPlate[data-active='true'] {
+  filter: grayscale(1) brightness(0.72) contrast(1.12);
+}
+
+@media (max-width: 850px) {
+  .harnessAnimation {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harnessPlate {
+    transition: none;
+  }
+}

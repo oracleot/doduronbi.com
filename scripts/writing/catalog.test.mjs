@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { previewWriting, getArticles, getArticle, getNextArticle } from "../../src/lib/writing/catalog.mjs";
 
 const slug = "designing-a-digital-twin";
+const partTwoSlug = "better-harness-smaller-model";
+const partThreeSlug = "passed-first-eval-failed-fresh";
 
 function withMode(vercel, node, check) {
   const previous = { VERCEL_ENV: process.env.VERCEL_ENV, NODE_ENV: process.env.NODE_ENV };
@@ -35,19 +37,26 @@ test("production lists only published Part One, including when NODE_ENV is devel
   }
 });
 
-test("preview exposes only Part One and reuses parsed Markdown", () => {
+test("preview exposes Part One and both continuation drafts, reusing parsed Markdown", () => {
   withMode("preview", "production", () => {
     assert.equal(previewWriting(), true);
-    assert.deepEqual(getArticles().map((article) => article.slug), [slug]);
+    assert.deepEqual(getArticles().map((article) => article.slug), [slug, partTwoSlug, partThreeSlug]);
     const article = getArticle(slug);
     assert.ok(article?.markdown);
     assert.equal(article.status, "published");
     assert.strictEqual(getArticle(slug), article);
-    assert.equal(getNextArticle(article), undefined);
-    for (const removed of ["better-harness-smaller-model", "passed-first-eval-failed-fresh"]) {
-      assert.equal(getArticle(removed), undefined);
-      assert.ok(!getArticles().some((entry) => entry.slug === removed));
-    }
+    const partTwo = getArticle(partTwoSlug);
+    assert.equal(partTwo.status, "draft");
+    assert.equal(partTwo.part, 2);
+    const toolSource = readFileSync("src/lib/ddt/tool-agent.mjs", "utf8");
+    assert.equal(partTwo.codes.length, 1);
+    assert.ok(toolSource.includes(partTwo.codes[0].code));
+    assert.strictEqual(getNextArticle(article), partTwo);
+    const partThree = getArticle(partThreeSlug);
+    assert.equal(partThree.status, "draft");
+    assert.equal(partThree.part, 3);
+    assert.strictEqual(getNextArticle(partTwo), partThree);
+    assert.equal(getNextArticle(partThree), undefined);
   });
 });
 

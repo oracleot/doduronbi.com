@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Gauge, Pause, Play } from "lucide-react";
-import s from "./intent.module.css";
+import s from "./home/harness.module.css";
 
 // The same five photographic plate cutouts and source geometry used in PR 8.
 const SOURCE = [

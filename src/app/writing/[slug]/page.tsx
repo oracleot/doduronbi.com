@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/lib/writing/catalog";
-import { ArticlePage, articleMetadata } from "../engine/ArticlePage";
+import { articleMetadata, articleStructuredData } from "@/lib/seo/article";
+import { JsonLd } from "../../JsonLd";
+import { ArticlePage } from "../engine/ArticlePage";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,5 +22,8 @@ export async function generateMetadata({ params }: Props) {
 export default async function WritingArticle({ params }: Props) {
   const article = getArticle((await params).slug);
   if (!article) notFound();
-  return <ArticlePage article={article} />;
+  return <>
+    {article.status === "published" && <JsonLd data={articleStructuredData(article)} />}
+    <ArticlePage article={article} />
+  </>;
 }

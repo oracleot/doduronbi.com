@@ -1,8 +1,8 @@
 import Link from "next/link";
-import s from "../intent.module.css";
-import type {Metadata} from "next";
+import s from "../writing/editorial-shell.module.css";
+import { privacyPage, publicPageMetadata } from "@/lib/seo/site";
 
-export const metadata:Metadata={title:"DDT beta privacy | Damilola Oduronbi",description:"How Dami's Digital Twin handles questions, session data and usage during the limited beta."};
+export const metadata = publicPageMetadata(privacyPage);
 
 export default function DdtPrivacy(){
  return <main className={s.writingMain+" "+s.ddtPrivacy}>

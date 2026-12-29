@@ -1,4 +1,4 @@
-import s from "../intent.module.css";
+import s from "./method.module.css";
 import { HarnessStack } from "../HarnessStack";
 import { Chapter } from "./Chapter";
 import { InkLine } from "./InkLine";
