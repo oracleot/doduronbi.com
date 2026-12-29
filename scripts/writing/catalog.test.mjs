@@ -7,6 +7,7 @@ import { previewWriting, getArticles, getArticle, getNextArticle } from "../../s
 
 const slug = "designing-a-digital-twin";
 const partTwoSlug = "better-harness-smaller-model";
+const partThreeSlug = "passed-first-eval-failed-fresh";
 
 function withMode(vercel, node, check) {
   const previous = { VERCEL_ENV: process.env.VERCEL_ENV, NODE_ENV: process.env.NODE_ENV };
@@ -36,10 +37,10 @@ test("production lists only published Part One, including when NODE_ENV is devel
   }
 });
 
-test("preview exposes Part One and the Part Two draft, reusing parsed Markdown", () => {
+test("preview exposes Part One and both continuation drafts, reusing parsed Markdown", () => {
   withMode("preview", "production", () => {
     assert.equal(previewWriting(), true);
-    assert.deepEqual(getArticles().map((article) => article.slug), [slug, partTwoSlug]);
+    assert.deepEqual(getArticles().map((article) => article.slug), [slug, partTwoSlug, partThreeSlug]);
     const article = getArticle(slug);
     assert.ok(article?.markdown);
     assert.equal(article.status, "published");
@@ -51,9 +52,11 @@ test("preview exposes Part One and the Part Two draft, reusing parsed Markdown",
     assert.equal(partTwo.codes.length, 1);
     assert.ok(toolSource.includes(partTwo.codes[0].code));
     assert.strictEqual(getNextArticle(article), partTwo);
-    assert.equal(getNextArticle(partTwo), undefined);
-    assert.equal(getArticle("passed-first-eval-failed-fresh"), undefined);
-    assert.ok(!getArticles().some((entry) => entry.slug === "passed-first-eval-failed-fresh"));
+    const partThree = getArticle(partThreeSlug);
+    assert.equal(partThree.status, "draft");
+    assert.equal(partThree.part, 3);
+    assert.strictEqual(getNextArticle(partTwo), partThree);
+    assert.equal(getNextArticle(partThree), undefined);
   });
 });
 
