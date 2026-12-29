@@ -14,7 +14,7 @@ export function useMouseCompanion(
   useEffect(() => {
     const figure = avatar.current,
       button = launcher.current,
-      dock = button?.closest('aside');
+      dock = button?.closest<HTMLElement>('[data-ddt-dock]');
     if (!figure || !button || !dock || open || !enabled) return;
     const eligible = window.matchMedia(FOLLOW_QUERY);
     let frame = 0,

@@ -10,9 +10,9 @@
 }
 
 .agentTip {
-  position: absolute;
-  right: calc(100% + 9px);
-  bottom: 3px;
+  position: fixed;
+  right: max(clamp(12px, 2.4vw, 36px), env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   width: min(316px, calc(100vw - 120px));
   padding: 14px;
   border: 1px solid var(--line);

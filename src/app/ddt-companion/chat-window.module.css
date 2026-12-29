@@ -1,4 +1,7 @@
 .agentPanel {
+  position: fixed;
+  right: max(clamp(12px, 2.4vw, 36px), env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   border: 1px solid var(--line);
   color: var(--text);
   transform-origin: bottom right;
@@ -166,7 +169,7 @@
 }
 
 @media (max-width: 700px) {
-  :global(aside[data-open='true']) > .agentPanel {
+  :global([data-ddt-dock][data-open='true']) > .agentPanel {
     position: fixed;
     inset: 0;
     height: 100vh;
@@ -174,7 +177,7 @@
     max-width: none;
     border: 0;
   }
-  :global(aside[data-open='true']) > .agentPanel.chatPanel {
+  :global([data-ddt-dock][data-open='true']) > .agentPanel.chatPanel {
     width: 100%;
     height: 100dvh;
     border-radius: 0;

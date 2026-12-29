@@ -1,6 +1,7 @@
 .root {
   --page-gutter: 4.25vw;
-  --header-height: 88px;
+  --header-content-height: 88px;
+  --header-height: calc(var(--header-content-height) + env(safe-area-inset-top));
   font-family: var(--font-geist-sans), sans-serif;
   overflow: hidden;
   overflow: clip;
@@ -87,15 +88,38 @@
 
 @media (max-width: 950px) {
   .root {
-    --header-height: 72px;
+    --header-content-height: 72px;
   }
 }
 
 @media (max-width: 700px) {
   .root {
-    --header-height: 68px;
+    --header-content-height: 68px;
     --page-gutter: 5vw;
   }
+}
+
+.headerShell {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+    max(var(--page-gutter), env(safe-area-inset-right));
+}
+
+.headerShell:has([data-ddt-dock][data-open='true']) {
+  z-index: 100;
+}
+
+.headerShell::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--base);
+  background: color-mix(in srgb, var(--base) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .siteFooter {
