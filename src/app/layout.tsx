@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import SiteShell from "./SiteShell";
 import { companionPrototypeEnabled, companionPublicBetaEnabled } from "@/lib/ddt/companion.mjs";
+import { siteName, siteOrigin } from "@/lib/seo/site";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -18,8 +19,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "D'Oduronbi.com",
-  description: "Damilola Oduronbi — product development, AI engineering, design and reliable software.",
+  metadataBase: siteOrigin,
+  title: siteName,
 };
 
 export default function RootLayout({

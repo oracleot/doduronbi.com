@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { Article } from "@/lib/writing/types";
 import { getNextArticle, partLabel } from "@/lib/writing/catalog";
@@ -7,14 +6,6 @@ import { ArticleNavigation } from "../ArticleNavigation";
 import { NextArticle } from "../ArticleContinuation";
 import { ArticleMarkdown } from "./ArticleMarkdown";
 import s from "../writing.module.css";
-
-export function articleMetadata(article: Article): Metadata {
-  return {
-    title: article.title.replace(/\.$/, "") + " | " + article.author,
-    description: article.description,
-    robots: article.status === "draft" ? { index: false, follow: false } : undefined,
-  };
-}
 
 function BackLink() {
   return <Link className={s.back} href="/writing"><span aria-hidden="true">←</span> All writing</Link>;
