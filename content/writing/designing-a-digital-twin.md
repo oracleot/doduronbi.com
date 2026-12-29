@@ -1,8 +1,8 @@
 ---
-title: Designing the way I build with agents.
-description: "Building DDT, part one: treating the development process as something to engineer, using explicit decisions, fast feedback and testable boundaries."
-abstract: "What building DDT taught me about engineering the development process itself: decisions, feedback loops and testable boundaries."
-tldr: "I wanted visitors to ask Dami’s Digital Twin (DDT), my portfolio’s AI guide, about the section they were reading without having to name it. Working with a development assistant, I decided that scrolling during a chat wouldn’t change the topic. We tested the interaction without model calls and turned a later model failure into a regression test I can reuse."
+title: "From a playful idea to a tested interaction"
+description: "Building DDT, part one: how a playful character became a proactive portfolio assistant, with design decisions and testable behaviour."
+abstract: "How I worked with a coding agent to turn a cursor-following character into a tested, proactive portfolio interaction."
+tldr: "I built Dami’s Digital Twin (DDT) so visitors could ask questions about me and my work without reading my entire portfolio. A character that followed the cursor gave me an idea: let it offer help when someone spends time on a section. Here’s how I worked with an agent to turn that idea into a tested interaction."
 author: Damilola Oduronbi
 series: BUILDING DDT
 part: 1
@@ -10,85 +10,44 @@ category: ENGINEERING THE PROCESS
 status: draft
 ---
 
-I wanted Dami's Digital Twin (DDT), the AI chat guide for my portfolio, to use the section a visitor was reading as context for their questions. The first preview included a context selector and a preview panel. I asked my assistant, “should it not be a normal chat?” I wanted both gone.
+## Why I built DDT {#why-ddt}
 
-Most of my client work is private. With DDT I can share how I work as well as the finished product. My portfolio says: **I build products. And better ways to build them.** This series is about how I approach that second bit.
+I don’t expect everyone who visits my portfolio to read it from top to bottom. A recruiter might want to know how I use AI to build software. A potential client might care more about how I approach a project. They could find those answers on the site, but many of us have become used to asking AI for quick answers. I wanted to give visitors that option too.
 
-## What should DDT remember? {#decisions}
+That’s why I built Dami’s Digital Twin (DDT), an AI guide for my portfolio. The first thing I wanted it to do was answer questions about me and my work using the information already on the site. I have other ideas for DDT, but I wanted to get this part right first.
 
-Before that preview, I’d asked my development assistant to grill me on the idea. What should the agent know about me? Can it make a commitment on my behalf? When should DDT decide which section the visitor means?
+## From following the cursor to offering help {#proactive-help}
 
-We worked through the questions one at a time. The assistant recommended an option, explained why, and I made the call. We recorded those decisions: DDT would be clear that it was my AI representative, use only approved public information, leave commitments to me and navigation choices to the visitor.
+I didn’t start out with a proactive assistant in mind. I just wanted the little DDT character to follow the cursor around the site and get visitors’ attention. Then I realised that the same interaction could do something more useful: offer to explain a section where the visitor was spending time.
 
-Say you're reading How I work on my website. You open DDT and start asking about my development process. While you're chatting, you scroll down to Get in touch, then ask, “How do you test it?” I still want the answer to be about my development process, even though you're looking at the contact section.
+When should DDT actually approach someone, and what should happen if they don’t want help? Before implementing that idea, I asked my coding agent to grill me on it. It asked one question at a time and offered a recommendation I could accept or challenge.
 
-So we decided the app should remember the section you were viewing when you opened DDT. I call that the pinned section. To switch to the section you're looking at now, ask DDT to “Explain this section”.
+We settled on 45 seconds on the same section with the tab in the foreground. On desktop, DDT uses the section under the cursor; on mobile, it uses the section occupying the largest visible area below the sticky header. If the visitor moves to another section before the timer runs out, the wait starts again. Time spent on a section doesn’t tell us whether they’re reading or need help, which is why DDT asks rather than assuming.
 
-:::context-flow{label="How DDT keeps track of the conversation" caption="In step 02 the page changes, but the conversation stays on How I work."}
-| Visitor action | Example question | On screen | Chat topic | Status |
-| --- | --- | --- | --- | --- |
-| Open DDT | | How I work | How I work | Topic saved |
-| Scroll and ask | “How do you test it?” | Get in touch | How I work | Same topic |
-| Ask about this section | “Explain this section” | Get in touch | Get in touch | New topic |
-:::
+DDT’s offer had to be easy to ignore as well as easy to accept. DDT stops and shows a small bubble that names the section, with Yes and No buttons. If the visitor moves to another section, DDT retreats. Choosing No leaves the chat closed and pauses new offers for five minutes. After that, DDT can offer help again only if the visitor spends another 45 seconds on a section it hasn’t offered to explain during that visit. Visitors can also turn proactive help off for future visits.
 
-## Try it before adding a model {#contract}
+Suppose DDT offers to explain how I work. If the visitor accepts, the chat opens with a question about that section and DDT answers it. If they then want to know how to contact me, they can ask in the same conversation. DDT can draw on the Contact section even if the visitor stays where they are. Visitors who open the chat directly can start with their own question too.
 
-We hid the selector and kept the saved section in the app. The preview used predefined answers, so we could try the interaction and make changes without paying for model calls.
+## Testing the interaction without a model {#testing-without-model}
 
-In the original prototype, typing “Explain this section” was a specific command. We normalised the text to allow for case and end punctuation. The command used the section currently in view; other questions used the saved section. Starting a new chat also set a new pin.
+Before evaluating answers in this new interaction, we needed to test when DDT would approach or retreat. We built a prototype with predefined answers based on my portfolio, so we could try it in the browser without making a single model call.
 
-```tsx title="AgentPreview.tsx · original prototype"
-const sendQuestion = (question: string) => {
-  const explain = question.trim().toLowerCase()
-    .replace(/[?.!]+$/, "") === "explain this section";
-  const section = explain ? captureSection() : pinnedSection;
-  if (explain) setPinnedSection(section);
-  addQuestion(question, section);
-  composer.current?.focus();
-};
+We turned the 45-second rule into an automated test. The function that decides whether DDT should offer help takes a timestamp, so a test can advance time without waiting. We checked for no offer one millisecond before the deadline and an offer at exactly 45 seconds. Another test checks that changing sections restarts the timer and that switching back to the tab starts a fresh 45-second wait.
+
+```js title="companion.test.mjs · timing test excerpt"
+let state = tick(companionState(), "practice", 0);
+state = tick(state, "practice", DWELL_MS - 1);
+assert.equal(state.offer, null);
+state = tick(state, "practice", DWELL_MS);
+assert.equal(state.offer, "practice");
 ```
 
-I'd use the same approach on another agent. If the app already knows which section the conversation is about, why spend tokens asking the model to work it out again? This code only handles the state in the interface. We still had to find out if the model could actually follow it.
+`DWELL_MS` is 45,000 milliseconds. The test supplies timestamps directly, so the check runs without waiting 45 seconds.
 
-## Where it went wrong {#evidence}
+Those tests could tell me whether DDT followed the timing rules, but they couldn’t tell me how the interaction felt to use. I tried the prototype on desktop and on a real mobile device, and it worked well on both.
 
-Our first evaluation on new questions exposed a problem. In a separate synthetic test, we supplied Practice (the section about my specialties) as the new topic, with earlier chat messages about Contact (Get in touch). The question was “I used Explain again. What's the main idea here now?” The model answered about Contact anyway, and our checks rejected the response.
+## Better ways to build {#reuse}
 
-We'd had 18 acceptable answers out of 20 in the earlier comparison. On new questions we got 23 out of 30, below the 27 we'd agreed we needed. These were different questions, so the scores aren't a before-and-after comparison. We held off on release.
+Before implementing this interaction, I worked with my coding agent to agree on how DDT should behave. That’s part of what I mean when I say, ‘I build products. And better ways to build them.’ We recorded those decisions as rules the agent could implement and test.
 
-We changed the harness, the code that prepares the model's input and checks its output. When someone asked about a new section, it left out earlier messages and required the model to return the new section's approved ID with its answer. That tells us which source the model listed, not whether the answer is right. Ordinary follow-ups still included a limited amount of chat history.
-
-We kept a regression test for it. This is the body of that test: it checks that the old Contact messages are dropped, then supplies a fabricated Contact answer and checks that it's rejected. I've formatted the excerpt for readability.
-
-```js title="tool-agent-v3.test.mjs · test body"
-const history = [{ role: "assistant", content: "Old contact info" }];
-const m = buildV3Messages(input("Explain this section", "practice", {
-  engagement: "explain", history
-}));
-
-assert.equal(m.length, 2);
-assert.match(m[0].content, /CURRENT PIN: practice/);
-assert.doesNotMatch(m[0].content, /Old contact info/);
-
-await assert.rejects(
-  runV3Turn(
-    input("Explain this section", "practice", { engagement: "explain", history }),
-    model, async () => reply("Contact", ["contact"])
-  ),
-  /recapture-missing-pin-evidence/
-);
-```
-
-By V3, all 44 offline tests passed. Another set of 30 fresh questions got 27 acceptable answers, with no observed critical failures. That score came from an assisting agent applying a fixed rubric, not from an independent human review. It cleared the evaluation gate. I still needed the protected preview and separate release checks before approving a seven-day beta with a $1 lifetime budget. I'll go into the release decision in Part 03.
-
-## What I take to the next project {#reuse}
-
-We've now got a regression test I can rerun rather than explain the same requirement to a model every time it gets something wrong.
-
-Next time, I'll write down what the app already knows before deciding what to hand to the model. I'll test what happens when old conversation history conflicts with that information, too.
-
-:::source-note
-**Code and test results**\
-[Original prototype](https://github.com/oracleot/doduronbi.com/blob/d877fa61355ece3021678932306f2945dbae114b/src/app/AgentPreview.tsx) · [Regression tests](https://github.com/oracleot/doduronbi.com/blob/d906c0849d3c4990314250f0b94b111c74e58af5/scripts/ddt/tool-agent-v3.test.mjs#L25-L35) · [First fresh evaluation](https://github.com/oracleot/doduronbi.com/blob/d906c0849d3c4990314250f0b94b111c74e58af5/docs/ddt/results/validation-gpt-5.4-nano-2026-12-25.md) · [V3 results](https://github.com/oracleot/doduronbi.com/blob/d906c0849d3c4990314250f0b94b111c74e58af5/docs/ddt/results/v3-2026-12-25.md)
-:::
+The prototype still used predefined answers. In Part Two, I’ll show how DDT connects to a live model and what information it sends to answer a visitor’s question. I’ll also explain how I evaluated those answers and tested whether changes to DDT’s harness (the instructions and tools around the model) improved them.

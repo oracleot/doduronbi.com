@@ -32,7 +32,7 @@ function render(markdown, highlights = new Map()) {
   return { markup, snippets, flows };
 }
 
-test("the actual rendering map recognizes both custom blocks and matches code keys", async () => {
+test("the revised article renders its exact code excerpt and matching anchor IDs", async () => {
   const article = loadArticles().find(({ slug }) => slug === "designing-a-digital-twin");
   const highlights = new Map();
   for (const { language, code } of article.codes) {
@@ -40,12 +40,8 @@ test("the actual rendering map recognizes both custom blocks and matches code ke
     assert.ok(tokens);
     highlights.set(codeKey(language, code), h("span", { "data-highlighted": language }, code));
   }
-  const { markup, snippets, flows } = render(article.markdown, highlights);
-  assert.equal(flows.length, 1);
-  assert.equal(flows[0].rows.length, 3);
-  assert.equal(flows[0].label, "How DDT keeps track of the conversation");
-  assert.match(markup, /class="source-note-test"/);
-  assert.equal(snippets.length, 2);
+  const { markup, snippets } = render(article.markdown, highlights);
+  assert.equal(snippets.length, 1);
   for (let i = 0; i < snippets.length; i++) {
     const expected = article.codes[i];
     assert.equal(snippets[i].code, expected.code);
@@ -56,6 +52,27 @@ test("the actual rendering map recognizes both custom blocks and matches code ke
   }
   const anchors = [...markup.matchAll(/<h2 id="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(anchors, article.sections.map(({ id }) => id));
+});
+
+test("the actual rendering map still recognizes both custom block types", () => {
+  const input = [
+    ':::context-flow{label="Flow" caption="Example flow"}',
+    "| Visitor action | Example question | On screen | Chat topic | Status |",
+    "| --- | --- | --- | --- | --- |",
+    "| Open | What is this? | Practice | Practice | Saved |",
+    "| Scroll | Tell me more | Contact | Practice | Same topic |",
+    "| Ask | How can I contact you? | Contact | Contact | New topic |",
+    ":::",
+    "",
+    ":::source-note",
+    "**References** [Example](https://example.com)",
+    ":::",
+  ].join("\n");
+  const { markup, flows } = render(input);
+  assert.equal(flows.length, 1);
+  assert.equal(flows[0].rows.length, 3);
+  assert.equal(flows[0].label, "Flow");
+  assert.match(markup, /class="source-note-test"/);
 });
 
 test("colon prose renders literally without losing text or treating it as a directive", () => {

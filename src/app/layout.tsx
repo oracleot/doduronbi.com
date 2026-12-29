@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react"
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 import SiteShell from "./SiteShell";
+import { companionPrototypeEnabled, companionPublicBetaEnabled } from "@/lib/ddt/companion.mjs";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -26,12 +27,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const companionPrototype = companionPrototypeEnabled(process.env);
+  const companionPublicBeta = companionPublicBetaEnabled(process.env);
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <SiteShell>{children}</SiteShell>
+        <SiteShell companionPrototype={companionPrototype} companionPublicBeta={companionPublicBeta}>{children}</SiteShell>
         <Toaster />
         <Analytics />
       </body>

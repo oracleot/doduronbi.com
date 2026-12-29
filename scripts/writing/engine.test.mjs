@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { analyzeMarkdown } from "../../src/lib/writing/markdown.mjs";
 import { loadArticles, parseArticle, isVisible } from "../../src/lib/writing/content.mjs";
@@ -8,14 +7,13 @@ import { loadArticles, parseArticle, isVisible } from "../../src/lib/writing/con
 const slug = "designing-a-digital-twin";
 const source = readFileSync("content/writing/" + slug + ".md", "utf8");
 
-test("the migrated article keeps its section links and exact original code excerpts", () => {
+test("the revised article keeps stable section links and the exact companion timing excerpt", () => {
   const article = parseArticle(source, slug);
-  assert.deepEqual(article.sections.map(({ id }) => id), ["decisions", "contract", "evidence", "reuse"]);
-  assert.deepEqual(article.codes.map(({ language }) => language), ["tsx", "js"]);
-  assert.deepEqual(article.codes.map(({ code }) => createHash("sha256").update(code).digest("hex")), [
-    "aefb9324b68c4006a67765ce6d3561f785c0fb0dfbeffca46b5b09ed4de5965b",
-    "557f5a3c28b67d6e6f8f6a5167a1c96c04358f5907805c6fb531dd0137acceb5",
-  ]);
+  assert.deepEqual(article.sections.map(({ id }) => id), ["why-ddt", "proactive-help", "testing-without-model", "reuse"]);
+  const excerpt = "let state = tick(companionState(), \"practice\", 0);\nstate = tick(state, \"practice\", DWELL_MS - 1);\nassert.equal(state.offer, null);\nstate = tick(state, \"practice\", DWELL_MS);\nassert.equal(state.offer, \"practice\");";
+  assert.deepEqual(article.codes, [{ language: "js", title: "companion.test.mjs · timing test excerpt", code: excerpt }]);
+  const companionTest = readFileSync("scripts/ddt/companion.test.mjs", "utf8");
+  assert.ok(companionTest.includes(excerpt.split("\n").map((line) => "  " + line).join("\n")));
   assert.ok(article.readingMinutes >= 1);
   assert.equal(article.status, "draft");
 });
