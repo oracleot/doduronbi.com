@@ -48,7 +48,7 @@ assert.equal(state.offer, "practice");
 
 Those tests could tell me whether DDT followed the timing rules, but they couldn’t tell me how the interaction felt to use. I tried the prototype on desktop and on a real mobile device, and it worked well on both.
 
-## Better ways to build {#better-ways}
+## Better ways to build {#reuse}
 
 Before implementing this interaction, I worked with my coding agent to agree on how DDT should behave. That’s part of what I mean when I say, ‘I build products. And better ways to build them.’ We recorded those decisions as rules the agent could implement and test.
 

@@ -9,7 +9,7 @@ const source = readFileSync("content/writing/" + slug + ".md", "utf8");
 
 test("the revised article keeps stable section links and the exact companion timing excerpt", () => {
   const article = parseArticle(source, slug);
-  assert.deepEqual(article.sections.map(({ id }) => id), ["why-ddt", "proactive-help", "testing-without-model", "better-ways"]);
+  assert.deepEqual(article.sections.map(({ id }) => id), ["why-ddt", "proactive-help", "testing-without-model", "reuse"]);
   const helper = "const tick = (state, section, now, active = true) => advanceCompanion(state, { section, now, active });";
   const body = "let state = tick(companionState(), \"practice\", 0);\nstate = tick(state, \"practice\", DWELL_MS - 1);\nassert.equal(state.offer, null);\nstate = tick(state, \"practice\", DWELL_MS);\nassert.equal(state.offer, \"practice\");";
   const excerpt = helper + "\n\n" + body;
