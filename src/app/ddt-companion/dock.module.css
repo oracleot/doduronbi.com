@@ -1,47 +1,39 @@
 .agentDock {
-  position: fixed;
-  z-index: 42;
-  right: clamp(12px, 2.4vw, 36px);
-  bottom: max(14px, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  transition: bottom 0.25s ease;
-  pointer-events: none;
-}
-
-.agentDock[data-footer-visible='true'] {
-  bottom: calc(100px + env(safe-area-inset-bottom));
-}
-
-.agentDock > * {
-  pointer-events: auto;
+  flex: none;
 }
 
 .agentLauncher {
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1px;
-  border: 0;
-  background: transparent;
-  padding: 0 2px 4px;
-  color: var(--text);
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px 0 2px;
+  border: 1px solid var(--line);
   border-radius: 4px;
+  background: var(--base);
+  color: var(--text);
+}
+
+.agentDock .agentLauncher:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -3px;
+}
+
+.agentDock[data-open='true'] .agentLauncher {
+  visibility: hidden;
 }
 
 .agentAvatar {
-  --ddt-avatar-size: 88px;
+  --ddt-avatar-size: 40px;
   width: var(--ddt-avatar-size);
   height: var(--ddt-avatar-size);
-  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
-  isolation: isolate;
+  pointer-events: none;
   transform: translate3d(var(--companion-x, 0px), var(--companion-y, 0px), 0);
-  will-change: transform;
 }
 
 .agentCharacter {
@@ -52,7 +44,6 @@
   user-select: none;
   filter: drop-shadow(0 5px 5px #0003);
   transform-origin: center 70%;
-  will-change: transform;
 }
 
 .agentAvatar .agentCharacter {
@@ -67,13 +58,8 @@
 .agentChip {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 5px;
-  min-height: 20px;
-  padding: 4px 7px;
-  background: var(--base);
   color: var(--muted);
-  border: 1px solid var(--line);
   font:
     550 8px/1.2 var(--font-geist-mono),
     monospace;
@@ -89,9 +75,14 @@
   flex: none;
 }
 
-.agentLauncher:hover .agentChip {
-  color: var(--text);
+.agentLauncher:hover,
+.agentLauncher:focus-visible {
   border-color: var(--muted);
+}
+
+.agentLauncher:hover .agentChip,
+.agentLauncher:focus-visible .agentChip {
+  color: var(--text);
 }
 
 @keyframes agentArrival {
@@ -123,55 +114,26 @@
   }
 }
 
-.agentDock[data-fullscreen='true'] {
-  z-index: 100;
-}
-
 @media (max-width: 700px) {
-  .agentDock {
-    right: 10px;
-    bottom: max(9px, env(safe-area-inset-bottom));
-    gap: 6px;
-  }
-  .agentDock[data-footer-visible='true'] {
-    bottom: calc(84px + env(safe-area-inset-bottom));
-  }
   .agentAvatar {
-    --ddt-avatar-size: 66px;
+    --ddt-avatar-size: 34px;
   }
   .agentChip {
     font-size: 7px;
-    min-height: 18px;
-    padding: 3px 5px;
-  }
-  .agentDock[data-open='true'] {
-    z-index: 100;
-  }
-  .agentDock[data-open='true'] .agentLauncher {
-    visibility: hidden;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .agentAvatar {
-    transform: none !important;
-    will-change: auto;
+    transform: none;
   }
-}
-
-.agentLauncher[data-roaming='true'] {
-  pointer-events: none;
-}
-
-.agentLauncher[data-roaming='true'] .agentChip {
-  pointer-events: auto;
-  cursor: pointer;
 }
 
 .agentLauncher[data-roaming='true'] .agentAvatar .agentCharacter {
   animation: agentSneak 0.95s ease-in-out infinite;
   transform-origin: 50% 72%;
 }
+
 @keyframes agentSneak {
   0%,
   100% {
@@ -184,17 +146,4 @@
 
 .agentDock[data-follow-enabled='false'] .agentAvatar .agentCharacter {
   animation: none;
-}
-
-.agentDock[data-fullscreen='true'] .agentLauncher {
-  visibility: hidden;
-}
-
-@media (min-width: 701px) {
-  .agentDock[data-open='true'] {
-    bottom: max(18px, env(safe-area-inset-bottom));
-  }
-  .agentDock[data-open='true'] .agentLauncher {
-    display: none;
-  }
 }

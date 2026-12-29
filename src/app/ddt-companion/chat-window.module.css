@@ -1,4 +1,7 @@
 .agentPanel {
+  position: fixed;
+  right: max(clamp(12px, 2.4vw, 36px), env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   border: 1px solid var(--line);
   color: var(--text);
   transform-origin: bottom right;

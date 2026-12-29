@@ -29,7 +29,6 @@ export default function AgentPreview(){
   const { turns, draft, setDraft, mode, pending, accessToken, setAccessToken, notice, inflight, addQuestion, clearChat } = useAgentPreviewChat(open);
   const transcript=useRef<HTMLDivElement>(null);
   const composer=useRef<HTMLTextAreaElement>(null);
-  const [footerVisible,setFooterVisible]=useState(false);
   const launcher=useRef<HTMLButtonElement>(null);
   const avatar=useRef<HTMLSpanElement>(null);
   const dismiss=useRef<HTMLButtonElement>(null);
@@ -112,13 +111,6 @@ export default function AgentPreview(){
     document.addEventListener("keydown",onKey);
     return ()=>document.removeEventListener("keydown",onKey);
   },[hasFollowed,followEnabled,open,changeFollowing,dismissTip,showExplanation]);
-  useEffect(()=>{
-    const footer=document.querySelector("footer");
-    if(!footer)return;
-    const observer=new IntersectionObserver(([entry])=>setFooterVisible(entry.isIntersecting));
-    observer.observe(footer);
-    return ()=>observer.disconnect();
-  },[]);
   const sendQuestion=(question:string)=>{
     // Only an explicit request to explain this section recaptures the page;
     // ordinary follow-ups keep the existing context pinned.
@@ -139,7 +131,7 @@ export default function AgentPreview(){
   };
   useAgentPreviewWindow({open, fullScreen, pathname, close, setOpen, setExpanded, dismiss, transcript, panel, turns, pending});
   const contact=()=>{setOpen(false);setExpanded(false);};
-  return <aside className={dockStyles.agentDock} data-footer-visible={footerVisible} data-follow-enabled={followEnabled} data-open={open} data-fullscreen={open&&fullScreen} aria-label="Website assistant preview">
+  return <aside className={dockStyles.agentDock} data-follow-enabled={followEnabled} data-open={open} aria-label="Website assistant preview">
     {tipOpen&&!open&&<div className={tipStyles.agentTip} role="region" aria-labelledby="agent-tip-title">
       <div className={tipStyles.agentTipTop}><h2 id="agent-tip-title">A little company.</h2><button type="button" onClick={dismissTip} className={tipStyles.agentTipClose} aria-label="Close shortcut tip">×</button></div>
       <p>I follow your mouse, but you&apos;re in control.</p>

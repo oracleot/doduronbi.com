@@ -25,19 +25,16 @@ export function CompanionOffer({ offer, label, publicBeta = false, onYes, onNo, 
       const origin = launcher.current?.getBoundingClientRect();
       const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
       const point = offer.point;
-      const bottom = !point && origin ? origin.top - 10 : window.innerHeight - 12;
+      const safeBottom = parseFloat(getComputedStyle(node).getPropertyValue("--offer-safe-bottom")) || 0;
+      const bottom = window.innerHeight - Math.max(12, safeBottom);
       node.style.setProperty("--offer-max-height", `${Math.max(80, bottom - header - 12)}px`);
       const width = node.offsetWidth, height = node.offsetHeight;
       const maxX = Math.max(12, window.innerWidth - width - 12);
       const maxY = Math.max(header + 12, bottom - height);
       const desiredX = point ? (point.x + width + 22 < window.innerWidth ? point.x + 12 : point.x - width - 12) : maxX;
       const desiredY = point ? point.y - height / 2 : maxY;
-      let x = Math.max(12, Math.min(maxX, desiredX));
-      let y = Math.max(header + 12, Math.min(maxY, desiredY));
-      if (origin && point && x + width > origin.left && y + height > origin.top && y < origin.bottom) {
-        if (origin.left - width - 12 >= 12) x = origin.left - width - 12;
-        else y = Math.max(header + 12, origin.top - height - 12);
-      }
+      const x = Math.max(12, Math.min(maxX, desiredX));
+      const y = Math.max(header + 12, Math.min(maxY, desiredY));
       node.style.setProperty("--offer-x", `${x}px`);
       node.style.setProperty("--offer-y", `${y}px`);
       node.style.setProperty("--from-x", `${(origin?.left ?? x) - x}px`);
