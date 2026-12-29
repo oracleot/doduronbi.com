@@ -34,3 +34,7 @@ The package version in `package.json` describes an intentional production milest
 - Prefer focused, reusable components, hooks, and modules with clear interfaces. Keep route files as composition roots. Do not compress formatting, combine unrelated responsibilities, or create arbitrary fragments just to meet the limit.
 - Apply the same limit to hand-authored tests, styles, documentation and configuration; generated artifacts, lockfiles, vendored code and machine-produced data are exempt.
 - Existing oversized files are technical debt: split them when working in them, and do not increase their length. Do not expand an unrelated pull request into a repo-wide rewrite; record any necessary follow-up and obtain owner agreement for an exceptional hand-authored file.
+
+## Writing releases
+
+- Never promote a Vercel Preview deployment to Production. Draft visibility is selected at build time. Build the approved production branch afresh in the Production environment and verify unpublished article URLs return 404. See [Writing authoring](docs/writing/authoring.md).
