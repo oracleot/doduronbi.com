@@ -1,5 +1,5 @@
 import Link from "next/link";
-import s from "../intent.module.css";
+import s from "../writing/editorial-shell.module.css";
 import { privacyPage, publicPageMetadata } from "@/lib/seo/site";
 
 export const metadata = publicPageMetadata(privacyPage);

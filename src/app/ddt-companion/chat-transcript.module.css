@@ -1,0 +1,91 @@
+.chatTranscript {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 16px;
+  scrollbar-width: thin;
+}
+
+.chatThread {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.chatAssistantTurn {
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 6px;
+  max-width: 100%;
+}
+
+.chatSpeaker {
+  color: var(--muted2);
+  font:
+    600 10px/1.5 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.06em;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.chatTranscript .chatAssistantTurn p,
+.chatTranscript .chatUserTurn p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chatUserTurn {
+  align-self: flex-end;
+  max-width: 88%;
+  min-width: 0;
+  background: var(--surface-alt);
+  padding: 10px 13px;
+  border-radius: 15px 15px 3px 15px;
+}
+
+.chatSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.chatSource:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+:global([aria-modal='true']) > .chatTranscript {
+  padding: 30px 16px;
+}
+
+@media (max-width: 700px) {
+  .chatTranscript {
+    padding: 20px 14px;
+  }
+}
+
+.chatAssistantTurn .chatSource {
+  margin-right: 5px;
+}
+
+.chatTranscript .chatAssistantTurn .chatNavigationNotice {
+  color: var(--muted2);
+  font-size: 11px;
+  margin-top: 8px;
+}

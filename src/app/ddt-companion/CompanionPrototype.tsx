@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import knowledge from "../../../content/ddt/knowledge.json";
-import s from "../intent.module.css";
+import s from "./dock.module.css";
 import css from "./companion.module.css";
 import { CompanionOffer } from "./CompanionOffer";
 import { CompanionChat } from "./CompanionChat";
