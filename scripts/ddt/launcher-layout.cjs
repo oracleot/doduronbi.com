@@ -22,7 +22,7 @@ function measure(button) {
     "article :is(p, h2, h3, pre, li, figure, table)",
   ].join(",");
   for (const element of document.querySelectorAll(selectors)) {
-    if (element === button || element.closest("aside[data-open]")) continue;
+    if (element === button || element.closest("[data-ddt-dock]")) continue;
     const rect = element.getBoundingClientRect();
     const top = reserved && !element.closest("header") ? Math.max(rect.top, header.bottom) : rect.top;
     const width = Math.min(dock.right, rect.right, innerWidth) - Math.max(dock.left, rect.left, 0);

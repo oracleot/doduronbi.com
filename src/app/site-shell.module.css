@@ -107,7 +107,7 @@
     max(var(--page-gutter), env(safe-area-inset-right));
 }
 
-.headerShell:has(aside[data-open='true']) {
+.headerShell:has([data-ddt-dock][data-open='true']) {
   z-index: 100;
 }
 

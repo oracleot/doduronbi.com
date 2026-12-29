@@ -32,7 +32,7 @@ export default function CompanionPrototype({ publicBeta = false }: {publicBeta?:
 
   const close = useCallback(() => {
     setOpen(false); setExpanded(false);
-    requestAnimationFrame(() => launcher.current?.focus());
+    requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
   }, []);
   const openChat = () => {
     dismiss(false);
@@ -49,7 +49,7 @@ export default function CompanionPrototype({ publicBeta = false }: {publicBeta?:
 
   return <>
     {offer && entry && !open && <CompanionOffer offer={offer} label={entry.title} publicBeta={chat.mode === "beta"} onYes={accept} onNo={decline} onDisable={() => changeEnabled(false)} launcher={launcher} />}
-    <aside className={s.agentDock + " " + css.dock} data-companion-ui data-open={open} aria-label="Dami’s Digital Twin">
+    <div className={s.agentDock + " " + css.dock} data-ddt-dock data-companion-ui data-open={open} role="group" aria-label="Dami’s Digital Twin">
       {open && <CompanionChat chat={chat} publicBeta={publicBeta} enabled={enabled} changeEnabled={changeEnabled} onClose={close} expanded={expanded} setExpanded={setExpanded} fullScreen={phone || expanded} />}
       <button ref={launcher} className={s.agentLauncher} aria-label="Engage DDT, Dami’s Digital Twin" aria-expanded={open} aria-controls={open ? "companion-chat" : undefined} type="button" onClick={openChat}>
         <span className={s.agentAvatar + " " + css.idleAvatar} data-approached={!!offer} aria-hidden="true">
@@ -57,6 +57,6 @@ export default function CompanionPrototype({ publicBeta = false }: {publicBeta?:
         </span>
         <span className={s.agentChip}><span aria-hidden="true" className={s.agentDot} />ENGAGE DDT</span>
       </button>
-    </aside>
+    </div>
   </>;
 }

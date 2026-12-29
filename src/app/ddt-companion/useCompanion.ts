@@ -48,7 +48,9 @@ export function useCompanion(pathname: string, chatOpen: boolean, launcher: RefO
 
   const syncOffer = useCallback((section: string | null, pos: Point | null = null) => {
     if (existingOffer.current?.section === section || (!existingOffer.current && !section)) return;
-    if (!section && document.activeElement?.closest("[data-companion-offer]")) launcher.current?.focus();
+    if (!section && document.activeElement?.closest("[data-companion-offer]")) {
+      launcher.current?.focus({ preventScroll: true });
+    }
     const next = section ? { section, point: pos } : null;
     existingOffer.current = next;
     setOffer(next);

@@ -37,7 +37,7 @@ export function CompanionChat({ chat, publicBeta, onClose, enabled, changeEnable
     if (!fullScreen) return;
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const dock = panel.current?.closest("aside");
+    const dock = panel.current?.closest("[data-ddt-dock]");
     const site = dock?.closest("[data-theme]") ?? dock?.parentElement;
     const siblings: HTMLElement[] = [];
     for (let branch = dock; branch && branch !== site; branch = branch.parentElement) {

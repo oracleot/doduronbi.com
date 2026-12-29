@@ -88,7 +88,7 @@ export default function AgentPreview(){
   },[captureSection,dismissTip,addQuestion,inflight]);
   const close=useCallback(()=>{
     setOpen(false);setExpanded(false);
-    requestAnimationFrame(()=>launcher.current?.focus());
+    requestAnimationFrame(()=>launcher.current?.focus({ preventScroll: true }));
   },[]);
   const togglePreview=()=>{
     if(open){close();return;}
@@ -131,7 +131,7 @@ export default function AgentPreview(){
   };
   useAgentPreviewWindow({open, fullScreen, pathname, close, setOpen, setExpanded, dismiss, transcript, panel, turns, pending});
   const contact=()=>{setOpen(false);setExpanded(false);};
-  return <aside className={dockStyles.agentDock} data-follow-enabled={followEnabled} data-open={open} aria-label="Website assistant preview">
+  return <div className={dockStyles.agentDock} data-ddt-dock data-follow-enabled={followEnabled} data-open={open} role="group" aria-label="Website assistant preview">
     {tipOpen&&!open&&<div className={tipStyles.agentTip} role="region" aria-labelledby="agent-tip-title">
       <div className={tipStyles.agentTipTop}><h2 id="agent-tip-title">A little company.</h2><button type="button" onClick={dismissTip} className={tipStyles.agentTipClose} aria-label="Close shortcut tip">×</button></div>
       <p>I follow your mouse, but you&apos;re in control.</p>
@@ -184,5 +184,5 @@ export default function AgentPreview(){
       <span ref={avatar} className={dockStyles.agentAvatar} aria-hidden="true"><Image src="/images/dami-bot.webp" width={80} height={80} alt="" className={dockStyles.agentCharacter}/></span>
       <span className={dockStyles.agentChip}><span aria-hidden="true" className={dockStyles.agentDot}/>ENGAGE DDT</span>
     </button>
-  </aside>;
+  </div>;
 }

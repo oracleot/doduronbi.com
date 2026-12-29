@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { mkdirSync } = require("node:fs");
 const { chromium } = require("playwright");
+const { checkChatScroll, checkDockAccessibility, checkLegacyRoaming, scrollY } = require("./launcher-chat-checks.cjs");
 
 const origin = process.env.DDT_URL || "http://localhost:3417";
 const legacy = process.env.DDT_LEGACY_URL || "http://localhost:3419";
@@ -37,7 +38,7 @@ async function run() {
       return route.abort();
     });
 
-    await page.goto(origin);
+    assert.ok((await page.goto(origin, { waitUntil: "networkidle" })).ok());
     await page.locator("header").getByRole("button", { name: /^Switch to/ }).focus();
     await page.keyboard.press("Tab");
     await launcher.and(page.locator(":focus")).waitFor();
@@ -50,12 +51,15 @@ async function run() {
     await page.getByRole("button", { name: "Expand DDT" }).click();
     const dialog = page.getByRole("dialog", { name: "DDT", exact: true });
     assert.deepEqual(await dialog.boundingBox(), { x: 0, y: 0, width: 1280, height: 800 });
-    assert.equal(await page.locator("main").evaluate(node => node.inert), true);
-    assert.equal(await page.locator("footer").evaluate(node => node.inert), true);
+    const isolated = page.locator("main, footer, header:has(> [data-ddt-dock]) > :not([data-ddt-dock])");
+    const inertStates = () => isolated.evaluateAll(nodes => nodes.map(node => node.inert));
+    const isolatedCount = await isolated.count();
+    assert.ok(isolatedCount >= 5, "Fullscreen must isolate page content and header controls");
+    assert.deepEqual(await inertStates(), Array(isolatedCount).fill(true));
     await page.keyboard.press("Escape");
     await launcher.waitFor();
     await launcher.and(page.locator(":focus")).waitFor();
-    assert.equal(await page.locator("main").evaluate(node => node.inert), false);
+    assert.deepEqual(await inertStates(), Array(isolatedCount).fill(false));
 
     const cdp = await context.newCDPSession(page);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -102,11 +106,19 @@ async function run() {
     await fresh();
     await showOffer();
     await page.screenshot({ path: output + "/fix-390-offer.png" });
-    await offer.getByRole("button", { name: "No, thanks" }).focus();
-    await page.evaluate(() => document.querySelector("#practice").scrollIntoView({ behavior: "instant" }));
+    const decline = offer.getByRole("button", { name: "No, thanks" });
+    await decline.evaluate(button => button.focus({ preventScroll: true }));
+    await decline.and(page.locator(":focus")).waitFor();
+    const retreatY = await page.evaluate(() => {
+      document.querySelector("#practice").scrollIntoView({ behavior: "instant" });
+      return window.scrollY;
+    });
+    assert.ok(retreatY > 500, "Focused offer must retreat well below the initial scroll position");
     await page.clock.runFor(300);
     assert.equal(await offer.count(), 0);
     await launcher.and(page.locator(":focus")).waitFor();
+    assert.equal(await scrollY(page), retreatY, "Retreat moved the page while restoring launcher focus");
+    console.log(`Passed focused offer retreat at scrollY ${retreatY}.`);
 
     await fresh();
     await showOffer();
@@ -161,13 +173,12 @@ async function run() {
     assert.equal(localPosts, 2);
 
     await page.clock.resume();
-    await page.goto(legacy);
-    await launcher.click();
-    await close.waitFor();
-    await page.getByText("Static responses · Live AI not connected").waitFor();
-    await close.click();
-    await launcher.waitFor();
-    await launcher.and(page.locator(":focus")).waitFor();
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+    for (const [url, mode] of [[origin, "companion"], [legacy, "legacy"]]) {
+      await checkChatScroll(page, url, mode);
+      await checkDockAccessibility(page, url, mode);
+    }
+    await checkLegacyRoaming(page, legacy);
     assert.equal(localPosts, 2);
     console.log("Passed desktop and mobile chat, focus, fullscreen, 45s dwell, offer retreat, snooze, opt-out, mock navigation and legacy static launcher. Two localhost mock POSTs.");
   } finally {
