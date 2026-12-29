@@ -63,16 +63,13 @@
 .next{margin:4em 0 0;padding:20px 0;border-top:1px solid var(--line);border-bottom:0}
 .next .nextKicker{display:block;color:var(--muted);font:500 11px/1.5 var(--font-geist-mono),monospace;letter-spacing:.08em;margin-bottom:14px}
 .nextCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:24px;border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,30px);text-decoration:none;color:var(--text);background:var(--surface);transition:border-color .15s}
-.nextCard:hover,.seriesCard:hover{border-color:var(--text)}
+.nextCard:hover{border-color:var(--text)}
 .next .nextCard h3{margin:0 0 12px;font-size:clamp(26px,3.5vw,38px);font-weight:650;line-height:1.08;letter-spacing:-.05em;overflow-wrap:anywhere}
 .next .nextCard p{margin:0;font-size:clamp(15px,1.6vw,17px);line-height:1.55;color:var(--muted);letter-spacing:0}
-.nextArrow,.seriesArrow{display:grid;place-items:center;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:50%;font-size:22px;line-height:1;color:var(--text);transition:background .15s,color .15s,transform .15s}
-.nextCard:hover .nextArrow,.seriesCard:hover .seriesArrow{background:var(--text);color:var(--base);transform:translate(2px,-2px)}
-.seriesCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:8px;margin-top:10px;color:var(--text);text-decoration:none;font-size:clamp(18px,2.3vw,24px);line-height:1.25;letter-spacing:-.025em}
-.seriesPart{font:500 10px/1.3 var(--font-geist-mono),monospace;color:var(--muted)}
-.seriesArrow{min-width:32px;min-height:32px;font-size:18px}
-@media(max-width:760px){.readingProgress{overflow:visible}.readingTimeMobile{position:absolute;top:1px;right:0;display:block;padding:4px 6px;color:var(--text);background:var(--base);font:500 10px/1.4 var(--font-geist-mono),monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.contentsLinks a{padding:7px 10px}.contentsProgress{display:none}.codeLabel{flex-wrap:wrap;gap:6px}.codeTools{margin-left:auto;gap:7px}.codeFilename{font-size:10px}.nextCard{gap:13px}.seriesCard{gap:10px;padding:12px}}
-@media(prefers-reduced-motion:reduce){.readingFill,.contentsLinks a,.nextCard,.nextArrow,.seriesCard,.seriesArrow{transition:none}}
+.nextArrow{display:grid;place-items:center;min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:50%;font-size:22px;line-height:1;color:var(--text);transition:background .15s,color .15s,transform .15s}
+.nextCard:hover .nextArrow{background:var(--text);color:var(--base);transform:translate(2px,-2px)}
+@media(max-width:760px){.readingProgress{overflow:visible}.readingTimeMobile{position:absolute;top:1px;right:0;display:block;padding:4px 6px;color:var(--text);background:var(--base);font:500 10px/1.4 var(--font-geist-mono),monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.contentsLinks a{padding:7px 10px}.contentsProgress{display:none}.codeLabel{flex-wrap:wrap;gap:6px}.codeTools{margin-left:auto;gap:7px}.codeFilename{font-size:10px}.nextCard{gap:13px}}
+@media(prefers-reduced-motion:reduce){.readingFill,.contentsLinks a,.nextCard,.nextArrow{transition:none}}
 
 /* A quiet, responsive comparison for the context example. */
 .contextFigure{margin:2.4em 0;min-width:0}

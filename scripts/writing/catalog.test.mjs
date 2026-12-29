@@ -30,15 +30,19 @@ test("production never serves draft articles, including when NODE_ENV is develop
   }
 });
 
-test("preview exposes all three drafts and reuses parsed Markdown", () => {
+test("preview exposes only Part One and reuses parsed Markdown", () => {
   withMode("preview", "production", () => {
     assert.equal(previewWriting(), true);
-    assert.deepEqual(getArticles().filter((article) => article.status === "draft").map((article) => article.slug),
-      [slug, "better-harness-smaller-model", "passed-first-eval-failed-fresh"]);
+    assert.deepEqual(getArticles().map((article) => article.slug), [slug]);
     const article = getArticle(slug);
     assert.ok(article?.markdown);
+    assert.equal(article.status, "draft");
     assert.strictEqual(getArticle(slug), article);
-    assert.equal(getNextArticle(article).slug, "better-harness-smaller-model");
+    assert.equal(getNextArticle(article), undefined);
+    for (const removed of ["better-harness-smaller-model", "passed-first-eval-failed-fresh"]) {
+      assert.equal(getArticle(removed), undefined);
+      assert.ok(!getArticles().some((entry) => entry.slug === removed));
+    }
   });
 });
 

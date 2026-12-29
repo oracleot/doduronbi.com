@@ -112,10 +112,12 @@ that every unpublished article URL returns 404 before declaring a release live.
 To simulate a preview build locally use
 `VERCEL_ENV=preview yarn build` then `VERCEL_ENV=preview yarn start`.
 
-Part 01 is the proof of concept. Parts 02 and 03 remain on their reviewed
-React pages and are preview-only until migration is approved. Do not publish
-the other parts or modify the public DDT knowledge base during this experiment.
+Part One is the only article in this release. Add future parts as new Markdown
+files after owner review. A next-article card appears only when another visible
+article in the same series exists. Do not modify the public DDT knowledge base
+when authoring articles.
 
 Run `yarn test:writing` before committing, then verify the exact preview on desktop
 and mobile in both themes. Check the copy button, section navigation, progress,
-and next article. No copy edits are required to migrate an approved article.
+and the next-article card when another article is available. No copy edits are
+required to migrate an approved article.
