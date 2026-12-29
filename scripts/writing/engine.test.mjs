@@ -15,7 +15,7 @@ test("the revised article keeps stable section links and the exact companion tim
   const companionTest = readFileSync("scripts/ddt/companion.test.mjs", "utf8");
   assert.ok(companionTest.includes(excerpt.split("\n").map((line) => "  " + line).join("\n")));
   assert.ok(article.readingMinutes >= 1);
-  assert.equal(article.status, "draft");
+  assert.equal(article.status, "published");
 });
 
 test("authoring ordinary Markdown produces stable, unique anchors and code details", () => {
@@ -61,11 +61,13 @@ test("rejects unknown directives, invalid schema, duplicate IDs and raw HTML", (
 });
 
 test("draft metadata deliberately excludes drafts from production", () => {
-  assert.equal(isVisible(parseArticle(source, slug), false), false);
-  assert.equal(isVisible(parseArticle(source, slug), true), true);
-  assert.equal(isVisible(parseArticle(source.replace("status: draft", "status: published"), slug), false), true);
+  const draft = parseArticle(source.replace("status: published", "status: draft"), slug);
+  assert.equal(draft.status, "draft");
+  assert.equal(isVisible(draft, false), false);
+  assert.equal(isVisible(draft, true), true);
+  assert.equal(isVisible(parseArticle(source, slug), false), true);
   assert.throws(() => parseArticle(source, "../private"));
-  assert.throws(() => parseArticle(source.replace("status: draft", "status: unknown"), slug));
+  assert.throws(() => parseArticle(source.replace("status: published", "status: unknown"), slug));
   assert.throws(() => parseArticle(source.replace("part: 1", "part: 1\npart: 2"), slug));
   assert.ok(loadArticles().some((article) => article.slug === slug));
 });
