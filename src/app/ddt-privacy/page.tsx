@@ -1,5 +1,5 @@
 import Link from "next/link";
-import s from "../intent.module.css";
+import s from "../writing/editorial-shell.module.css";
 import type {Metadata} from "next";
 
 export const metadata:Metadata={title:"DDT beta privacy | Damilola Oduronbi",description:"How Dami's Digital Twin handles questions, session data and usage during the limited beta."};

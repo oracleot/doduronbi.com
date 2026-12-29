@@ -1,4 +1,4 @@
-import s from "../intent.module.css";
+import s from "./contact.module.css";
 import { Chapter } from "./Chapter";
 
 export function ContactSection() {
