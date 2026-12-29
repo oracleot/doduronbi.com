@@ -11,7 +11,8 @@
     "eval:ddt": "node scripts/ddt/eval.mjs",
     "eval:ddt:tools": "node scripts/ddt/eval-tools.mjs",
     "eval:ddt:v2": "node scripts/ddt/eval-v2.mjs",
-    "eval:ddt:v3": "node scripts/ddt/eval-v3.mjs"
+    "eval:ddt:v3": "node scripts/ddt/eval-v3.mjs",
+    "test:writing": "node --test scripts/writing/*.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.1",
@@ -25,8 +26,16 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hot-toast": "^2.4.1",
+    "react-markdown": "10.1.0",
+    "remark-directive": "4.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "shiki": "3.22.0",
     "tailwind-merge": "^2.5.5",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "unified": "11.0.5",
+    "unist-util-visit": "5.0.0",
+    "yaml": "2.8.2"
   },
   "devDependencies": {
     "@types/node": "^20",

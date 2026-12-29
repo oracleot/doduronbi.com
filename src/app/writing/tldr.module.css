@@ -1,0 +1,30 @@
+.tldr {
+  display: grid;
+  grid-template-columns: minmax(65px, 105px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(14px, 3vw, 32px);
+  padding: clamp(18px, 3vw, 26px) 0;
+  margin: 0 0 clamp(36px, 6vw, 60px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.label {
+  color: var(--text);
+  font: 600 11px/1.5 var(--font-geist-mono), monospace;
+  letter-spacing: .08em;
+}
+
+.tldr p {
+  margin: 0;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
+  color: var(--text);
+}
+
+@media (max-width: 580px) {
+  .tldr {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
