@@ -7,7 +7,7 @@ author: Damilola Oduronbi
 series: BUILDING DDT
 part: 1
 category: ENGINEERING THE PROCESS
-status: draft
+status: published
 ---
 
 ## Why I built DDT {#why-ddt}
