@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getArticles } from "@/lib/writing/catalog";
-import s from "../intent.module.css";
+import s from "./editorial-shell.module.css";
 import w from "./writing.module.css";
 
 export default function Writing() {

@@ -1,0 +1,77 @@
+.reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.reticle i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  border: solid var(--muted);
+}
+
+.reticle i:nth-child(1) {
+  left: -1px;
+  top: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.reticle i:nth-child(2) {
+  right: -1px;
+  top: -1px;
+  border-width: 1px 1px 0 0;
+}
+
+.reticle i:nth-child(3) {
+  left: -1px;
+  bottom: -1px;
+  border-width: 0 0 1px 1px;
+}
+
+.reticle i:nth-child(4) {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.circle {
+  border: 1px dashed var(--line);
+  position: absolute;
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-height: 86%;
+  max-width: 86%;
+  pointer-events: none;
+}
+
+.axisX,
+.axisY {
+  position: absolute;
+  font-size: 9px;
+  font-family: var(--font-geist-mono);
+  pointer-events: none;
+  color: var(--muted2);
+}
+
+.axisX {
+  right: 8px;
+  top: 50%;
+}
+
+.axisY {
+  top: 8px;
+  left: 50%;
+}
+
+@media (max-width: 700px) {
+  .circle {
+    width: 70%;
+  }
+}

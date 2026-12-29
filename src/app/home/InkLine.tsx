@@ -1,4 +1,4 @@
-import s from "../intent.module.css";
+import s from "./ink-line.module.css";
 
 // A continuous pen stroke links the sections without competing with their type.
 export function InkLine({kind}:{kind:"hero"|"practice"|"method"}){

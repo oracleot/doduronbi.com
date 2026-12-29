@@ -1,5 +1,5 @@
 import { Code2, GitBranch, ShieldCheck, type LucideIcon } from "lucide-react";
-import s from "../intent.module.css";
+import s from "./practice.module.css";
 import { Chapter } from "./Chapter";
 import { InkLine } from "./InkLine";
 

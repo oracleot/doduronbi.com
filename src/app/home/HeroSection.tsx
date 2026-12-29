@@ -1,4 +1,4 @@
-import s from "../intent.module.css";
+import s from "./hero.module.css";
 import { InkLine } from "./InkLine";
 import { PortraitStudy } from "./PortraitStudy";
 import { ClientBand } from "./ClientBand";
