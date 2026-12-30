@@ -1,6 +1,17 @@
 // DDT public beta-only budget. Never share the owner-preview ledger.
 import {QuotaError} from "./preview-quota.mjs";
 export const BETA_CAP_MICROS=1000000;
+export const BETA_EXTENSION=Object.freeze({
+  startsAt:1798240148, previousEndsAt:1798844948,
+  endsAt:1801440000, capMicros:3000000,
+});
+const safe=n=>Number.isSafeInteger(n)&&n>=0;
+export function validBetaWindow(startsAt,endsAt,capMicros,allowExtension=true){
+  if(!safe(startsAt)||!safe(endsAt)||endsAt<=startsAt)return false;
+  if(capMicros===BETA_CAP_MICROS&&endsAt-startsAt<=604800)return true;
+  return allowExtension&&startsAt===BETA_EXTENSION.startsAt&&
+    endsAt===BETA_EXTENSION.endsAt&&capMicros===BETA_EXTENSION.capMicros;
+}
 export const BETA_LEDGER="ddt:beta:{ddt-beta-v1}:ledger";
 const PREFIX="ddt:beta:{ddt-beta-v1}:rate:";
 export const BETA_RATES=Object.freeze([12,4,4,120,20,12]);
@@ -16,7 +27,11 @@ local halted=redis.call('HGET',KEYS[1],'halted')
 local reservedCalls=tonumber(redis.call('HGET',KEYS[1],'reservedCalls'))
 local verifiedCalls=tonumber(redis.call('HGET',KEYS[1],'verifiedCalls'))
 local function whole(n) return n and n>=0 and n==math.floor(n) and n<9007199254740991 end
-if not whole(cap) or cap~=tonumber(ARGV[1]) or cap~=1000000 or not whole(starts) or not whole(ends) or starts~=tonumber(ARGV[2]) or ends~=tonumber(ARGV[3]) or ends<=starts or ends-starts>604800 or not whole(reserved) or not whole(billed) or not whole(pendingMicros) or billed+pendingMicros>reserved or billed+pendingMicros>cap or pending==false or (halted~='0' and halted~='1') or not whole(reservedCalls) or not whole(verifiedCalls) then return 'ledger-unavailable' end
+local function allowedWindow()
+ return (cap==${BETA_CAP_MICROS} and ends-starts<=604800) or
+  (cap==${BETA_EXTENSION.capMicros} and starts==${BETA_EXTENSION.startsAt} and ends==${BETA_EXTENSION.endsAt})
+end
+if not whole(cap) or cap~=tonumber(ARGV[1]) or not whole(starts) or not whole(ends) or starts~=tonumber(ARGV[2]) or ends~=tonumber(ARGV[3]) or ends<=starts or not allowedWindow() or not whole(reserved) or not whole(billed) or not whole(pendingMicros) or billed+pendingMicros>reserved or billed+pendingMicros>cap or pending==false or (halted~='0' and halted~='1') or not whole(reservedCalls) or not whole(verifiedCalls) then return 'ledger-unavailable' end
 if pending=='' and (pendingMicros~=0 or verifiedCalls~=reservedCalls) then return 'ledger-unavailable' end
 if pending~='' and (pendingMicros<1 or reservedCalls~=verifiedCalls+1) then return 'ledger-unavailable' end
 `;
@@ -61,10 +76,18 @@ redis.call('HINCRBY',KEYS[1],'verifiedCalls',1)
 redis.call('HSET',KEYS[1],'pending','','pendingMicros',0)
 return 'ok'
 `;
-const safe=n=>Number.isSafeInteger(n)&&n>=0;
+// Operator-only, one-time migration: original tuple and settled ledger required.
+// Reject stale callers, halted meters and unresolved reservations. Change only
+// the two approved fields; all historical receipts and rate keys survive.
+export const BETA_EXTEND=COMMON+`
+if cap~=${BETA_CAP_MICROS} or starts~=${BETA_EXTENSION.startsAt} or ends~=${BETA_EXTENSION.previousEndsAt} then return 'ledger-unavailable' end
+if halted~='0' or pending~='' or pendingMicros~=0 or reservedCalls~=verifiedCalls or redis.call('TTL',KEYS[1])~=-1 then return 'ledger-unavailable' end
+redis.call('HSET',KEYS[1],'capMicros',${BETA_EXTENSION.capMicros},'endsAt',${BETA_EXTENSION.endsAt})
+return 'ok'
+`;
 const hash=value=>typeof value==="string"&&/^[a-f0-9]{64}$/.test(value);
 export function betaQuotaFromCommand({command,startsAt,endsAt,capMicros=BETA_CAP_MICROS}){
-  if(typeof command!=="function"||capMicros!==BETA_CAP_MICROS||!safe(startsAt)||!safe(endsAt)||endsAt<=startsAt||endsAt-startsAt>604800)throw new QuotaError("ledger-unavailable");
+  if(typeof command!=="function"||!validBetaWindow(startsAt,endsAt,capMicros))throw new QuotaError("ledger-unavailable");
   const evalScript=async(script,keys,args)=>{
     let result;
     try{result=await command(["EVAL",script,String(keys.length),...keys,...[capMicros,startsAt,endsAt,...args].map(String)]);}

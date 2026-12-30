@@ -4,6 +4,7 @@ import {createBetaHandler,betaSettings,betaSelected,BETA_BRANCH,BETA_MODEL} from
 import {createPreviewHandler,MODEL} from "../../src/lib/ddt/preview-handler.mjs";
 import {acceptedOfferQuestion} from "../../src/lib/ddt/companion-agent.mjs";
 import {estimateRequest} from "./tool-meter.mjs";
+import {BETA_EXTENSION,betaQuotaFromCommand} from "../../src/lib/ddt/beta-quota.mjs";
 import {QuotaError} from "../../src/lib/ddt/preview-quota.mjs";
 import {mapPreviewAnswer,parsePreviewMode} from "../../src/lib/ddt/preview-client.mjs";
 import knowledge from "../../content/ddt/knowledge.json" with {type:"json"};
@@ -23,7 +24,7 @@ function post(cookie,body=q,headers={},url=origin){
 function simulation(opts={}){
  const ops=[],payloads=[],reserves=[];
  const expectedModel=opts.env?.DDT_BETA_MODE==="canary"?MODEL:BETA_MODEL;
- const quotaFactory=settings=>{assert.equal(settings.capMicros,1000000);assert.equal(settings.startsAt,now-1);assert.equal(settings.endsAt,now+604799);return ({
+ const quotaFactory=settings=>{assert.equal(settings.capMicros,Number((opts.env??env).DDT_BETA_CAP_MICRO_USD));assert.equal(settings.startsAt,Number((opts.env??env).DDT_BETA_START_UNIX));assert.equal(settings.endsAt,Number((opts.env??env).DDT_BETA_END_UNIX));return ({
   async admit(ip,sess){assert.match(ip,/^[a-f0-9]{64}$/);assert.match(sess,/^[a-f0-9]{64}$/);assert.notEqual(ip,sess);ops.push("admit");if(opts.admit)throw new QuotaError(opts.admit);},
   async reserve(amount,id){assert.ok(amount>250);assert.match(id,/^[0-9a-f-]{36}$/);reserves.push(amount);ops.push("reserve");if(opts.reserve)throw new QuotaError(opts.reserve);},
   async settle(amount,id){assert.equal(amount,250);assert.match(id,/^[0-9a-f-]{36}$/);ops.push("settle");if(opts.settle)throw new QuotaError(opts.settle);}
@@ -119,4 +120,24 @@ test("Mini beta rejects a Nano receipt or unknown billing without settling the e
   assert.equal((await handler.post(post(reqCookie(handler)))).status,503);
   assert.deepEqual(ops,["admit","credits","reserve","gateway"]);
  }
+});
+
+test("January extension permits only the approved existing public ledger tuple",async()=>{
+ const {startsAt,endsAt,capMicros,previousEndsAt}=BETA_EXTENSION;
+ const extended={...env,DDT_BETA_START_UNIX:String(startsAt),DDT_BETA_END_UNIX:String(endsAt),DDT_BETA_CAP_MICRO_USD:String(capMicros)};
+ assert.deepEqual([startsAt,previousEndsAt,endsAt,capMicros],[1798240148,1798844948,1801440000,3000000]);
+ assert.equal(betaSettings(extended).mode,"beta");
+ for(const bad of [{...extended,DDT_BETA_START_UNIX:String(startsAt+1)},{...extended,DDT_BETA_END_UNIX:String(endsAt+1)},{...extended,DDT_BETA_END_UNIX:String(previousEndsAt)},{...extended,DDT_BETA_CAP_MICRO_USD:"3000001"},{...extended,DDT_BETA_CAP_MICRO_USD:"03000000"},{...extended,VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:BETA_BRANCH,DDT_BETA_MODE:"canary",DDT_BETA_ORIGIN:"https://beta-canary.vercel.app",DDT_BETA_CANARY_ACCESS_TOKEN:"b".repeat(64)}]){
+  assert.equal(betaSettings(bad),null);
+ }
+ assert.throws(()=>betaQuotaFromCommand({command:never,startsAt,endsAt:endsAt+1,capMicros}),/ledger-unavailable/);
+ const {handler,ops}=simulation({env:extended,now:previousEndsAt+1});
+ const cookie=reqCookie(handler);
+ assert.deepEqual(await handler.get(new Request(origin+"/api/ddt",{headers:{cookie}})).json(),{mode:"beta",endsAt});
+ assert.equal((await handler.post(post(cookie))).status,200);
+ assert.deepEqual(ops,["admit","credits","reserve","gateway","settle"]);
+ const ended=simulation({env:extended,now:endsAt});
+ assert.deepEqual(await ended.handler.get(new Request(origin+"/api/ddt")).json(),{mode:"static"});
+ assert.equal((await ended.handler.post(post(""))).status,429);
+ assert.deepEqual(ended.ops,[]);
 });
