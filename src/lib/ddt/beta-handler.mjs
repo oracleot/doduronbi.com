@@ -2,7 +2,7 @@ import {createHmac,randomBytes,timingSafeEqual} from "node:crypto";
 import {runV3Turn} from "./tool-agent-v3.mjs";
 import {runCompanionTurn,acceptedOfferQuestion} from "./companion-agent.mjs";
 import {MODEL,RequestError,bodyInput,present,liveCompletion,visitorHash,authorized} from "./preview-handler.mjs";
-import {createBetaQuota,BETA_CAP_MICROS} from "./beta-quota.mjs";
+import {createBetaQuota,validBetaWindow} from "./beta-quota.mjs";
 import {QuotaError} from "./preview-quota.mjs";
 
 export const BETA_MODEL="openai/gpt-5.4-mini";
@@ -31,8 +31,8 @@ export function betaSettings(env){
   if(!origin||!redisUrl||!VALID_SECRET.test(secret??"")||(canary&&(!VALID_SECRET.test(access??"")||access===secret))||
     typeof redisToken!=="string"||!redisToken.trim()||typeof gatewayKey!=="string"||!gatewayKey.trim()||
     !/^\d{10}$/.test(env.DDT_BETA_START_UNIX??"")||!/^\d{10}$/.test(env.DDT_BETA_END_UNIX??"")||
-    !Number.isSafeInteger(startsAt)||!Number.isSafeInteger(endsAt)||startsAt>=endsAt||endsAt-startsAt>604800||
-    capMicros!==BETA_CAP_MICROS||env.DDT_BETA_CAP_MICRO_USD!=="1000000"||env.DDT_BETA_CREDITS_VERIFIED!=="yes")return null;
+    !validBetaWindow(startsAt,endsAt,capMicros,production)||
+    env.DDT_BETA_CAP_MICRO_USD!==String(capMicros)||env.DDT_BETA_CREDITS_VERIFIED!=="yes")return null;
   return {mode:production?"beta":"live",secret,access,origin,redisUrl,redisToken,gatewayKey,startsAt,endsAt,capMicros};
 }
 function digest(secret,domain,value){return createHmac("sha256",secret).update(domain+"\0"+value).digest("hex");}

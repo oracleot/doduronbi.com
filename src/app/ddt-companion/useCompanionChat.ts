@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import knowledge from "../../../content/ddt/knowledge.json";
+import { scheduleBetaExpiry } from "@/lib/ddt/beta-expiry.mjs";
 import { revealValidatedAnswer } from "@/lib/ddt/progressive-answer.mjs";
 import { mapPreviewAnswer, previewErrorMessage } from "@/lib/ddt/preview-client.mjs";
 import { companionEndpoint, companionClientMode, betaTerminalError, staticCompanionReply, betaClientError } from "@/lib/ddt/companion-client.mjs";
@@ -26,29 +27,28 @@ export function useCompanionChat(publicBeta = false) {
   const lock = useRef(false);
   const mounted = useRef(true);
   const expiresAt = useRef<number | null>(null);
-  const expiryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
+    let cancelExpiry: (() => void) | undefined;
+    expiresAt.current = null;
     fetch(endpoint, {cache: "no-store", signal: controller.signal})
       .then(async response => response.ok ? await response.json() : {mode: "unavailable"})
       .then(value => {
         if (controller.signal.aborted) return;
         const nextMode = companionClientMode(value, publicBeta);
+        setMode(nextMode as Mode);
         if (nextMode === "beta" && Number.isSafeInteger(value.endsAt)) {
           expiresAt.current = value.endsAt * 1000;
-          const delay = expiresAt.current! - Date.now();
-          if (delay <= 0) { setMode("static"); return; }
-          expiryTimer.current = setTimeout(() => setMode("static"), delay);
+          cancelExpiry = scheduleBetaExpiry(expiresAt.current!, () => setMode("static"));
         }
-        setMode(nextMode as Mode);
       })
       .catch(() => { if (!controller.signal.aborted) setMode("unavailable"); });
     return () => {
       mounted.current = false;
       controller.abort();
-      if (expiryTimer.current !== null) clearTimeout(expiryTimer.current);
+      cancelExpiry?.();
     };
   }, [endpoint, publicBeta]);
 

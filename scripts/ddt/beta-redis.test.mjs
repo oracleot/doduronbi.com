@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import {randomUUID} from "node:crypto";
-import {betaQuotaFromCommand,BETA_LEDGER,BETA_CAP_MICROS,BETA_RATES} from "../../src/lib/ddt/beta-quota.mjs";
+import {betaQuotaFromCommand,BETA_LEDGER,BETA_CAP_MICROS,BETA_RATES,BETA_EXTENSION,BETA_EXTEND,BETA_RESERVE} from "../../src/lib/ddt/beta-quota.mjs";
 const container=process.env.DDT_TEST_REDIS_CONTAINER;
 const run=promisify(execFile);
 test("real disposable Redis: receipt settlement releases unused allowance, while pending, cap, rate and deadline fail closed",{skip:!container},async()=>{
@@ -45,4 +45,35 @@ test("real disposable Redis: receipt settlement releases unused allowance, while
  assert.equal(await command(["HGET",BETA_LEDGER,"verifiedBilledMicros"]),"125");
  await command(["HSET",BETA_LEDGER,"halted","1"]);
  await assert.rejects(expired.reserve(1,randomUUID()),/ledger-unavailable/);
+});
+
+test("real disposable Redis: guarded January extension preserves every receipt and refuses mismatched deployments",{skip:!container},async()=>{
+ assert.match(container,/^[a-f0-9]{64}$/);
+ const command=async args=>(await run("docker",["exec",container,"redis-cli","--raw",...args])).stdout.trim();
+ const {startsAt,previousEndsAt,endsAt,capMicros}=BETA_EXTENSION;
+ // Previous fixture is disposable and this test is serial in the same file.
+ await command(["DEL",BETA_LEDGER]);
+ await command(["HSET",BETA_LEDGER,"startsAt",String(startsAt),"endsAt",String(previousEndsAt),"capMicros","1000000","reservedMicros","900000","verifiedBilledMicros","90000","reservedCalls","5","verifiedCalls","5","halted","0","pending","","pendingMicros","0"]);
+ const oldArgs=["1000000",String(startsAt),String(previousEndsAt)];
+ const migrate=()=>command(["EVAL",BETA_EXTEND,"1",BETA_LEDGER,...oldArgs]);
+ const pending=randomUUID();
+ await command(["HSET",BETA_LEDGER,"pending",pending,"pendingMicros","100","reservedCalls","6"]);
+ assert.equal(await migrate(),"ledger-unavailable");
+ await command(["HSET",BETA_LEDGER,"pending","","pendingMicros","0","reservedCalls","5","halted","1"]);
+ assert.equal(await migrate(),"ledger-unavailable");
+ await command(["HSET",BETA_LEDGER,"halted","0"]);
+ assert.equal(await migrate(),"ok");
+ assert.equal(await migrate(),"ledger-unavailable");
+ assert.deepEqual((await command(["HMGET",BETA_LEDGER,"capMicros","startsAt","endsAt","reservedMicros","verifiedBilledMicros","reservedCalls","verifiedCalls","halted","pendingMicros"])).split("\n"),[String(capMicros),String(startsAt),String(endsAt),"900000","90000","5","5","0","0"]);
+ assert.equal(await command(["TTL",BETA_LEDGER]),"-1");
+ assert.equal(await command(["EVAL",BETA_RESERVE,"1",BETA_LEDGER,...oldArgs,"1",randomUUID()]),"ledger-unavailable");
+ // During the approved window, the existing total is enforced rather than reset.
+ const now=Math.floor(Date.now()/1000);
+ const quota=betaQuotaFromCommand({command,startsAt,endsAt,capMicros});
+ if(now>=startsAt&&now<endsAt){
+  await assert.rejects(quota.reserve(capMicros-90000+1,randomUUID()),/budget-exhausted/);
+  const id=randomUUID();await quota.reserve(capMicros-90000,id);
+  await quota.settle(100,id);
+  assert.equal(await command(["HGET",BETA_LEDGER,"verifiedBilledMicros"]),"90100");
+ }else await assert.rejects(quota.reserve(1,randomUUID()),/beta-ended/);
 });
